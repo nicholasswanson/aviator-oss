@@ -1,0 +1,25 @@
+{
+  "project": "Coast",
+  "revision": "",
+  "demo": true,
+  "asOf": "2026-12-26T13:00:00Z",
+  "since": "2026-12-19T00:00:00Z",
+  "partial": false,
+  "scope": "Illustrative week. Release timing and active work are simulated. The vocabulary notebook is functional.",
+  "records": [
+    {
+      "head": "release",
+      "time": "2026-12-22T16:30:00Z",
+      "files": [
+        "deck.mjs"
+      ],
+      "subject": "Restore a word to practice"
+    }
+  ],
+  "work": [
+    {
+      "goal": "goal-2",
+      "summary": "A shorter practice session focused on words the learner recently missed."
+    }
+  ]
+}

@@ -40,3 +40,7 @@ The earlier scanner reported only broad file overlap on eight historical patches
 5. Write down the smallest failure, add a neutral regression, change the implementation, and rerun `npm test` and `npm run replay`. Keep failed trials. Update the decision log, this document and agent guidance. Use a fresh holdout before claiming improvement beyond calibration.
 
 The next worthwhile test is an experience lead operating a real multi-person repository without coaching. Measure time to the first useful program, misleading proposals and scope repairs after a merge. This round used agent simulations, no usability study.
+
+## Returning after a week
+
+The [return test](return-test.md) follows the next round from two failed cold reads to a whole-product view. It records three revisions, two unfamiliar checkouts, two existing products, isolated branch tests and a final public example. Reuse the protocol and reserve new cases for evaluation. The implementation checks are in [return.test.mjs](../tests/return.test.mjs).

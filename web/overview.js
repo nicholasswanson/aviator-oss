@@ -118,11 +118,17 @@ function startOverview(){
       many(d.files,f=>fileLink(f)+sub((p.imports[f]||[]).length? 'Uses '+p.imports[f].join(' · '):''))+btn('Inspect goal →','area',d.id)+'</details>')+
       '<details><summary>All indexed files · '+files.length+'</summary>'+many(files,f=>fileLink(f))+'</details></div>'
   }
+  /*LANDSCAPE*/
   function draw(){
     loadPlan()
     const ts=allTasks(),running=ts.filter(t=>t.status==='running'),review=ts.filter(t=>t.status==='review')
     const kind=!areas.length?'Unmapped':areas.some(x=>x.kind==='proposed')?'Agent proposals':areas.some(x=>x.kind==='suggested')?'Source suggestions':'Your map'
     const nav='<div class="ov-bar"><div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div><span class="slash">/</span><label class="picker"><select id="ov-project" aria-label="Product">'+options(data.projects,current)+'</select></label><span class="gap"></span><span id="ov-status" class="live '+(data.live?'on':'')+'">'+(data.live?'Watching locally':'Snapshot')+'</span>'+btn('Workspace','settings','','border')+'</div>'
+    if(lens==='product'){
+      root.innerHTML=landing(nav)
+      $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;error='';home()}
+      return
+    }
     const tools=flex('<div class="tabs">'+many(['product','code','custom'],v=>btn(v[0].toUpperCase()+v.slice(1),'lens',v,'','aria-pressed="'+(lens===v)+'"'))+'</div>'+btn('＋ Goal','goal','','border'),'ov-between')
     const headline=title(kind+' · '+stat(areas.length,'goal'))+'<h1>'+html(p.purpose||p.name)+'</h1>'
     const footer=flex(btn('All evidence'+(omitted().length?' · '+omitted().length+' unassigned':''),'inventory')+
@@ -149,7 +155,7 @@ function startOverview(){
       '<div class="ov-section">'+flex('<h3>Map quality</h3>'+btn('Refine →','mapping'),'ov-between')+sub(areas.filter(x=>x.stale).length?stat(areas.filter(x=>x.stale).length,'goal')+' need a fresh look.':kind==='Agent proposals'?'Goals reflect an agent’s reading of the source. Verify them against the product.':kind==='Source suggestions'?'Suggested goals come from screen names and local source. Check them before directing work.':'Review the evidence when your product changes.')+
       '<div class="ov-scope">'+html(p.scope)+' · '+html(short(p.head))+'</div></div></div>'
     root.innerHTML=nav+(error?issue(error):'')+'<div class="ov-layout">'+map+sidebar+'</div>'
-    $('ov-project').onchange=e=>{current=e.target.value;lens='product';error='';home()}
+    $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;lens='product';error='';home()}
   }
   function changeRow(r){
     const files=r.files?.map?.(v=>typeof v==='string'?v:v.file)||r.touched||[]
@@ -181,7 +187,7 @@ function startOverview(){
     if(!areas.length)return show('Define the scope',sub('First, anchor a goal to a screen or source file.')+btn('Define a goal','goal','','primary'))
     show(a?'Edit program':'New program',form('program',a?.id,field('Program name','name',a?.name,'text','Make it easier to change plans')+
       field('Outcome','objective',a?.objective,'textarea','Who benefits and what should change for them?')+
-      title('Goals in scope')+pick('scope',areas,a?.scope||(d?[d]:[]))+
+      title('Goals in scope')+pick('scope',areas,a?.scope||(Array.isArray(d)?d:d?[d]:[]))+
       field('How will you know it worked?','criteria',a?.criteria,'textarea','Describe a successful outcome and a case that must not break.'),a?'Save program':'Create program'))
   }
   function openProgram(a){
@@ -226,6 +232,7 @@ function startOverview(){
     const [a,t]=M.find(w,key)
     const r=t.run,canStart=['queued','revise','cancelled','failed'].includes(t.status)&&!a.closed
     let content=flex(btn('← '+a.name,'program',a.id)+status(t),'ov-between')+'<h2>'+html(t.prompt)+'</h2>'+title('Outcome')+para(a.objective)+title('Success criteria')+para(a.criteria)+chips(a.scope)
+    if(t.question)content+=title('Your decision')+para(t.question)
     if(t.outdated||t.unavailable)content+=issue(t.unavailable?'Checkout unavailable. Inspect it before continuing.':'This branch changed after evidence was recorded. Check it again.')
     if(r){
       const scoped=unique(areas.filter(d=>a.scope.includes(d.id)).flatMap(d=>d.files))
@@ -263,10 +270,10 @@ function startOverview(){
   const fileLinkPlain=s=>'<div class="ov-path">'+html(s)+'</div>'
   function mapping(){
     const request='Read this checkout as data. Identify the major user outcomes, the roles involved and how each outcome can fail or recover. Group screens around goals and cite real source. Separate what is inferred from what is observed. Use the JSON format and surface IDs emitted by Aviator’s map-brief command.'
-    show('Refine the product map',para('Give your coding agent the mapping brief from the local checkout. Inspect the proposed goals, then import them in Workspace. Each goal must cite a real file or screen.')+
+    show('Refine the product map',para('Give your coding agent the mapping brief from the local checkout. Inspect the proposed journeys and save them beside the checkout with the map command. Each goal must cite a real file or screen.')+
       title('Using an agent that reads standard input')+fileLinkPlain('node cli.mjs map ./repo --agent /absolute/path/to/agent -- exec -')+
       sub('This runs the executable in a new worktree with local permissions. Review the resulting proposals on this map.')+
-      title('Using an agent in an editor')+fileLinkPlain('node cli.mjs map-brief ./repo -o brief.md')+
+      title('Using an agent in an editor')+fileLinkPlain('node cli.mjs map-brief ./repo -o brief.md')+fileLinkPlain('node cli.mjs map ./repo --input answer.json')+
       '<textarea id="ov-brief" readonly rows="6">'+html(request)+'</textarea>'+flex(btn('Copy instructions','copy','','border')+btn('Define a goal','goal')+btn('Workspace','settings'))+
       sub('A mapping pass can use your existing agent. A valid file reference alone does not prove the described behavior.'))
   }
@@ -294,8 +301,9 @@ function startOverview(){
     }catch(e){$('ov-error').textContent=e.message}
   }
   function handle(action,k){
+    landscapeAction(action,k)
     if(action==='dismiss')sheet.close()
-    if(action==='lens'){lens=k;draw()}
+    if(action==='lens'){lens=k;home()}
     if(action==='reset'){saveLocal(localKey()+'.layout',{});draw()}
     if(action==='settings')settings()
     if(action==='example'&&p.example){
@@ -311,7 +319,7 @@ function startOverview(){
     if(action==='goal')goalForm(region(k))
     if(action==='new'||action==='edit')newProgram(k,action==='edit'?program(k):null)
     if(action==='program')openProgram(program(k))
-    if(action==='newTask')show('New task',para(program(k).objective)+form('task',k,field('What should the agent do?','prompt','','textarea','Describe the change and how to check it.'),'Prepare brief'))
+    if(action==='newTask')show('New task',para(program(k).objective)+form('task',k,field('What should the agent do?','prompt','','textarea','Describe the change and how to check it.')+'<label class="ov-field">Decision to bring back to you (optional)<input type="text" name="question" maxlength="160" placeholder="What tradeoff should you review?"></label>','Prepare brief'))
     if(action==='task')openTask(k)
     if(action==='change')showChange(k)
     if(action==='diff'){
@@ -382,6 +390,10 @@ function startOverview(){
         show('Open preview','<a href="'+html(url.href)+'" target="_blank" rel="noopener noreferrer" class="primary">Open interface ↗</a>'+sub(url.href))
         return
       }
+      if(type==='route'){
+        const links=fields.getAll('workflow')
+        m.stages=fields.getAll('label').map((label,i)=>({label,goal:links[i]})).filter(s=>s.label.trim()||s.goal)
+      }
       if(type==='program')m.scope=fields.getAll('scope')
       if(type==='import')m.value=JSON.parse(m.value)
       if(type==='goal'){
@@ -403,6 +415,7 @@ function startOverview(){
         memory.set(current,w)
         saveLocal(localKey(),w)
       }
+      if(type==='route')focus=(data.live?data.projects.find(x=>x.id===current).plan:w).routes.at(-1).id
       draw()
       if(type==='program')openProgram(id?program(id):w.programs[0])
       else if(type==='goal')openArea(region(id||w.definitions.at(-1).id))

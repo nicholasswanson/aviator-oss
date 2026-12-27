@@ -5,6 +5,7 @@ import {readFileSync, mkdirSync, writeFileSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {parseArgs} from 'node:util'
 import {preview, geometryScript} from './src/preview.mjs'
+import {activityLog,periodSource} from './src/period.mjs'
 import {mapWithAgent,applyMap,storeMap} from './src/mapping.mjs'
 import {model as plans,workspace,edit,dispatch,key,mappingBrief} from './src/workspace.mjs'
 import {digest,readSources,git} from './src/source.mjs'
@@ -34,8 +35,18 @@ function load(){
     const p=run(s,dir,{onlyDiscovery:action==='discover'})
     if(s.example&&['export','serve'].includes(action))p.example=json(path.resolve(dir,s.example))
     targets.set(p.id,root)
+    if(s.period)p.period=periodSource(path.resolve(dir,s.period),p)
+    else if(p.checkout&&!['export','discover','scan'].includes(action))p.period=activityLog(root,p)
     const proposal=s.proposal||values.proposal
-    if(proposal||['serve','plan','work','brief','report','review','import'].includes(action))applyMap(root,p,proposal?path.resolve(dir,proposal):null)
+    const explicit=proposal&&p.checkout&&!s.period&&!p.period
+    if(explicit)p.period=activityLog(root,p)
+    if(proposal||action==='map'&&values.agent&&!values.input||['serve','map-brief','plan','work','brief','report','review','import'].includes(action))applyMap(root,p,proposal?path.resolve(dir,proposal):null)
+    if(explicit){
+      // An explicit export may show cited revisions, never the rest of a private log.
+      const refs=new Set(p.reading?.impact?.flatMap(x=>x.refs))
+      if(refs.size)p.period={...p.period,partial:true,records:p.period.records.filter(x=>refs.has(x.head)).map(x=>({...x,subject:'Cited revision'}))}
+      else delete p.period
+    }
     if(action==='serve'){
       p.plan=publicPlan(workspace(root,true))
       p.canRun=p.checkout
@@ -66,9 +77,9 @@ const asset=name=>readFileSync(new URL('./web/'+name,import.meta.url),'utf8')
 function render(data,live=false){
   const payload=JSON.stringify({...data,live,...(live?{token}:{})}).replaceAll('<','\\u003c')
   const blocks = {
-    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css'),
+    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css'),
     '<!--SNAPSHOT-->': preview(data),
-    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('overview.js')+'\n'+asset('app.js')+'\n})()',
+    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js'))+'\n'+asset('app.js')+'\n})()',
     '/*PAYLOAD*/': payload
   }
   return asset('index.html').replace(/<!--SNAPSHOT-->|\/\*(?:STYLES|SCRIPT|PAYLOAD)\*\//g, key=>blocks[key])
@@ -84,6 +95,8 @@ function serve(){
   if(values.interpret){
     if(roots.length!==1||values.workspace||values.proposal)throw Error('Use --interpret with exactly one local Git checkout.')
     const root=path.resolve(roots[0]),p=run({root})
+    if(p.checkout)p.period=activityLog(root,p)
+    applyMap(root,p)
     mapWithAgent(root,p,preset)
   }
   let model=load(),body=JSON.stringify(model)

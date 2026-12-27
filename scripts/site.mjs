@@ -7,7 +7,7 @@ const dir=fileURLToPath(new URL('..',import.meta.url))
 const dest=path.join(dir,'dist','public')
 const config=JSON.parse(readFileSync(path.join(dir,'examples/demo.json'),'utf8'))
 for(const project of config.projects){
-  for(const field of ['root','proposal','profile','example'])if(project[field])project[field]=path.resolve(dir,'examples',project[field])
+  for(const field of ['root','proposal','profile','example','period'])if(project[field])project[field]=path.resolve(dir,'examples',project[field])
 }
 config.projects[0].preview='./coast/'
 mkdirSync(path.join(dest,'coast'),{recursive:true})

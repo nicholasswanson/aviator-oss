@@ -64,5 +64,47 @@
       ]
     }
   ],
-  "programs": []
+  "programs": [],
+  "journeys": [
+    {
+      "id": "words",
+      "name": "From discovering a word to remembering it",
+      "outcome": "Learners build a personal vocabulary, practice recalling meanings and revisit words they forget.",
+      "stages": [
+        {
+          "goal": "goal-1",
+          "label": "Save a word"
+        },
+        {
+          "goal": "goal-2",
+          "label": "Practice recall"
+        },
+        {
+          "goal": "goal-3",
+          "label": "Revisit later"
+        }
+      ]
+    }
+  ],
+  "impact": [
+    {
+      "id": "restore",
+      "journey": "words",
+      "goal": "goal-3",
+      "refs": [
+        "release"
+      ],
+      "summary": "Learners can bring a forgotten word back to the front of practice without losing its meaning."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "streak",
+      "journey": "words",
+      "goal": "goal-3",
+      "question": "Should revisiting a word erase earlier progress?",
+      "reason": "Today a learner has to get it right twice again to count it as learned.",
+      "file": "deck.mjs"
+    }
+  ]
 }

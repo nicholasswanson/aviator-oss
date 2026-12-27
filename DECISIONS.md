@@ -22,3 +22,12 @@
 - A browser report can race with a working agent. Compare the displayed branch fingerprint with the current one before binding evidence. Require a clean commit, unchanged base and matching reported evidence at acceptance. Keep automatic cancellation with its controlling process.
 - Support actual local file excerpts and tracked diffs on demand. Exclude source bodies, agent logs, program state and local paths from routine HTML exports. The hosted planner can export draft work. Execution belongs on the checkout.
 - Release under the MIT license with a clean public history and fictional examples. The private pilot stays behind deployment protection. Project-specific proposals and actual usage histories stay out of the open source release.
+
+## 0.3 • Returning after a week
+
+- Put the complete product journey above workflows. A precise map of controls failed both cold reads of the prior version. Treat a workflow as a reusable stage. Preserve its stable goal ID, evidence and existing programs.
+- Map the product's purpose independently of its most active workflow. The first attempt hid the second journey when changes and active work belonged to different parts of the product. Keep both paths in view and scope a program from either.
+- Separate the period being explained from the work happening now. Group revisions by their user consequence. Preserve earlier evidence, qualify local changes and require a publication record for release language. Keep missing activity data explicit.
+- Only a live task can request a formal operator decision. In the first revision a reader mistook two suggestions for outstanding decisions. Preserve suggested questions in the detail view and show them on the landing page when no task needs attention.
+- Keep the cost of a decision visible with the choice. A shorter phone lost the downside even though the reader graded the page a pass. Compact the map on short screens and rerun the test independently.
+- The [return test](docs/return-test.md) is a gate for comprehension. Keep an independent key, a new reader for each attempt and an unfamiliar product. A passing agent test leaves human usability and the quality of any new repository interpretation open.

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "project": "Reading list",
+  "revision": "",
+  "goals": [
+    {
+      "id": "find",
+      "name": "Find books by title",
+      "outcome": "A reader uses part of a title to narrow a list of books.",
+      "sources": [
+        "app/page.jsx"
+      ],
+      "surfaces": [
+        "surface-8a5edab282632443219e"
+      ],
+      "questions": []
+    },
+    {
+      "id": "read",
+      "name": "Evaluate a book",
+      "outcome": "A reader can open a summary to decide whether to read a book.",
+      "sources": [
+        "app/book.jsx"
+      ],
+      "surfaces": [
+        "surface-8a5edab282632443219e"
+      ],
+      "questions": []
+    },
+    {
+      "id": "resume",
+      "name": "Resume comparing options",
+      "outcome": "A reader returns to the same set of search results.",
+      "sources": [
+        "app/page.jsx"
+      ],
+      "surfaces": [
+        "surface-8a5edab282632443219e"
+      ],
+      "questions": []
+    }
+  ],
+  "journeys": [
+    {
+      "id": "choose",
+      "name": "From searching for a book to choosing what to read",
+      "outcome": "A reader can compare summaries and keep their place in a search.",
+      "stages": [
+        {
+          "label": "Find titles",
+          "goal": "find"
+        },
+        {
+          "label": "Read summary",
+          "goal": "read"
+        },
+        {
+          "label": "Compare books",
+          "goal": "resume"
+        }
+      ]
+    }
+  ],
+  "impact": [],
+  "decisions": [
+    {
+      "id": "authors",
+      "journey": "choose",
+      "goal": "find",
+      "question": "Should people be able to find a book by author?",
+      "reason": "Readers who remember only the author have no way to narrow the list.",
+      "file": "app/page.jsx"
+    }
+  ]
+}

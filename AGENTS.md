@@ -9,3 +9,7 @@ Work only in disposable clones for mutation tests. Never include pilot data, nam
 ## Lessons to keep
 
 Never treat a screen named “reports” or “schedule” as sufficient evidence of intent. The actor, object, state change and recovery path matter. The vocabulary example is now a regression, so choose a different holdout for generalization. Test replaced objects with identical labels, stale branches, and successful commands with no changes. A goal's meaning must survive code movement. A review must stay bound to the exact revision it examined. See docs/model.md and docs/continuity.md.
+
+## Landing page changes
+
+Use [the 30-second return test](docs/return-test.md) before shipping a different landing experience. Cover a real change, a quiet period, distinct active work and an explicit review with a consequence. Freeze the evidence before showing any screen. Include short phones. Compare the first answer with the evidence, even when the reader says pass. Keep proposed checks separate from human decisions. Never infer deployment from Git or agent inactivity from a missing feed.

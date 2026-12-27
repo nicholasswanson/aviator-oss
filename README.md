@@ -2,7 +2,9 @@
 
 Aviator is an open source, local workspace for leading product changes across a codebase. Start with what people are trying to do. Choose the goals to improve, define a program, give tasks to your coding agent and review the work against the outcome.
 
-The product map opens first. Pick a goal to see the related interfaces, design system files, code, history and questions. A program can connect several goals. The same workspace shows active branches, returned work and completed programs.
+The first view follows the people using the product from their initial need to the outcome. It shows meaningful changes in the last seven calendar days, current work and a question that needs attention. Pick a stage to reach the workflow, interface, design system, code and history. Choose **New program** to work across an entire journey.
+
+A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the 30-second test and its limits](docs/return-test.md).
 
 [Try the interactive demo](https://aviator-oss.vercel.app/) · [Read the experiment results](docs/experiments.md) · [See the decision log](DECISIONS.md)
 
@@ -15,7 +17,7 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Open [Aviator on this computer](http://127.0.0.1:4188). The Coast example starts with a learner's goals. Pick **Strengthen recall through practice**, then **Start program**. Include **Refresh a forgotten word** in scope. Try the objective “Help learners focus on words they missed.” Require a normal session to stay available when the learner has made no mistakes. Create a task and inspect the generated brief. To see the example product, start `node examples/coast/server.mjs` in a second terminal. Switch to **Reading list** for the detailed action graph.
+Open [Aviator on this computer](http://127.0.0.1:4188). The Coast example follows a learner from discovering a word to remembering it. Pick **Practice recall**, then **Start program**. Include **Refresh a forgotten word** in scope. Try the objective “Help learners focus on words they missed.” Require a normal session to stay available when the learner has made no mistakes. Create a task and inspect the generated brief. To see the example product, start `node examples/coast/server.mjs` in a second terminal. Switch to **Reading list** and choose **Inspect paths** for the detailed action graph.
 
 ## Bring your own repository
 
@@ -25,7 +27,13 @@ The simplest option is to point Aviator at a local checkout.
 node cli.mjs serve ../my-product
 ```
 
-The built-in scan recognizes common screens and suggests possible goals. Guesses can be wrong. If the terminology is unfamiliar, the map may offer only source evidence. You can define and regroup goals yourself. For the strongest starting view, have your existing coding agent read the product.
+The built-in scan recognizes common screens and suggests possible workflows. For the full journey view, use your existing coding agent as described below or choose **Define journey** and link at least two stages. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
+
+## Review the week
+
+Select the date range for seven or 28 days. **Mark reviewed** saves a private checkpoint in this browser. Returning to the app never clears unread history. The time window changes which outcomes appear. Current tasks and decisions stay visible. Open a change to see which revisions support it. The separate **Paths & history** control replays saved discovery snapshots.
+
+Local scans check Git and tracked work about every four seconds. Interpretation runs on request. Repeat the map command after new product work to group changes into outcomes. Git alone cannot prove a production release. To include operator-verified publication evidence or a bounded snapshot, see the [period format](docs/model.md#evidence-for-a-period).
 
 ### One command with an installed agent
 
@@ -54,7 +62,7 @@ Aviator checks the project, revision, files and screen IDs before storing propos
 
 ## Lead a program
 
-1. Select **New program**. Name the improvement, set the outcome, choose one or more goals and write observable checks. Add tasks under that single objective.
+1. Select **New program**. Name the improvement, set the outcome, choose one or more goals and write observable checks. Add tasks under that single objective. Optionally specify a decision to bring back for review.
 2. Select **Prepare branch** to work with an editor agent or **Run agent** to use the preset. Both create a separate Git branch and checkout from the starting commit. Use `git worktree list` to find the checkout. Inspect the dispatched brief and keep the original checkout available.
 3. Watch active and returned work. The local server checks for source and Git changes every four seconds. The visible viewer polls on the same interval. Only tasks started or tracked through Aviator have an agent identity. Other edits are source activity. Review a task's files, inspect the diff and connect a separately running preview.
 4. Check the outcome independently. Record evidence, request changes or accept a clean reported revision. A requested revision carries forward the earlier review. Close the program after reviewing its tasks. Acceptance records your judgment. Merge and release through your normal process.

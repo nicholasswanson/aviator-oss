@@ -15,7 +15,7 @@ export function programModel(){
     for(const pin of pins)if(!declared.some(d=>d.id===pin.id))declared.push(pin)
     const claimed=new Set(declared.flatMap(d=>d.surfaces))
     const rest=auto.filter(a=>!declared.some(d=>d.id===a.id)).map(a=>({...a,surfaces:a.surfaces.filter(s=>!claimed.has(s))})).filter(a=>a.surfaces.length)
-    const referenced=new Set(w.programs.flatMap(x=>x.scope))
+    const referenced=new Set([...w.programs.flatMap(x=>x.scope),...(w.routes||[]).flatMap(x=>x.stages.map(s=>s.goal))])
     const missing=[...referenced].filter(key=>![...declared,...rest].some(d=>d.id===key))
     return [...declared,...rest,...missing.map(key=>({id:key,name:w.programs.find(x=>x.scope.includes(key))?.names?.[key]||key,kind:'unresolved',surfaces:[]}))].map(d=>{
       const pages=d.surfaces.map(s=>surfaces.find(x=>x.id===s)).filter(Boolean)
@@ -43,6 +43,7 @@ export function programModel(){
     const [a,t]=find(w,key)
     const scope=areas(p,w).filter(d=>a.scope.includes(d.id))
     return ['# '+a.name,'Outcome: '+a.objective,'Acceptance checks: '+a.criteria,'Task '+t.id+': '+t.prompt,
+      ...(t.question?['Decision reserved for the operator: '+t.question]:[]),
       'Source revision: '+(p.head||p.fingerprint)+(p.dirty.length?' (local edits excluded from a new worktree)':''),
       ...scope.map(d=>['## '+d.name+(d.stale?' [recheck evidence]':''),d.outcome,
         ...(d.questions||[]).map(q=>'Verify: '+q),
@@ -62,6 +63,17 @@ export function programModel(){
       const d=definition(m,p,ref)
       w.definitions=w.definitions.filter(v=>v.id!==ref).concat(d)
       note=d.name+' · '+d.outcome
+    }else if(m.type==='route'){
+      const known=[...(w.routes||[]),...(p.reading?.journeys||[])]
+      check(!m.id||known.some(x=>x.id===m.id),'Unknown journey.')
+      check(Array.isArray(m.stages)&&m.stages.length>=2&&m.stages.length<=10,'Choose between two and ten stages.')
+      const stages=m.stages.map(s=>{
+        check(context.some(d=>d.id===s.goal&&d.kind!=='unresolved'),'Link each stage to a workflow.')
+        return {goal:s.goal,label:text(s.label,false,56)}
+      })
+      const j={id:id(ref),name:text(m.name,false,110),outcome:text(m.outcome,false,240),stages}
+      w.routes=(w.routes||[]).filter(r=>r.id!==ref).concat(j)
+      note=j.name
     }else if(m.type==='program'){
       const scope=list(m.scope)
       check(scope.length&&scope.every(s=>context.some(d=>d.id===s)),'Select at least one goal.')
@@ -80,7 +92,7 @@ export function programModel(){
       check(a&&a.closed===(m.type==='reopen'),'Select an available program.')
       if(m.type==='task'){
         ref=id(key)
-        a.tasks.unshift({id:ref,prompt:text(m.prompt),status:'queued',history:[]})
+        a.tasks.unshift({id:ref,prompt:text(m.prompt),question:text(m.question??'',true,160),status:'queued',history:[]})
         note=a.name+' · '+m.prompt
       }else{
         check(m.type==='reopen'||(a.tasks.length&&a.tasks.every(t=>['accepted','cancelled'].includes(t.status))&&a.tasks.some(t=>t.status==='accepted')),'Finish reviewing the work first.')
@@ -125,9 +137,9 @@ export function programModel(){
     return w
   }
   function portable(p,w){
-    return {version:1,project:p.name,revision:p.head,goals:areas(p,w).filter(x=>x.kind==='defined'||w.programs.some(a=>a.scope.includes(x.id))).map(x=>({
+    return {version:1,project:p.name,revision:p.head,journeys:w.routes||[],goals:areas(p,w).filter(x=>x.kind==='defined'||w.routes?.some(j=>j.stages.some(s=>s.goal===x.id))||w.programs.some(a=>a.scope.includes(x.id))).map(x=>({
       id:x.id,name:x.name,outcome:x.outcome||x.name,questions:x.questions||[],sources:x.sources||[],surfaces:x.surfaces})),
-      programs:w.programs.filter(a=>!a.closed).map(a=>({name:a.name,objective:a.objective,criteria:a.criteria,scope:a.scope,tasks:a.tasks.filter(t=>t.status==='queued').map(t=>t.prompt)}))}
+      programs:w.programs.filter(a=>!a.closed).map(a=>({name:a.name,objective:a.objective,criteria:a.criteria,scope:a.scope,tasks:a.tasks.filter(t=>t.status==='queued').map(t=>t.question?{prompt:t.prompt,question:t.question}:t.prompt)}))}
   }
   return {areas,blank,change,brief,find,definition,portable}
 }

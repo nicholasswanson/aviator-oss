@@ -5,6 +5,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import {run,json} from '../src/model.mjs'
 import {applyMap} from '../src/mapping.mjs'
+import {activityLog,periodSource} from '../src/period.mjs'
 import {model} from '../src/workspace.mjs'
 const example=fileURLToPath(new URL('../examples/',import.meta.url))
 const [folder,proposal,out]=process.argv.slice(2)
@@ -12,6 +13,8 @@ if(!!folder!==!!proposal)throw Error('Supply both a checkout and a proposal, or 
 const spec=folder?{root:path.resolve(folder)}:json(path.join(example,'demo.json')).projects[0]
 const root=path.resolve(example,spec.root)
 const p=run(spec,example)
+if(spec.period)p.period=periodSource(path.resolve(example,spec.period),p)
+else if(p.checkout)p.period=activityLog(root,p)
 const report={version:1,project:p.name,revision:p.head,fingerprint:p.fingerprint,surfaces:p.overview.surfaces.map(s=>({id:s.id,screen:s.name,file:s.file}))}
 function summarize(){
   const areas=model.areas(p,model.blank())
@@ -21,6 +24,7 @@ function summarize(){
 report.baseline=summarize()
 applyMap(root,p,proposal?path.resolve(proposal):path.join(example,spec.proposal))
 report.withProposal=summarize()
+report.reading=p.reading
 if(!folder){
   assert.equal(report.withProposal.goals.length,3)
   assert.equal(report.withProposal.unassigned.length,0)
