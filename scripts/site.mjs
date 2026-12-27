@@ -9,11 +9,19 @@ const config=JSON.parse(readFileSync(path.join(dir,'examples/demo.json'),'utf8')
 for(const project of config.projects){
   for(const field of ['root','proposal','profile','example','period'])if(project[field])project[field]=path.resolve(dir,'examples',project[field])
 }
-config.projects[0].preview='./coast/'
-mkdirSync(path.join(dest,'coast'),{recursive:true})
-for(const file of ['index.html','round.html','shelf.html','style.css','notebook.js','deck.mjs']){
-  copyFileSync(path.join(dir,'examples/coast',file),path.join(dest,'coast',file))
+const examples={
+  coast:['index.html','round.html','shelf.html','style.css','notebook.js','deck.mjs'],
+  florist:['index.html','src/bench.mjs','src/orders.mjs','src/stock.mjs']
 }
+for(const [id,files] of Object.entries(examples)){
+  config.projects.find(p=>p.id===id).preview='./'+id+'/'
+  for(const file of files){
+    mkdirSync(path.dirname(path.join(dest,id,file)),{recursive:true})
+    copyFileSync(path.join(dir,'examples',id,file),path.join(dest,id,file))
+  }
+}
+// Lead the hosted walkthrough with the two journeys and shared inventory.
+config.projects.sort((a,b)=>Number(b.id==='florist')-Number(a.id==='florist'))
 const file=path.join(dir,'dist','demo-settings.json')
 writeFileSync(file,JSON.stringify(config))
 execFileSync(process.execPath,[path.join(dir,'cli.mjs'),'export','-w',file,'-o',path.join(dest,'index.html')],{stdio:'inherit'})

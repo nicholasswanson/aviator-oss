@@ -18,6 +18,15 @@
       "profile": "catalog.json",
       "root": "catalog",
       "proposal": "reading-goals.json"
+    },
+    {
+      "name": "Florist",
+      "id": "florist",
+      "root": "florist",
+      "scope": "Two journeys with shared inventory",
+      "proposal": "florist-goals.json",
+      "period": "florist-period.json",
+      "preview": "http://127.0.0.1:8000"
     }
   ]
 }

@@ -185,3 +185,27 @@ test('First-parent history retains supporting activity and explicit exports rest
   assert.equal(payload.projects[0].period.records.length,1)
   assert.equal(payload.projects[0].period.records[0].subject,'Cited revision')
 })
+
+test('A shared check must have direct evidence and actually span distinct journeys',()=>{
+  const s=json(path.join(dir,'demo.json')).projects.find(x=>x.id==='florist')
+  const p=run(s,dir)
+  p.period=periodSource(path.join(dir,s.period),p)
+  applyMap(path.join(dir,s.root),p,path.join(dir,s.proposal))
+  const w=model.blank(),areas=model.areas(p,w)
+  const a=returnModel(p,w,areas)
+  assert.equal(a.routes.length,2)
+  assert.equal(a.checks.length,1)
+  assert.equal(a.rows[2].label,'Worth checking')
+  assert.equal(a.attention.length,0)
+  for(const j of a.routes)assert.equal(a.highlights(j,a.checks).length,1)
+  const value=json(path.join(dir,s.proposal))
+  const one=value.journeys[0].stages[0].goal
+  const items=value.goals.map(g=>({...g,stamps:Object.fromEntries(g.sources.map(k=>[k,true]))}))
+  value.decisions[0].goal=one
+  value.decisions[0].file='index.html'
+  assert.throws(()=>validateReading(value,p,items),/multiple journeys/)
+  delete value.decisions[0].shared
+  assert.equal(validateReading(value,p,items).decisions.length,1)
+  value.decisions[0].file='unknown.js'
+  assert.throws(()=>validateReading(value,p,items),/source evidence/)
+})

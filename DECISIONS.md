@@ -31,3 +31,12 @@
 - Only a live task can request a formal operator decision. In the first revision a reader mistook two suggestions for outstanding decisions. Preserve suggested questions in the detail view and show them on the landing page when no task needs attention.
 - Keep the cost of a decision visible with the choice. A shorter phone lost the downside even though the reader graded the page a pass. Compact the map on short screens and rerun the test independently.
 - The [return test](docs/return-test.md) is a gate for comprehension. Keep an independent key, a new reader for each attempt and an unfamiliar product. A passing agent test leaves human usability and the quality of any new repository interpretation open.
+
+## 0.4 • Return to the spatial map
+
+- The briefing let the previous landing screen pass while the map failed on its own. Make Product open directly on a navigable map. Require the five [map-only checks](docs/spatial-test.md) for future changes.
+- Give every journey a stable place in the reading order. Number the stages and link repeated workflows by their goal IDs. Bind each update to its affected stages. Keep unavailable telemetry neutral so it cannot imply an active branch.
+- Keep the distinction between an explicit request for human review and a suggested check. Require evidence and explicit scope before attaching a suggestion across journeys. A single stock policy affects both order types. A change to a pickup ticket only belongs to pickup.
+- Let a person select a whole journey or combine workflows on the map to start a program. Deduplicate shared goals. Require the existing explicit dispatch step before any agent can run.
+- Scrub the dates of changes while keeping work and review status current. Keep historical discovery scans in the detailed path view.
+- Two initial designs conveyed the right answers but obscured labels. Keep phone and desktop placement separate. Measure the rendered type and check gestures on real browser elements. Chart the remaining uncertainty about larger maps and human performance in the test record.

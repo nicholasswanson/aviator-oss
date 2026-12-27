@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bracken &amp; Bell • Florist workbench</title>
+  <style>
+    body { margin: 4vw auto; width: min(92vw, 860px); background: #f6f4e9; color: #193f34; font: 1rem/1.5 system-ui }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; margin: 0 }
+    h1 { font-size: 2.8rem }
+    main { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 20px; margin-block: 2rem }
+    form { display: grid; gap: 1rem; padding: 1.5rem; background: white; border-top: 4px solid #ab6554 }
+    label { display: grid; gap: .25rem }
+    input, select, button { padding: .55rem; font: inherit; border: 1px solid #a1ab9d; border-radius: .3rem; min-width: 0 }
+    button { background: #234f41; color: white; cursor: pointer }
+    [role=alert] { color: #99302b }
+    li { padding-block: .55rem; border-bottom: 1px solid #d4d6c6 }
+  </style>
+</head>
+<body>
+  <h1>Bracken &amp; Bell</h1>
+  <p id="stock" aria-live="polite"></p>
+  <main>
+    <form id="delivery">
+      <h2>Bouquet delivery</h2>
+      <label>Recipient <input name="recipient" required></label>
+      <label>Delivery address <input name="address" required></label>
+      <button>Issue courier slip</button>
+      <span role="alert"></span>
+    </form>
+    <form id="pickup">
+      <h2>Florist bucket pickup</h2>
+      <label>Collecting shop <input name="shop" required></label>
+      <label>Pickup time <input name="time" type="time" required></label>
+      <button>Issue collection ticket</button>
+      <span role="alert"></span>
+    </form>
+  </main>
+  <template id="selection">
+    <label>Flower <select name="flower"></select></label>
+    <label>Stems <input name="count" type="number" min="1" value="6" required></label>
+  </template>
+  <h2>Today’s tickets</h2>
+  <ol id="tickets" aria-live="polite"></ol>
+  <small>Reloading this page resets the workbench.</small>
+  <script type="module" src="src/bench.mjs"></script>
+</body>
+</html>

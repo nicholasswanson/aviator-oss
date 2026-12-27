@@ -1,6 +1,6 @@
 // Build a product account at two different times. Changes have a window.
 // Active work and review requests always describe the latest evidence.
-export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,focus=''}={}){
+export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,focus=''}={}){
   const source=p.period||{}, map=p.reading||{}, live=!!p.plan, demo=source.source==='example'
   const end=source.asOf?Date.parse(source.asOf):now, today=new Date(end)
   // Snapshots keep the publisher's calendar, even when opened in a different time zone.
@@ -8,9 +8,14 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,focus=''}={
   const midnight=source.asOf?Math.floor((end+offset)/86400000)*86400000-offset-(days-1)*86400000:
     new Date(today.getFullYear(),today.getMonth(),today.getDate()-days+1).getTime()
   const start=after&&after<=end?after:midnight
-  const inside=time=>Date.parse(time)<=end&&(after&&after<=end?Date.parse(time)>start:Date.parse(time)>=start)
+  // Scrubbing moves the end of the change window only. Use local midnights
+  // for a live checkout and the recorded calendar for a published snapshot.
+  const back=after?0:Math.max(0,Math.min(days-1,Math.trunc(daysBack)))
+  const through=!back?end:source.asOf?midnight+(days-back)*86400000-1:
+    new Date(today.getFullYear(),today.getMonth(),today.getDate()-back+1).getTime()-1
+  const inside=time=>Date.parse(time)<=through&&(after&&after<=end?Date.parse(time)>start:Date.parse(time)>=start)
   const date=x=>new Date(+new Date(x)+offset).toLocaleDateString('en-US',{month:'short',day:'numeric',...(source.asOf?{timeZone:'UTC'}:{})})
-  const range=date(start)+' – '+date(end)
+  const range=date(start)+' – '+date(through)
   const partial=!p.period||source.partial||Date.parse(source.since)>start
   const records=(source.records||[]).filter(r=>inside(r.time))
   const byTime=(a,b)=>Date.parse(b.time)-Date.parse(a.time)
@@ -62,7 +67,7 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,focus=''}={
   for(const d of map.decisions||[]){
     const area=areas.find(x=>x.id===d.goal)
     if(stale(d.goal)||!area.files.includes(d.file)||!routes.some(j=>j.id===d.journey&&j.goals.includes(d.goal)))continue
-    checks.push({...d,state:'Suggested check',goals:[d.goal],text:d.question,detail:d.reason})
+    checks.push({...d,journey:d.shared?undefined:d.journey,state:'Suggested check',goals:[d.goal],text:d.question,detail:d.reason})
   }
   const unclassified=records.filter(r=>!r.support&&!used.has(r.head))
   const highlights=(r,items)=>items.filter(x=>x.journey?x.journey===r.id&&linked(r,x.goals):linked(r,x.goals))
@@ -85,6 +90,6 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,focus=''}={
     {label:'In progress',text:live?'No active work tracked in Aviator.':selected?'No work confirmed for this journey.':source.pulls?'No open pull requests as of '+date(end)+'.':'No active work confirmed.',detail:live?'':demo?'Illustrative data.':p.period?'Agent activity unavailable.':'No live work feed is connected.'}
   const needs=decision?{...decision,label:decision.task?(decision.state==='Awaiting review'?'Your decision · awaiting review':decision.state):'Worth checking'}:
     {label:'Your attention',text:areas.some(d=>d.stale)?'Recheck the workflows whose sources changed.':unclassified.length?'Check which recent edits affect people.':!routes.length?'Map the journey from the first need to a successful outcome.':'No outstanding review found.',detail:areas.some(d=>d.stale)?'Earlier evidence may no longer describe the product.':''}
-  return {source,live,demo,start,end,range,date,partial,records,routes,first,selected,changes,older,tasks,plans,attention,checks,
+  return {source,live,demo,start,end,through,range,date,partial,records,routes,first,selected,changes,older,tasks,plans,attention,checks,
     rows:[changed,progress,needs],unclassified,highlights,extra:[list(changes),list(tasks),list(attention)].map(xs=>Math.max(0,xs.length-1))}
 }

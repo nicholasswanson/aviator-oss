@@ -86,7 +86,12 @@ export function validateReading(value,p,items){
   const decisions=unique(array(value.decisions||[],40).map(x=>{
     const d=items.find(d=>d.id===x.goal)
     assert(typeof x.file==='string'&&Object.hasOwn(d?.stamps||{},x.file),'A question needs linked source evidence.')
-    return {id:id(x.id),...validateLink(x),question:label(x.question,160),reason:label(x.reason,210),file:x.file}
+    const item={id:id(x.id),...validateLink(x),question:label(x.question,160),reason:label(x.reason,210),file:x.file}
+    if(x.shared===true){
+      assert(journeys.filter(j=>j.stages.some(s=>s.goal===x.goal)).length>1,'A shared check must refer to a workflow in multiple journeys.')
+      item.shared=true
+    }
+    return item
   }))
   return {purpose:value.purpose?label(value.purpose,125):null,journeys,impact,decisions,revision:p.head}
 }

@@ -1,6 +1,6 @@
 {
   "name": "aviator-local",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Map product goals, plan programs and review coding-agent work in a local Git checkout.",
   "engines": {
@@ -10,7 +10,7 @@
     "aviator": "./cli.mjs"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs examples/coast/tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs examples/coast/tests/*.test.mjs examples/florist/test/*.test.mjs",
     "start": "node cli.mjs serve",
     "build": "node cli.mjs export --out dist/aviator.html",
     "replay": "node scripts/replay.mjs",

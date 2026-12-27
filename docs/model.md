@@ -29,7 +29,15 @@ In the vocabulary example a learner wants to remember new words, strengthen reca
 4. Keep each dispatched brief. Open questions are part of the handoff. Use explicit observations for accepted behavior. A successful exit or a source association never supplies that observation.
 5. Preserve decisions in the local event log. The complete program file is private. A portable plan is deliberately smaller and cannot carry approval or invoke a command.
 
-The product view follows the order of a person's work. For products with several journeys it opens with an overall purpose and two paths. The first path prioritizes pending reviews, then changes, active work and checks. Select any journey below to narrow the view. The green, blue and amber markers connect stages to the three statements. A program spanning multiple goals can touch several stages. The custom view keeps personal placement and the code view groups source by workflow.
+## The spatial product view
+
+Each large node is a journey. The order of journeys and the numbered steps comes from the saved interpretation and the operator's edits. Opening a task leaves the journey order intact. The map lays out its first two journeys at reading size. Pan, fit the map or open **Journeys** to reach more. Select a journey to focus the map and its updates. Select a step to inspect screens, evidence, related goals and programs.
+
+Two occurrences of the same workflow share one goal ID. A dotted link shows the relationship. A program can involve several goals, and a pending review follows every occurrence of each goal in scope. A suggestion stays in its cited journey unless the proposal specifies `"shared": true` and the workflow belongs to multiple journeys. [The florist example](../examples/florist-goals.json) shows this distinction. Selecting both occurrences for a new program produces one goal in the brief.
+
+The map attaches one leading change, work item and question to their applicable stages. Selecting a label opens the underlying collection. A status without a reliable workflow association stays neutral. In a checkout with no established journeys, the map presents possible workflows without drawing an invented sequence. Custom keeps personal placement and Code groups source by workflow.
+
+Scrubbing moves the end of the change window to a specific calendar day. The snapshot uses the publisher's recorded offset. Local history uses the computer's calendar. A bundle appears only when its last contributing revision is in range. Work and decisions keep their latest state. The separate path timeline replays earlier discovery scans.
 
 ## Evidence for a period
 

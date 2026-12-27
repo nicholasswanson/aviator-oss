@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "project": "Florist",
+  "revision": "",
+  "purpose": "Florists at the counter prepare bouquets for delivery and trade buckets for pickup.",
+  "goals": [
+    {
+      "id": "address-bouquet",
+      "name": "Identify the bouquet’s destination",
+      "outcome": "The florist records who should receive the bouquet and where the courier should take it.",
+      "surfaces": [
+        "surface-13d87d8aad2a7c056f67"
+      ],
+      "sources": [
+        "index.html",
+        "src/orders.mjs"
+      ],
+      "questions": [
+        "Can the florist correct a blank address without losing the recipient or spending any stems?"
+      ]
+    },
+    {
+      "id": "choose-stems",
+      "name": "Choose stems from the shared supply",
+      "outcome": "The florist checks how many stems remain for both kinds of order and chooses a flower and a whole number of stems that fit the available stock.",
+      "surfaces": [
+        "surface-31c7b28bd597465848f8",
+        "surface-13d87d8aad2a7c056f67",
+        "surface-8f7163babbfe1a0134e3"
+      ],
+      "sources": [
+        "index.html",
+        "src/bench.mjs",
+        "src/stock.mjs"
+      ],
+      "questions": [
+        "If a bouquet leaves five peonies and a shop requests six, can the florist see the shortage, reduce the order to five and retry without losing the shop or pickup time?",
+        "Can a pickup use the last stem and leave none available for a delivery?"
+      ]
+    },
+    {
+      "id": "issue-slip",
+      "name": "Issue the bouquet’s courier slip",
+      "outcome": "The florist can find the recipient, address, flower and quantity together on today’s newest courier slip. The stems are deducted from the counter’s supply.",
+      "surfaces": [
+        "surface-13d87d8aad2a7c056f67",
+        "surface-e680dd3e50a05b2f25d7"
+      ],
+      "sources": [
+        "index.html",
+        "src/orders.mjs",
+        "src/bench.mjs",
+        "src/stock.mjs"
+      ],
+      "questions": [
+        "After correcting a shortage, does the order produce exactly one slip and deduct the stems just once?"
+      ]
+    },
+    {
+      "id": "schedule-pickup",
+      "name": "Agree when the shop will collect",
+      "outcome": "The florist records the collecting shop and a valid pickup time so staff know when to have the bucket ready.",
+      "surfaces": [
+        "surface-8f7163babbfe1a0134e3"
+      ],
+      "sources": [
+        "index.html",
+        "src/orders.mjs"
+      ],
+      "questions": [
+        "Does a missing or impossible pickup time leave the stems available until the florist corrects it?"
+      ]
+    },
+    {
+      "id": "issue-ticket",
+      "name": "Issue the shop’s collection ticket",
+      "outcome": "The florist can match a bucket to its shop and pickup time on today’s tickets, with the flower and quantity shown and the stems deducted from stock.",
+      "surfaces": [
+        "surface-8f7163babbfe1a0134e3",
+        "surface-e680dd3e50a05b2f25d7"
+      ],
+      "sources": [
+        "index.html",
+        "src/orders.mjs",
+        "src/bench.mjs",
+        "src/stock.mjs"
+      ],
+      "questions": [
+        "Can staff distinguish two buckets for the same shop with different pickup times?"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "bouquet-delivery",
+      "name": "From a bouquet order to an addressed courier slip",
+      "outcome": "The florist gives the courier the details needed to deliver the right bouquet to the right recipient.",
+      "stages": [
+        {
+          "label": "Address bouquet",
+          "goal": "address-bouquet"
+        },
+        {
+          "label": "Choose stems",
+          "goal": "choose-stems"
+        },
+        {
+          "label": "Issue courier slip",
+          "goal": "issue-slip"
+        }
+      ]
+    },
+    {
+      "id": "bucket-pickup",
+      "name": "From a shop’s bucket order to a timed collection ticket",
+      "outcome": "The florist knows which flowers to set aside for the collecting shop and when to have its bucket ready.",
+      "stages": [
+        {
+          "label": "Schedule pickup",
+          "goal": "schedule-pickup"
+        },
+        {
+          "label": "Choose stems",
+          "goal": "choose-stems"
+        },
+        {
+          "label": "Issue ticket",
+          "goal": "issue-ticket"
+        }
+      ]
+    }
+  ],
+  "impact": [
+    {
+      "id": "timed-collection",
+      "journey": "bucket-pickup",
+      "goal": "issue-ticket",
+      "summary": "Pickup tickets now show the required collection time. Without it, stock stays unchanged.",
+      "refs": [
+        "collection"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "breakage",
+      "journey": "bouquet-delivery",
+      "goal": "choose-stems",
+      "shared": true,
+      "question": "Should both order types reserve two stems per flower for same-day replacements?",
+      "reason": "The florist would have to turn down some orders that can be filled today.",
+      "file": "src/stock.mjs"
+    }
+  ],
+  "programs": []
+}

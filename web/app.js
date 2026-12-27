@@ -531,7 +531,8 @@ if(data.live && (!interactive.hidden||!$('overview').hidden)){
       const update=await resp.json(), next=JSON.stringify(update.projects)
       if(next!==last&&!pointer&&playTimer===null&&!$('modal').open){
         data.projects=update.projects
-        if(typeof updateOverview==='function')updateOverview()
+        // Retry this revision on the next tick if a map gesture is in flight.
+        if(typeof updateOverview==='function'&&updateOverview()===false)return
         if(!interactive.hidden)selectProject(project.id,true)
         last=next
         flash('Map refreshed from local source.')

@@ -13,3 +13,5 @@ Never treat a screen named “reports” or “schedule” as sufficient evidenc
 ## Landing page changes
 
 Use [the 30-second return test](docs/return-test.md) before shipping a different landing experience. Cover a real change, a quiet period, distinct active work and an explicit review with a consequence. Freeze the evidence before showing any screen. Include short phones. Compare the first answer with the evidence, even when the reader says pass. Keep proposed checks separate from human decisions. Never infer deployment from Git or agent inactivity from a missing feed.
+
+Keep Product spatial by default. Run the [map-only test](docs/spatial-test.md) without any surrounding summary. Require the reader to place the signals and trace a relationship. Recheck phone and desktop if layout, wording or interpretation changes. Test a shared workflow across journeys, including a suggested check limited to one journey. Test two-finger zoom starting on different elements. The florist is now a bundled example and cannot serve as a fresh holdout.

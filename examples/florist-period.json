@@ -1,0 +1,26 @@
+{
+  "project": "Florist",
+  "revision": "",
+  "demo": true,
+  "asOf": "2026-12-26T15:00:00Z",
+  "since": "2026-12-19T00:00:00Z",
+  "partial": false,
+  "scope": "Illustrative week with example release and work dates. The order forms and shared stem counts are functional.",
+  "records": [
+    {
+      "head": "collection",
+      "time": "2026-12-22T18:00:00Z",
+      "files": [
+        "src/orders.mjs",
+        "index.html"
+      ],
+      "subject": "Require pickup time and print it on the ticket"
+    }
+  ],
+  "work": [
+    {
+      "goal": "issue-slip",
+      "summary": "Let a sender add a personal message to the bouquet’s courier slip."
+    }
+  ]
+}

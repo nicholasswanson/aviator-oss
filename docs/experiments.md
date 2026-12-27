@@ -44,3 +44,7 @@ The next worthwhile test is an experience lead operating a real multi-person rep
 ## Returning after a week
 
 The [return test](return-test.md) follows the next round from two failed cold reads to a whole-product view. It records three revisions, two unfamiliar checkouts, two existing products, isolated branch tests and a final public example. Reuse the protocol and reserve new cases for evaluation. The implementation checks are in [return.test.mjs](../tests/return.test.mjs).
+
+## Reading the map on its own
+
+The [spatial test](spatial-test.md) adds a location and connection question. Removing the adjacent briefing exposed a failure in the earlier design. A new florist repository forced the map to distinguish separate work on two journeys from a policy affecting both. The public example preserves that exercise using fictional activity. For the next round, try a larger product with at least three journeys and observe a person starting a program across two of them without guidance.

@@ -79,7 +79,7 @@ function render(data,live=false){
   const blocks = {
     '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css'),
     '<!--SNAPSHOT-->': preview(data),
-    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js'))+'\n'+asset('app.js')+'\n})()',
+    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js'))+'\n'+asset('app.js')+'\n})()',
     '/*PAYLOAD*/': payload
   }
   return asset('index.html').replace(/<!--SNAPSHOT-->|\/\*(?:STYLES|SCRIPT|PAYLOAD)\*\//g, key=>blocks[key])

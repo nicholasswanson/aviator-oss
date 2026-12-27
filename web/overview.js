@@ -120,13 +120,16 @@ function startOverview(){
   }
   /*LANDSCAPE*/
   function draw(){
+    observer?.disconnect()
+    pointers.clear()
     loadPlan()
     const ts=allTasks(),running=ts.filter(t=>t.status==='running'),review=ts.filter(t=>t.status==='review')
     const kind=!areas.length?'Unmapped':areas.some(x=>x.kind==='proposed')?'Agent proposals':areas.some(x=>x.kind==='suggested')?'Source suggestions':'Your map'
     const nav='<div class="ov-bar"><div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div><span class="slash">/</span><label class="picker"><select id="ov-project" aria-label="Product">'+options(data.projects,current)+'</select></label><span class="gap"></span><span id="ov-status" class="live '+(data.live?'on':'')+'">'+(data.live?'Watching locally':'Snapshot')+'</span>'+btn('Workspace','settings','','border')+'</div>'
     if(lens==='product'){
       root.innerHTML=landing(nav)
-      $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;error='';home()}
+      mountMap()
+      $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;resetTools();error='';home()}
       return
     }
     const tools=flex('<div class="tabs">'+many(['product','code','custom'],v=>btn(v[0].toUpperCase()+v.slice(1),'lens',v,'','aria-pressed="'+(lens===v)+'"'))+'</div>'+btn('＋ Goal','goal','','border'),'ov-between')
@@ -201,8 +204,8 @@ function startOverview(){
       (n&&!a.closed?btn('Complete program','close',a.id,'border'):''))
   }
   function screen(s){
-    const hosted=p.preview==='./coast/'&&s.url&&/^\/(?:[\w.-]+\.html)?$/.test(s.url)
-    const url=hosted?safeUrl(new URL('./coast/'+s.url.slice(1),window.location.href).href):s.url&&previewURL(read(localKey()+'.preview','')||p.preview,s.url)
+    const hosted=['./coast/','./florist/'].includes(p.preview)&&s.url&&/^\/(?:[\w.-]+\.html)?$/.test(s.url)
+    const url=hosted?safeUrl(new URL(p.preview+s.url.slice(1),window.location.href).href):s.url&&previewURL(read(localKey()+'.preview','')||p.preview,s.url)
     return box('<h3>'+html(s.name)+'</h3>'+fileLink(s.file,s.line)+flex((url?'<a href="'+html(url.href)+'" target="_blank" rel="noreferrer noopener">Open interface ↗</a>':s.url?btn('Connect interface ↗','connect',s.id):'')+btn('Related code','surface',s.id)))
   }
   function openArea(d){
@@ -219,7 +222,7 @@ function startOverview(){
     const changes=p.changes.filter(c=>(c.files||[]).some(f=>files.includes(f)))
     show(d.name,flex(title(({proposed:'Agent proposal',suggested:'Source suggestion',defined:'Defined goal',unresolved:'Needs relinking'})[d.kind])+btn('Edit goal','goal',d.id),'ov-between')+
       (d.stale?issue('Source changed or is missing. Recheck this goal’s scope.'):'')+para(d.outcome||'Does this grouping describe a real user goal? Refine its name and outcome as you learn.')+
-      flex(btn('Start program','new',d.id,'primary')+btn('Map with agent','mapping'))+
+      flex(btn('Start program','new',d.id,'primary')+btn('Select on map','selectScope',d.id,'border')+btn('Map with agent','mapping'))+
       many(match(d.id),programRow)+
       (d.questions?.length?title('Questions to check')+many(d.questions,q=>para(q)):'')+
       (peers.length?title('Connected goals')+chips(peers.map(x=>x.id)):'')+
@@ -301,6 +304,7 @@ function startOverview(){
     }catch(e){$('ov-error').textContent=e.message}
   }
   function handle(action,k){
+    if(toggleScope(action,k))return
     landscapeAction(action,k)
     if(action==='dismiss')sheet.close()
     if(action==='lens'){lens=k;home()}
@@ -427,7 +431,7 @@ function startOverview(){
   const click=e=>{
     const button=e.target.closest('button[data-do]')
     if(!button)return
-    if(shifted){shifted=false;return}
+    if(shifted&&button.closest('#mp-viewport,.ov-pin')){shifted=false;return}
     if(button.dataset.do==='source'){
       inspectLocal({type:'source',file:button.dataset.key,line:Number(button.dataset.line)})
       return
@@ -435,6 +439,9 @@ function startOverview(){
     handle(button.dataset.do,button.dataset.key)
   }
   root.addEventListener('click',click)
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(selection||scrubbing)){resetTools();home()}
+  })
   sheet.addEventListener('click',click)
   sheet.addEventListener('submit',submit)
   sheet.addEventListener('input',()=>{watchTask=''})
@@ -459,9 +466,10 @@ function startOverview(){
   root.addEventListener('pointercancel',end)
   $('backHome').onclick=()=>{current=base.id;home()}
   updateOverview=()=>{
-    if(root.hidden||moving)return
+    if(root.hidden)return
+    if(moving||pointers.size||$('mp-scrub')?.matches(':active'))return false
     const open=sheet.open&&watchTask
-    if(sheet.open&&!open)return
+    if(sheet.open&&!open)return false
     const pos=sheet.scrollTop
     draw()
     if(open){openTask(open);sheet.scrollTop=pos}

@@ -2,13 +2,17 @@
 
 Aviator is an open source, local workspace for leading product changes across a codebase. Start with what people are trying to do. Choose the goals to improve, define a program, give tasks to your coding agent and review the work against the outcome.
 
-The first view follows the people using the product from their initial need to the outcome. It shows meaningful changes in the last seven calendar days, current work and a question that needs attention. Pick a stage to reach the workflow, interface, design system, code and history. Choose **New program** to work across an entire journey.
+The first view is a spatial map. Each large node names a complete journey. Follow the numbered steps to see how a person reaches the outcome. Green links show what changed during the week. Blue links show work and its status. Orange links show a decision or something worth checking. Select a label to see the evidence behind it.
 
-A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the 30-second test and its limits](docs/return-test.md).
+A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the map's 30-second test and its limits](docs/spatial-test.md).
 
 [Try the interactive demo](https://aviator-oss.vercel.app/) · [Read the experiment results](docs/experiments.md) · [See the decision log](DECISIONS.md)
 
 ## Try the example
+
+Open the hosted demo. A florist handles deliveries and pickups from the same supply. Trace the orange line to both **Choose stems** steps. What happens to orders if the shop keeps two stems of each flower in reserve? Open either step and choose **Open interface** to try filling the orders.
+
+Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Select a large node to focus on one journey. Select a numbered step to inspect a workflow, its screens and source. **Programs → Select on map** lets you pick entire journeys or individual steps, then **Continue** to write the brief. A shared workflow counts once.
 
 Use Node.js 22 or newer, npm and Git. Run these commands from the Aviator checkout.
 
@@ -27,11 +31,11 @@ The simplest option is to point Aviator at a local checkout.
 node cli.mjs serve ../my-product
 ```
 
-The built-in scan recognizes common screens and suggests possible workflows. For the full journey view, use your existing coding agent as described below or choose **Define journey** and link at least two stages. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
+The built-in scan recognizes common screens and suggests possible workflows. For the full journey view, use your existing coding agent as described below or choose **Journeys → ＋ Journey** and link at least two stages. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
 
 ## Review the week
 
-Select the date range for seven or 28 days. **Mark reviewed** saves a private checkpoint in this browser. Returning to the app never clears unread history. The time window changes which outcomes appear. Current tasks and decisions stay visible. Open a change to see which revisions support it. The separate **Paths & history** control replays saved discovery snapshots.
+Select the date range for seven or 28 days. Use **Scrub changes** to move the end of the window one day at a time. **Done** returns to the full period. **Mark reviewed** saves a private checkpoint in this browser. Returning to the app never clears unread history. Current tasks and decisions stay visible. Open a change to see which revisions support it. The separate **Paths & history** control replays saved discovery snapshots.
 
 Local scans check Git and tracked work about every four seconds. Interpretation runs on request. Repeat the map command after new product work to group changes into outcomes. Git alone cannot prove a production release. To include operator-verified publication evidence or a bounded snapshot, see the [period format](docs/model.md#evidence-for-a-period).
 
@@ -71,7 +75,7 @@ Aviator checks the project, revision, files and screen IDs before storing propos
 
 ## Using the phone or a static export
 
-A static page is an offline planning workspace. It saves drafts in that browser and can prepare briefs. In **Workspace** choose **Export plan** to move goals, open programs and queued prompts to a checkout at the same revision. Inspect the JSON first. Importing adds programs and updates matching goal definitions. It cannot start an agent or transfer approval.
+A static page is an offline planning workspace. It saves drafts in that browser and can prepare briefs. Choose **Workspace → Plan & settings → Export plan** to move goals, open programs and queued prompts to a checkout at the same revision. Inspect the JSON first. Importing adds programs and updates matching goal definitions. It cannot start an agent or transfer approval.
 
 ```sh
 node cli.mjs import ../my-product --input plan.json
