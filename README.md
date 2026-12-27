@@ -2,17 +2,17 @@
 
 Aviator is an open source, local workspace for leading product changes across a codebase. Start with what people are trying to do. Choose the goals to improve, define a program, give tasks to your coding agent and review the work against the outcome.
 
-The first view is a spatial map. Each large node names a complete journey. Follow the numbered steps to see how a person reaches the outcome. Green links show what changed during the week. Blue links show work and its status. Orange links show a decision or something worth checking. Select a label to see the evidence behind it.
+Product opens on a spatial map of familiar product areas. Each workflow has one home. Open an area for its changes, current work and review questions. Choose the journey count to see the paths that use these workflows, then follow a path across the product. The global toolbar also gives you direct access to all journeys, programs, history and search.
 
-A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the map's 30-second test and its limits](docs/spatial-test.md).
+A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the map's 30-second test and its limits](docs/area-test.md).
 
 [Try the interactive demo](https://aviator-oss.vercel.app/) · [Read the experiment results](docs/experiments.md) · [See the decision log](DECISIONS.md)
 
 ## Try the example
 
-Open the hosted demo. A florist handles deliveries and pickups from the same supply. Trace the orange line to both **Choose stems** steps. What happens to orders if the shop keeps two stems of each flower in reserve? Open either step and choose **Open interface** to try filling the orders.
+Open the hosted demo. A florist fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 journeys** to see where the same stock decision affects both kinds of order. Choose **Stem supply** and **Open interface** to try it.
 
-Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Select a large node to focus on one journey. Select a numbered step to inspect a workflow, its screens and source. **Programs → Select on map** lets you pick entire journeys or individual steps, then **Continue** to write the brief. A shared workflow counts once.
+Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Open the central product node to edit area names and membership. In an area, select a workflow for screens and code. Use **Workspace → New program** to start with the current scope or **Programs → Select on map** to combine several areas. A shared workflow counts once.
 
 Use Node.js 22 or newer, npm and Git. Run these commands from the Aviator checkout.
 
@@ -21,7 +21,7 @@ npm ci --ignore-scripts
 npm start
 ```
 
-Open [Aviator on this computer](http://127.0.0.1:4188). The Coast example follows a learner from discovering a word to remembering it. Pick **Practice recall**, then **Start program**. Include **Refresh a forgotten word** in scope. Try the objective “Help learners focus on words they missed.” Require a normal session to stay available when the learner has made no mistakes. Create a task and inspect the generated brief. To see the example product, start `node examples/coast/server.mjs` in a second terminal. Switch to **Reading list** and choose **Inspect paths** for the detailed action graph.
+Open [Aviator on this computer](http://127.0.0.1:4188). The Coast example follows a learner from discovering a word to remembering it. Open **Practice**, then **Recall**, and choose **Start program**. Include **Refresh a forgotten word** in scope. Try the objective “Help learners focus on words they missed.” Require a normal session to stay available when the learner has made no mistakes. Create a task and inspect the generated brief. To see the example product, start `node examples/coast/server.mjs` in a second terminal. Switch to **Reading list** and choose **Inspect paths** for the detailed action graph.
 
 ## Bring your own repository
 
@@ -31,11 +31,11 @@ The simplest option is to point Aviator at a local checkout.
 node cli.mjs serve ../my-product
 ```
 
-The built-in scan recognizes common screens and suggests possible workflows. For the full journey view, use your existing coding agent as described below or choose **Journeys → ＋ Journey** and link at least two stages. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
+The built-in scan recognizes common screens and suggests possible workflows. For product areas and journeys, run the mapping pass with your existing coding agent as described below. You can also open the center of the map and choose **New area**, then use **Journeys → ＋ Journey** to connect workflows. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
 
 ## Review the week
 
-Select the date range for seven or 28 days. Use **Scrub changes** to move the end of the window one day at a time. **Done** returns to the full period. **Mark reviewed** saves a private checkpoint in this browser. Returning to the app never clears unread history. Current tasks and decisions stay visible. Open a change to see which revisions support it. The separate **Paths & history** control replays saved discovery snapshots.
+The timeline at the bottom opens at the latest captured day. Drag its handle to move the end of the change window. Green marks show when a product change was recorded. Select the date on the right to jump back to the latest day. Work and decisions stay current while you scrub. The date on the left opens seven-day and 28-day windows. When available, **Mark reviewed** stores a checkpoint in this browser. Select a fixed window to scrub again. Open a change to see its revisions. The separate **Paths & history** control replays saved discovery scans.
 
 Local scans check Git and tracked work about every four seconds. Interpretation runs on request. Repeat the map command after new product work to group changes into outcomes. Git alone cannot prove a production release. To include operator-verified publication evidence or a bounded snapshot, see the [period format](docs/model.md#evidence-for-a-period).
 
@@ -66,7 +66,7 @@ Aviator checks the project, revision, files and screen IDs before storing propos
 
 ## Lead a program
 
-1. Select **New program**. Name the improvement, set the outcome, choose one or more goals and write observable checks. Add tasks under that single objective. Optionally specify a decision to bring back for review.
+1. Open the menu and select **New program**. Name the improvement, set the outcome, choose one or more goals and write observable checks. Add tasks under that single objective. Optionally specify a decision to bring back for review.
 2. Select **Prepare branch** to work with an editor agent or **Run agent** to use the preset. Both create a separate Git branch and checkout from the starting commit. Use `git worktree list` to find the checkout. Inspect the dispatched brief and keep the original checkout available.
 3. Watch active and returned work. The local server checks for source and Git changes every four seconds. The visible viewer polls on the same interval. Only tasks started or tracked through Aviator have an agent identity. Other edits are source activity. Review a task's files, inspect the diff and connect a separately running preview.
 4. Check the outcome independently. Record evidence, request changes or accept a clean reported revision. A requested revision carries forward the earlier review. Close the program after reviewing its tasks. Acceptance records your judgment. Merge and release through your normal process.

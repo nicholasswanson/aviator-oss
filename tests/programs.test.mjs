@@ -140,3 +140,21 @@ test('A product without recognized UI still opens and accepts a source-backed de
   assert.deepEqual(model.areas(p,w)[0].files,['main.py'])
   cli('export',root,'-o',path.join(path.dirname(root),'map.html'))
 })
+
+test('Portable product area membership follows reassigned workflow IDs across restarts',t=>{
+  const {root,p}=sample(t)
+  const before=workspace(root)
+  const packet={version:1,project:p.name,revision:p.head,goals:[
+    {id:'start',name:'Choose a title',outcome:'Choose a title',sources:['index.html']},
+    {id:'end',name:'Save a title',outcome:'Save a title',sources:['saved.html']}],
+    productAreas:[{id:'collection',name:'Collection',goals:['start','end']}],
+    programs:[{name:'Compare',objective:'Find more',criteria:'Options remain',scope:['start','end'],tasks:[]}]}
+  edit(root,p,{type:'import',value:packet},before.seq)
+  const next=workspace(root)
+  assert.deepEqual(next.productAreas[0].goals,next.programs[0].scope)
+  assert.notEqual(next.productAreas[0].goals[0],'start')
+  const saved=model.portable(p,next)
+  assert.deepEqual(saved.productAreas,next.productAreas)
+  assert.throws(()=>edit(root,p,{type:'organize',productAreas:[{id:'bad',name:'Broken',goals:['ghost']}]},next.seq),/Unknown workflow/)
+  assert.equal(workspace(root).seq,next.seq)
+})

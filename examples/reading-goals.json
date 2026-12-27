@@ -13,7 +13,8 @@
       "surfaces": [
         "surface-8a5edab282632443219e"
       ],
-      "questions": []
+      "questions": [],
+      "topic": "Titles"
     },
     {
       "id": "read",
@@ -25,7 +26,8 @@
       "surfaces": [
         "surface-8a5edab282632443219e"
       ],
-      "questions": []
+      "questions": [],
+      "topic": "Book review"
     },
     {
       "id": "resume",
@@ -37,7 +39,8 @@
       "surfaces": [
         "surface-8a5edab282632443219e"
       ],
-      "questions": []
+      "questions": [],
+      "topic": "Recent results"
     }
   ],
   "journeys": [
@@ -70,6 +73,23 @@
       "question": "Should people be able to find a book by author?",
       "reason": "Readers who remember only the author have no way to narrow the list.",
       "file": "app/page.jsx"
+    }
+  ],
+  "productAreas": [
+    {
+      "id": "search",
+      "name": "Search",
+      "goals": [
+        "find",
+        "resume"
+      ]
+    },
+    {
+      "id": "book-details",
+      "name": "Book details",
+      "goals": [
+        "read"
+      ]
     }
   ]
 }

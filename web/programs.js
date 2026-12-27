@@ -15,7 +15,7 @@ export function programModel(){
     for(const pin of pins)if(!declared.some(d=>d.id===pin.id))declared.push(pin)
     const claimed=new Set(declared.flatMap(d=>d.surfaces))
     const rest=auto.filter(a=>!declared.some(d=>d.id===a.id)).map(a=>({...a,surfaces:a.surfaces.filter(s=>!claimed.has(s))})).filter(a=>a.surfaces.length)
-    const referenced=new Set([...w.programs.flatMap(x=>x.scope),...(w.routes||[]).flatMap(x=>x.stages.map(s=>s.goal))])
+    const referenced=new Set([...w.programs.flatMap(x=>x.scope),...(w.routes||[]).flatMap(x=>x.stages.map(s=>s.goal)),...(w.productAreas||[]).flatMap(x=>x.goals)])
     const missing=[...referenced].filter(key=>![...declared,...rest].some(d=>d.id===key))
     return [...declared,...rest,...missing.map(key=>({id:key,name:w.programs.find(x=>x.scope.includes(key))?.names?.[key]||key,kind:'unresolved',surfaces:[]}))].map(d=>{
       const pages=d.surfaces.map(s=>surfaces.find(x=>x.id===s)).filter(Boolean)
@@ -26,12 +26,46 @@ export function programModel(){
       return {...d,pages,files,stale,changed:p.dirty.filter(f=>files.includes(f))}
     })
   }
+  // Product areas give a workflow one home. Journeys and programs remain
+  // independent, overlapping sets keyed by those same workflow IDs.
+  function validateAreas(groups,items){
+    check(Array.isArray(groups)&&groups.length<=200,'Invalid product areas.')
+    const keys=new Set(),names=new Set(),assigned=new Set()
+    return groups.map(g=>{
+      const name=text(g.name,false,50),goals=list(g.goals),key=id(g.id)
+      check(!keys.has(key)&&!names.has(name.toLowerCase()),'Choose distinct area names and IDs.')
+      check(goals.length>0,'Pick at least one workflow for this area.')
+      for(const goal of goals){
+        check(items.some(d=>d.id===goal),'Unknown workflow in product area.')
+        check(!assigned.has(goal),'Give each workflow one product area.')
+        assigned.add(goal)
+      }
+      keys.add(key)
+      names.add(name.toLowerCase())
+      return {id:key,name,goals}
+    })
+  }
+  function productAreas(p,w,items=areas(p,w)){
+    const declared=w.productAreas||p.reading?.productAreas||[]
+    const groups=declared.map(g=>({...g,goals:g.goals.filter(k=>items.some(d=>d.id===k))})).filter(g=>g.goals.length)
+    const assigned=new Set(groups.flatMap(g=>g.goals))
+    const rest=items.filter(d=>!assigned.has(d.id))
+    if(!rest.length)return groups
+    if(!groups.length){
+      // Older proposals have no area layer. Keep each distinct workflow
+      // reachable until a person or mapping agent supplies the grouping.
+      return items.map(d=>({id:d.id,name:d.name,goals:[d.id],fallback:true}))
+    }
+    let key='unassigned'
+    while(groups.some(g=>g.id===key))key+='-'
+    return [...groups,{id:key,name:'Unassigned',goals:rest.map(d=>d.id),fallback:true}]
+  }
   function definition(input,p,key,kind='defined'){
     const surfaces=list(input.surfaces||[]),sources=list(input.sources||[])
     check(surfaces.length+sources.length>0,'Choose evidence for this goal.')
     check(surfaces.every(s=>p.overview.surfaces.some(x=>x.id===s))&&sources.every(f=>Object.hasOwn(p.imports,f)),'Unknown source. Refresh and check the references.')
     const refs=[...new Set([...p.overview.surfaces.filter(s=>surfaces.includes(s.id)).flatMap(s=>s.files),...sources])]
-    return {id:id(key),name:text(input.name,false,120),outcome:text(input.outcome,false,800),questions:list(input.questions||[],12),surfaces,sources,kind,
+    return {id:id(key),name:text(input.name,false,120),...(input.topic?{topic:text(input.topic,false,36)}:{}),outcome:text(input.outcome,false,800),questions:list(input.questions||[],12),surfaces,sources,kind,
       stamps:Object.fromEntries(refs.map(f=>[f,p.overview.stamps[f]]))}
   }
   function find(w,key){
@@ -63,6 +97,11 @@ export function programModel(){
       const d=definition(m,p,ref)
       w.definitions=w.definitions.filter(v=>v.id!==ref).concat(d)
       note=d.name+' · '+d.outcome
+    }else if(m.type==='organize'){
+      const groups=validateAreas(m.productAreas,context)
+      check(groups.length,'Define at least one product area.')
+      w.productAreas=groups
+      note='Organized product areas · '+groups.map(g=>g.name).join(', ')
     }else if(m.type==='route'){
       const known=[...(w.routes||[]),...(p.reading?.journeys||[])]
       check(!m.id||known.some(x=>x.id===m.id),'Unknown journey.')
@@ -137,9 +176,9 @@ export function programModel(){
     return w
   }
   function portable(p,w){
-    return {version:1,project:p.name,revision:p.head,journeys:w.routes||[],goals:areas(p,w).filter(x=>x.kind==='defined'||w.routes?.some(j=>j.stages.some(s=>s.goal===x.id))||w.programs.some(a=>a.scope.includes(x.id))).map(x=>({
-      id:x.id,name:x.name,outcome:x.outcome||x.name,questions:x.questions||[],sources:x.sources||[],surfaces:x.surfaces})),
+    return {version:1,project:p.name,revision:p.head,journeys:w.routes||[],...(w.productAreas?{productAreas:w.productAreas}:{}),goals:areas(p,w).filter(x=>x.kind==='defined'||w.productAreas?.some(g=>g.goals.includes(x.id))||w.routes?.some(j=>j.stages.some(s=>s.goal===x.id))||w.programs.some(a=>a.scope.includes(x.id))).map(x=>({
+      id:x.id,name:x.name,...(x.topic?{topic:x.topic}:{}),outcome:x.outcome||x.name,questions:x.questions||[],sources:x.sources||[],surfaces:x.surfaces})),
       programs:w.programs.filter(a=>!a.closed).map(a=>({name:a.name,objective:a.objective,criteria:a.criteria,scope:a.scope,tasks:a.tasks.filter(t=>t.status==='queued').map(t=>t.question?{prompt:t.prompt,question:t.question}:t.prompt)}))}
   }
-  return {areas,blank,change,brief,find,definition,portable}
+  return {areas,productAreas,validateAreas,blank,change,brief,find,definition,portable}
 }

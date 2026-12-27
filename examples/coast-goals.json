@@ -21,7 +21,8 @@
       "questions": [
         "After trying to add the same word with different spacing or capitalization, can the learner find the original and correct their entry?",
         "Can they find the new word in practice after reopening the notebook in this browser?"
-      ]
+      ],
+      "topic": "Word list"
     },
     {
       "id": "goal-2",
@@ -41,7 +42,8 @@
       "questions": [
         "Can the learner tell why a word stays in practice after a miss followed by one success?",
         "After the last word is learned, can they see their progress or find something else to practice?"
-      ]
+      ],
+      "topic": "Recall"
     },
     {
       "id": "goal-3",
@@ -61,7 +63,8 @@
       "questions": [
         "When other words are waiting, does the chosen word appear first with its original meaning?",
         "If the learner sends the last learned word back to practice, can they understand the empty list and find their way back?"
-      ]
+      ],
+      "topic": "Learned words"
     }
   ],
   "programs": [],
@@ -105,6 +108,29 @@
       "question": "Should revisiting a word erase earlier progress?",
       "reason": "Today a learner has to get it right twice again to count it as learned.",
       "file": "deck.mjs"
+    }
+  ],
+  "productAreas": [
+    {
+      "id": "vocabulary",
+      "name": "Vocabulary",
+      "goals": [
+        "goal-1"
+      ]
+    },
+    {
+      "id": "practice",
+      "name": "Practice",
+      "goals": [
+        "goal-2"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "goals": [
+        "goal-3"
+      ]
     }
   ]
 }

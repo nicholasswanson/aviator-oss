@@ -125,14 +125,15 @@ function startOverview(){
     loadPlan()
     const ts=allTasks(),running=ts.filter(t=>t.status==='running'),review=ts.filter(t=>t.status==='review')
     const kind=!areas.length?'Unmapped':areas.some(x=>x.kind==='proposed')?'Agent proposals':areas.some(x=>x.kind==='suggested')?'Source suggestions':'Your map'
-    const nav='<div class="ov-bar"><div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div><span class="slash">/</span><label class="picker"><select id="ov-project" aria-label="Product">'+options(data.projects,current)+'</select></label><span class="gap"></span><span id="ov-status" class="live '+(data.live?'on':'')+'">'+(data.live?'Watching locally':'Snapshot')+'</span>'+btn('Workspace','settings','','border')+'</div>'
+    refreshGraph()
+    const nav=toolbar('<div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div><span class="slash">/</span><label class="picker"><select id="ov-project" aria-label="Product">'+options(data.projects,current)+'</select></label>')
     if(lens==='product'){
       root.innerHTML=landing(nav)
       mountMap()
-      $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;resetTools();error='';home()}
+      $('ov-project').onchange=e=>{current=e.target.value;focus='';areaId='';daysBack=0;span=7;resetTools();error='';home()}
       return
     }
-    const tools=flex('<div class="tabs">'+many(['product','code','custom'],v=>btn(v[0].toUpperCase()+v.slice(1),'lens',v,'','aria-pressed="'+(lens===v)+'"'))+'</div>'+btn('＋ Goal','goal','','border'),'ov-between')
+    const tools=flex(btn('＋ Goal','goal','','border'))
     const headline=title(kind+' · '+stat(areas.length,'goal'))+'<h1>'+html(p.purpose||p.name)+'</h1>'
     const footer=flex(btn('All evidence'+(omitted().length?' · '+omitted().length+' unassigned':''),'inventory')+
       (areas.length>10?btn('All '+areas.length+' goals','all'): '')+
@@ -143,7 +144,7 @@ function startOverview(){
       '<div class="ov-legend">'+(lens==='custom'?'Drag goals to arrange your map.':lens==='product'?'Dots represent screens. Dashed links show shared screens. Blue links show program scope.':'')+'</div>'+footer+'</div>'
     const urgent=[...review,...running,...ts.filter(t=>['revise','failed'].includes(t.status))]
     const recent=w.events.slice(0,2)
-    const sidebar='<div class="ov-side">'+flex('<h2>Programs</h2>'+btn('＋ New program','new','','primary'),'ov-between')+
+    const sidebar='<div class="ov-side">'+flex('<h2>Programs</h2>'+btn('View all','programs'),'ov-between')+
       (activated().length?many(activated(),programRow):'<div class="ov-welcome"><h3>What should improve?</h3>'+sub('Choose a goal on the map or start a program across several goals. Set an outcome and give an agent its first task.')+'</div>')+
       (p.example?flex(btn('Completed example →','example')+'<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>'):'')+
       (urgent.length?'<div class="ov-section">'+title('Needs attention')+many(urgent,t=>'<button data-do="task" data-key="'+html(t.id)+'" class="ov-entry">'+status(t)+'<b>'+html(t.prompt)+'</b><small>'+stat(t.run?.files?.length||0,'file')+' changed</small></button>')+'</div>':'')+
@@ -158,7 +159,7 @@ function startOverview(){
       '<div class="ov-section">'+flex('<h3>Map quality</h3>'+btn('Refine →','mapping'),'ov-between')+sub(areas.filter(x=>x.stale).length?stat(areas.filter(x=>x.stale).length,'goal')+' need a fresh look.':kind==='Agent proposals'?'Goals reflect an agent’s reading of the source. Verify them against the product.':kind==='Source suggestions'?'Suggested goals come from screen names and local source. Check them before directing work.':'Review the evidence when your product changes.')+
       '<div class="ov-scope">'+html(p.scope)+' · '+html(short(p.head))+'</div></div></div>'
     root.innerHTML=nav+(error?issue(error):'')+'<div class="ov-layout">'+map+sidebar+'</div>'
-    $('ov-project').onchange=e=>{current=e.target.value;focus='';span=7;lens='product';error='';home()}
+    $('ov-project').onchange=e=>{current=e.target.value;focus='';areaId='';daysBack=0;span=7;lens='product';error='';home()}
   }
   function changeRow(r){
     const files=r.files?.map?.(v=>typeof v==='string'?v:v.file)||r.touched||[]
@@ -217,12 +218,16 @@ function startOverview(){
         }
       }
     }
+    const owner=portfolio.find(a=>a.goals.includes(d.id))
+    const related=account.routes.filter(j=>j.goals.includes(d.id))
     const peers=areas.filter(x=>x.id!==d.id&&(x.surfaces.some(id=>d.surfaces.includes(id))||match(d.id).some(a=>a.scope.includes(x.id))))
     const files=unique([...d.files,...d.sources||[]])
     const changes=p.changes.filter(c=>(c.files||[]).some(f=>files.includes(f)))
     show(d.name,flex(title(({proposed:'Agent proposal',suggested:'Source suggestion',defined:'Defined goal',unresolved:'Needs relinking'})[d.kind])+btn('Edit goal','goal',d.id),'ov-between')+
       (d.stale?issue('Source changed or is missing. Recheck this goal’s scope.'):'')+para(d.outcome||'Does this grouping describe a real user goal? Refine its name and outcome as you learn.')+
       flex(btn('Start program','new',d.id,'primary')+btn('Select on map','selectScope',d.id,'border')+btn('Map with agent','mapping'))+
+      (owner?flex(btn(owner.name+' area','productArea',owner.id)): '')+
+      (related.length?title('Related journeys')+many(related,j=>btn(j.name,'journey',j.id,'ov-entry')):'')+
       many(match(d.id),programRow)+
       (d.questions?.length?title('Questions to check')+many(d.questions,q=>para(q)):'')+
       (peers.length?title('Connected goals')+chips(peers.map(x=>x.id)):'')+
@@ -399,6 +404,8 @@ function startOverview(){
         m.stages=fields.getAll('label').map((label,i)=>({label,goal:links[i]})).filter(s=>s.label.trim()||s.goal)
       }
       if(type==='program')m.scope=fields.getAll('scope')
+      if(type==='organize')m.productAreas=grouping(m,fields)
+      if(type==='goal'&&region(id)?.topic)m.topic=region(id).topic
       if(type==='import')m.value=JSON.parse(m.value)
       if(type==='goal'){
         m.surfaces=fields.getAll('surfaces');m.sources=fields.getAll('sources')
@@ -419,6 +426,7 @@ function startOverview(){
         memory.set(current,w)
         saveLocal(localKey(),w)
       }
+      if(type==='organize'){focus='';areaId='';lens='product'}
       if(type==='route')focus=(data.live?data.projects.find(x=>x.id===current).plan:w).routes.at(-1).id
       draw()
       if(type==='program')openProgram(id?program(id):w.programs[0])
@@ -440,7 +448,10 @@ function startOverview(){
   }
   root.addEventListener('click',click)
   root.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&(selection||scrubbing)){resetTools();home()}
+    if(e.key!=='Escape')return
+    if(selection){resetTools();home()}
+    else if(focus){focus='';home()}
+    else if(areaId){areaId='';home()}
   })
   sheet.addEventListener('click',click)
   sheet.addEventListener('submit',submit)
@@ -464,7 +475,7 @@ function startOverview(){
   const end=()=>{if(moving&&shifted){saveLocal(localKey()+'.layout',layout);draw();setTimeout(()=>{shifted=false},50)}moving=null}
   root.addEventListener('pointerup',end)
   root.addEventListener('pointercancel',end)
-  $('backHome').onclick=()=>{current=base.id;home()}
+  $('backHome').onclick=()=>{if(current!==base.id){focus='';areaId='';span=7;daysBack=0}current=base.id;home()}
   updateOverview=()=>{
     if(root.hidden)return
     if(moving||pointers.size||$('mp-scrub')?.matches(':active'))return false
@@ -477,7 +488,7 @@ function startOverview(){
   shouldPollOverview=()=>!!watchTask
   overviewStatus=problem=>{
     const el=$('ov-status')
-    if(el){el.textContent=problem?'Refresh failed':'Watching locally';el.className='live '+(problem?'problem':'on')}
+    if(el){el.textContent=problem?'Refresh failed':'';el.className=problem?'live problem':''}
   }
   home()
 }

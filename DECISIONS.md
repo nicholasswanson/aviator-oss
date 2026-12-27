@@ -40,3 +40,11 @@
 - Let a person select a whole journey or combine workflows on the map to start a program. Deduplicate shared goals. Require the existing explicit dispatch step before any agent can run.
 - Scrub the dates of changes while keeping work and review status current. Keep historical discovery scans in the detailed path view.
 - Two initial designs conveyed the right answers but obscured labels. Keep phone and desktop placement separate. Measure the rendered type and check gestures on real browser elements. Chart the remaining uncertainty about larger maps and human performance in the test record.
+
+## 0.5 • Start with product areas
+
+- The previous test favored visible prose and repeated shared workflows. The operator wanted a recognizable product map before reading notes. Keep separate timed checks for orientation and area detail. [Results and misses](docs/area-test.md) include both.
+- Give a workflow one area, chosen from product language and responsibility. Keep every journey and program connected by the existing workflow ID. Preserve operator edits when a proposal changes.
+- Make a click reveal the evidence for that area. Use its journey count to follow an end-to-end path across areas. Keep a global index for direct access.
+- Icons alone confused a change with a review. Keep one-word states on the nodes. Show full notes only after selection. Treat questions and requested decisions separately.
+- Keep the date slider visible at bottom center at the latest known day. Moving it filters historical changes. Tracked work and outstanding reviews retain their current status. Keep search and navigation in the toolbar and put program creation in the menu.

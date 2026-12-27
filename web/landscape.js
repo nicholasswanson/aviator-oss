@@ -1,10 +1,9 @@
 // The product canvas owns a camera. Inspection and task editing use the same
 // plan, evidence and dialogs as Code and Custom.
   let account,focus='',span=7,daysBack=0
-  let scrubbing=false,selection=null
+  let selection=null,areaId='',portfolio=[]
+  const views=new Map()
   function resetTools(){
-    scrubbing=false
-    daysBack=0
     selection=null
   }
   const routeBy=id=>account.routes.find(j=>j.id===id)
@@ -19,7 +18,7 @@
     box:'M3 6h7l2 2h9v12H3z M3 10h18',
     time:'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6 M12 7v5l3 2',
     map:'M5 6l12 12 M5 6L5 18 M5 6l14-1 M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M21 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-    done:'m5 12 4 4L19 6',running:'M5 13h3l3-9 3 16 3-9 3 1',review:'M12 4v10 M12 18v1',
+    done:'m5 12 4 4L19 6',running:'M5 13h3l3-9 3 16 3-9 3 1',play:'M8 5 19 12 8 19Z',review:'M12 4v10 M12 18v1',
     back:'m10 5-7 7 7 7 M4 12h16',arrow:'M5 19 19 5 M7 5h12v12',
     menu:'M5 6h14M5 12h14M5 18h14',down:'m6 9 6 6 6-6'
   }
@@ -27,33 +26,66 @@
   const tool=(glyph,action,label,k='',visible=false,cls='')=>'<button type="button" class="mp-tool '+cls+'" data-do="'+action+'" data-key="'+html(k)+'" aria-label="'+html(label)+'" title="'+html(label)+'">'+icon(glyph)+(visible?'<span>'+html(label)+'</span>':'')+'</button>'
   function refreshGraph(){
     const after=span===0?read(localKey()+'.read',0):0
-    account=returnModel(p,w,areas,{focus,days:span||7,after,daysBack})
-    mapData=productGraph(account,areas,p.purpose||p.name)
-    return after
+    const groups=M.productAreas(p,w,areas)
+    const active=groups.find(g=>g.id===areaId)
+    if(!active)areaId=''
+    account=returnModel(p,w,areas,{focus,days:span||7,after,daysBack,productArea:active})
+    portfolio=areaGraph(groups,areas,account)
+    if(focus&&!account.selected)focus=''
+    const a=activeArea()
+    if(focus)mapData=productGraph(account,areas,p.name)
+    else if(a){
+      const section={...a,section:true,stages:a.children}
+      mapData=productGraph({...account,routes:[section],rows:account.rows.map(x=>({...x,journey:null}))},areas,p.name)
+    }else mapData=null
   }
-  function landing(nav){
-    const after=refreshGraph()
-    const r=account,clock=r.demo?'Example':r.source.asOf?'Snapshot':r.live?'Local':'Export'
-    const key=JSON.stringify([current,focus])
-    if(key!==space){space=key;cam=identity()}
-    const lenses=['product','code','custom']
-    const modes='<div class="mp-mode">'+many(lenses,k=>btn(k[0].toUpperCase()+k.slice(1),'lens',k,'','aria-pressed="'+(k==='product')+'"'))+'</div>'
-    const label=after?'Since review':r.range
-    const options=tool('time','period',clock+' · '+label,'',true,'mp-range')
-    const choose=r.routes.length>1&&!r.selected
-    const start=tool('plus',selection?'finishScope':choose?'choose':'start','New program',r.first?.id,true,'mp-new')
-    const mast=nav.replace('<span class="gap"></span>','<span class="gap"></span>'+modes+'<span class="gap mp-gap"></span>').replace(btn('Workspace','settings','','border'),start+tool('menu','menu','Workspace'))
+  const activeArea=()=>portfolio.find(a=>a.id===areaId)
+  const areaBy=k=>portfolio.find(a=>a.id===k)
+  function toolbar(brand){
+    const modes='<div class="mp-mode">'+many(['product','code','custom'],k=>btn(k[0].toUpperCase()+k.slice(1),'lens',k,'','aria-pressed="'+(k===lens)+'"'))+'</div>'
+    const actionBar=tool('layers','allRoutes','Journeys','',true)+tool('box','programs','Programs','',true)+
+      tool('time',p.timeline?'detail':'history',p.timeline?'Paths & history':'Changes')+tool('search','find','Search map')+
+      tool('menu','menu','Workspace')
+    return '<div class="ov-bar mp-global"><div class="mp-brand">'+brand+'</div>'+modes+
+      tool('down','views',lens[0].toUpperCase()+lens.slice(1),'',true,'mp-switch')+
+      '<div class="mp-actions">'+actionBar+'</div><span role="status" id="ov-status"></span></div>'
+  }
+  function dateText(){
+    const r=account
+    return r.date(r.through)+(r.live&&!r.source.asOf&&!daysBack?' · Now':'')
+  }
+  function timelineBar(){
+    const r=account
+    const start=span?r.date(r.start):'Since review'
+    const cal=tool('time','period','Change window')
+    const prefix=r.demo?'<small>Example</small>':''
+    const handle='<input type="range" id="mp-scrub" min="1" max="'+(span||1)+'" value="'+(span-daysBack||1)+'" aria-label="Show changes through" aria-valuetext="'+dateText()+'" '+(span?'':'disabled')+'>'
+    const latest=daysBack?returnModel(p,w,areas,{days:span,focus,productArea:activeArea()}):r
+    const events=new Set(latest.collections[0].map(x=>r.date(x.time)))
+    const ticks=Array.from({length:span},(_,i)=>{
+      const date=new Date(r.end)
+      if(r.source.asOf)date.setTime(r.end-(span-1-i)*86400000)
+      else date.setDate(date.getDate()-span+1+i)
+      return '<i class="'+(events.has(r.date(date))?'has-change':'')+'"></i>'
+    }).join('')
+    return '<div class="mp-timebar">'+cal+prefix+'<button data-do="period" class="mp-start">'+start+'</button>'+
+      '<div class="mp-track"><div class="mp-ticks" aria-hidden="true">'+ticks+'</div>'+handle+'</div>'+
+      '<button id="mp-day" class="'+(daysBack?'historical':'')+'" data-do="latest" title="Return to latest">'+dateText()+'</button></div>'
+  }
+  function landing(mast){
+    const key=JSON.stringify([current,areaId,focus])
+    if(key!==space){space=key;cam=views.get(key)||identity()}
     const edge=tool('minus','out','Zoom out')+tool('fit','fit','Fit map')+tool('plus','in','Zoom in')
-    const side=tool('layers','index','Journeys','',true)+tool('box','programs','Programs','',true)+(p.timeline?tool('time','detail','Paths & history'):'')
-    const normal=(r.selected?tool('back','unfocus','All journeys','',true):options)+
-      (r.selected?options:'<div class="mp-top-end">'+tool('search','find','Search map')+tool('layers','views','Views','',true,'mp-switch')+'</div>')
-    const top=selection?tool('back','resetTools','Cancel','',true)+'<span id="mp-selected" role="status"></span>'+tool('done','finishScope','Continue','',true):
-      scrubbing?'<label class="mp-track">Changes through <output id="mp-day" for="mp-scrub">'+r.date(r.through)+'</output><input type="range" aria-label="Changes through date" aria-valuetext="'+r.date(r.through)+'" id="mp-scrub" min="1" max="'+span+'" value="'+(span-daysBack)+'"></label>'+tool('done','resetTools','Done','',true):normal
+    const a=activeArea()
+    const back=focus?tool('back','unfocus',a?.name||'Product','',true):areaId?tool('back','rootMap','All areas','',true):''
+    const inspect=focus?tool('layers','journeyInfo','Journey details',focus,true):
+      a?a.journeys.length?tool('layers','index',stat(a.journeys.length,'journey'),'',true):tool('layers','areaInfo','Workflows',a.id,true):''
+    const top=selection?tool('back','resetTools','Cancel','',true)+'<span id="mp-selected" role="status"></span>'+tool('done','finishScope','Continue','',true):back+inspect
     return '<div class="mp-frame">'+mast+(error?issue(error):'')+
-      '<div class="mp-map"><div class="mp-top">'+top+'</div>'+
+      '<div class="mp-map">'+(top?'<div class="mp-top">'+top+'</div>':'')+
       '<div id="mp-viewport" tabindex="0" aria-label="Spatial product map. Drag to pan, pinch or use plus and minus to zoom. Press zero to fit.">'+
       '<div id="mp-world"></div></div>'+
-      '<div class="mp-bottom"><div class="mp-dock">'+side+'</div><div class="mp-dock mp-zoom">'+edge+'</div></div></div></div>'
+      '<div class="mp-bottom">'+timelineBar()+'<div class="mp-dock mp-zoom">'+edge+'</div></div></div></div>'
   }
   const xy=(x,y)=>'left:'+x+'px;top:'+y+'px;'
   const trace=(a,b,arc=0)=>{
@@ -70,9 +102,94 @@
       '<span class="mp-kicker"><i>'+icon(attached?glyph:'time')+'</i>'+html(x.label)+more+'</span>'+
       '<span class="mp-note-text">'+html(x.text)+'</span>'+(x.detail?'<span class="mp-detail">'+html(x.detail)+'</span>':'')+'</button>'
   }
+  function renderPortfolio(W,H){
+    const n=portfolio.length,compact=W<780||H<470
+    const {width,height,mid,points}=areaLayout(n,W,H)
+    bounds={W,H,width,height}
+    const paths=[],buttons=[]
+    const dot=(pt,r,cls)=>'<circle class="'+cls+'" cx="'+pt.x+'" cy="'+pt.y+'" r="'+r+'"/>'
+    const wire=(a,b,arc,cls)=>'<path d="'+trace(a,b,arc)+'" class="'+cls+'"/>'
+    const badges=a=>{
+      const review=account.attention.some(x=>x.goals.some(id=>a.goals.includes(id)))
+      const labels=['Changed','Active',review?'Review':'Check']
+      return '<span class="pa-marks">'+many(a.states,(show,i)=>show?'<span class="pa-sign sig'+i+'">'+
+        icon(['done','play','review'][i])+labels[i]+'</span>':'')+'</span>'
+    }
+    const mark='<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z"/></svg>'
+    buttons.push('<button class="pa-root" data-do="portfolio" style="'+xy(mid.x,mid.y)+'"><i>'+mark+'</i><b>'+html(p.name)+'</b></button>')
+    if(!n)buttons.push('<button class="border pa-empty" data-do="mapping" style="'+xy(mid.x,mid.y+105)+'">Map product areas</button>')
+    for(const [i,a] of portfolio.entries()){
+      const pt=points[i],side=pt.side,low=n===3&&i===2
+      const tone=' hue'+i%4
+      const dy=pt.y-mid.y
+      const bend=(low?-.14:(dy<0?1:-1)*side*.12)
+      paths.push(wire(mid,pt,bend,'pa-main'+tone))
+      for(let j=0;j<i;j++){
+        const b=portfolio[j]
+        if(w.programs.some(x=>!x.closed&&x.scope.some(k=>a.goals.includes(k))&&x.scope.some(k=>b.goals.includes(k))))
+          paths.push(wire(pt,points[j],.14,'pa-program'))
+      }
+      const main='<span class="pa-ring"><i></i>'+badges(a)+'</span>'
+      buttons.push('<button type="button" class="pa-node'+tone+'" data-do="productArea" data-key="'+html(a.id)+'" style="'+xy(pt.x,pt.y)+'">'+main+'<b>'+html(a.name)+'</b></button>')
+      // A small unlabeled satellite stands for a screen. A named branch
+      // represents a workflow. The same workflow never gets two branches.
+      const leaves=a.children.slice(0,6)
+      const showTopics=!a.fallback&&!compact&&n<=6&&leaves.length<=4&&H>=510
+      const radius=compact?Math.min(W*.143,68):Math.min(width*.126,210)
+      for(const [j,d] of leaves.entries()){
+        const t=leaves.length===1?.5:j/(leaves.length-1)
+        const angle=(t-.5)*(leaves.length===2?1.28:leaves.length===1?0:2.0)
+        const fan=low?Math.PI*(leaves.length===1?.065:.5+(t-.5)*.86):(side===1?angle:Math.PI-angle)
+        const h=compact?Math.min(height*.104,70):Math.min(height/(n>4?8.8:6.5),140)
+        // Keep the space directly below a bottom area free for its name.
+        // Alternate the third and fourth workflows onto a second row.
+        const extra=low&&leaves.length>2
+        const x=pt.x+(extra?(j%2?1:-1)*radius*(j<2?1.45:.91):Math.cos(fan)*radius*(low?1.26:1))
+        const y=pt.y+(extra?(j<2?-.22:1.04)*h:Math.sin(fan)*h*(low?.48:1))
+        const end={x,y}
+        paths.push(wire(pt,end,(t-.5)*.27,'pa-stem'+tone))
+        const count=Math.min(7,d.screens)
+        const direction=extra?(j%2?0:Math.PI):low?Math.PI/2:side===1?0:Math.PI
+        for(let q=0;q<count;q++){
+          const theta=direction+(q-(count-1)/2)*.37
+          const len=compact?12+(q%3)*3:22+(q%3)*7
+          const v={x:x+Math.cos(theta)*len,y:y+Math.sin(theta)*len}
+          paths.push(wire(end,v,0,'pa-twig'+tone)+dot(v,compact?2.2:3.1,'pa-bud'+tone))
+        }
+        if(showTopics){
+          const above=low||Math.sin(fan)<-.09
+          buttons.push('<button type="button" class="pa-leaf '+(above?'north':'south')+tone+'" data-do="area" data-key="'+html(d.goal)+'" style="'+xy(x,y)+'">'+
+            '<i></i><span>'+html(d.label)+'</span></button>')
+        }else paths.push(dot(end,compact?4:5,'pa-tip'+tone))
+      }
+    }
+    cameraLayer.className='pa-map '+(compact?'compact':'roomy')
+    cameraLayer.style.width=width+'px'
+    cameraLayer.style.height=height+'px'
+    cameraLayer.innerHTML='<svg class="mp-wires" aria-hidden="true">'+paths.join('')+'</svg>'+buttons.join('')
+    maskLabels('.pa-root b,.pa-node b,.pa-leaf span,.pa-sign',width,height)
+    if(selection)syncScope()
+    applyCamera()
+  }
+  function maskLabels(selector,width,height){
+    const svg=cameraLayer.querySelector('.mp-wires')
+    const worldRect=cameraLayer.getBoundingClientRect()
+    const scale=worldRect.width/width
+    const cover=rect=>'<rect x="'+((rect.left-worldRect.left)/scale-3)+'" y="'+((rect.top-worldRect.top)/scale-2)+'" width="'+(rect.width/scale+6)+'" height="'+(rect.height/scale+4)+'" rx="4" fill="black"/>'
+    const covers=many([...cameraLayer.querySelectorAll(selector)],el=>{
+      if(el.matches('.mp-core span,.pa-root b,.pa-node b')){
+        const range=document.createRange()
+        range.selectNodeContents(el)
+        return many([...range.getClientRects()],cover)
+      }
+      return cover(el.getBoundingClientRect())
+    })
+    svg.innerHTML='<defs><mask id="mp-clear" maskUnits="userSpaceOnUse" x="-5" y="-5" width="'+(width+10)+'" height="'+(height+10)+'"><rect width="'+width+'" height="'+height+'" fill="white"/>'+covers+'</mask></defs><g mask="url(#mp-clear)">'+svg.innerHTML+'</g>'
+  }
   function renderSpace(){
     if(!container?.isConnected||!container.clientWidth||!container.clientHeight)return
     const W=container.clientWidth,H=container.clientHeight
+    if(!mapData)return renderPortfolio(W,H)
     const {groups,signals,connections}=mapData
     const phone=W<860,short=phone&&H<610,multi=groups.length>1
     const tight=!phone&&W<1080
@@ -129,7 +246,7 @@
       const turn=g%2?-1:1
       const center={x:mid+(multi?turn*width*(phone?-.035:-.038):0),y:cy}
       const key=j.id||''
-      const tone=g%4
+      const tone=j.section?portfolio.findIndex(a=>a.id===j.id)%4:g%4
       const rx=phone?Math.min(width*.355,250):width*.17
       const ry=phone?Math.min(h*(short?.30:.36),142):h*(multi?.38:.43)
       const points=orbit(j.stages.length,{x:mid,y:cy},{x:rx,y:ry},invert)
@@ -145,7 +262,7 @@
       const labelWidth=phone?Math.min(width*.81,368):Math.min(352,width*.288)
       all.push({points,center,g})
       back.push('<div class="mp-island hue'+tone+'" style="'+xy(center.x,cy+(invert?1:-1)*ry*.4)+'width:'+rx*3.1+'px;height:'+Math.min(460,h*1.4)+'px"></div>')
-      nodes.push('<button class="mp-core hue'+tone+(invert?' invert':'')+'" data-do="'+(j.unmapped?'mapping':account.selected?'journeyInfo':'journey')+'" data-key="'+html(key)+'" style="'+xy(center.x,cy)+'width:'+labelWidth+'px"><i class="mp-seed">'+icon(j.unmapped?'plus':account.selected?'arrow':'map')+'</i><span>'+html(j.name)+'</span>'+(j.unmapped?'<small>Map with an agent</small>':'')+'</button>')
+      nodes.push('<button class="mp-core hue'+tone+(invert?' invert':'')+'" data-do="'+(j.section?'areaInfo':'journeyInfo')+'" data-key="'+html(key)+'" style="'+xy(center.x,cy)+'width:'+labelWidth+'px"><i class="mp-seed">'+icon(j.section?'layers':'arrow')+'</i><span>'+html(j.name)+'</span>'+'</button>')
       points.forEach((pt,i)=>{
         const s=j.stages[i],toneClass=s.signals.length?tint(s.signals[0]):' hue'+tone
         const side=pt.x<center.x?-1:1
@@ -157,12 +274,12 @@
           return line(trace(pt,a),'mp-twig')+'<circle cx="'+a.x+'" cy="'+a.y+'" r="2.8" class="mp-bud"/>'
         }):''
         paths.push(line(trace(center,pt,.13*side),'mp-branch hue'+tone)+rings)
-        if(i&&!j.unmapped){
+        if(i&&!j.section){
           const bend=invert?.13:-.13
           paths.push(line(trace(points[i-1],pt,bend),'mp-sequence hue'+tone)+marker(points[i-1],pt,bend))
         }
         nodes.push('<button class="mp-stage '+pos+toneClass+'" data-do="area" data-key="'+html(s.goal)+'" style="'+xy(pt.x,pt.y)+'--label:'+labelW+'px">'+
-          '<i class="mp-orb">'+(j.unmapped?'':i+1)+many(s.signals.slice(1),v=>'<b class="sig'+v+'"></b>')+'</i>'+
+          '<i class="mp-orb">'+(j.section?'':i+1)+many(s.signals.slice(1),v=>'<b class="sig'+v+'"></b>')+'</i>'+
           '<span>'+html(s.label)+'</span></button>')
       })
       y+=h
@@ -222,7 +339,10 @@
         const track=7+x.id*(short?3:4)
         const mx=phone?(a.right?width-track:track):(a.x+b.x)*.5
         const elbow=Math.min(28,Math.abs(b.y-a.y)*.26)*Math.sign(b.y-a.y)
-        const d=phone?'M'+a.x+' '+a.y+' Q'+mx+' '+a.y+' '+mx+' '+(a.y+elbow)+' L'+mx+' '+(b.y-elbow)+' Q'+mx+' '+b.y+' '+(mx+(b.x-mx)*.33)+' '+b.y+' L'+b.x+' '+b.y:
+        const neutral=phone&&!x.targets.length
+        const lane=neutral?b.y+39:b.y
+        const d=phone?'M'+a.x+' '+a.y+' Q'+mx+' '+a.y+' '+mx+' '+(a.y+elbow)+' L'+mx+' '+(lane-elbow)+' Q'+mx+' '+lane+' '+(mx+(b.x-mx)*.33)+' '+lane+
+          (neutral?' Q'+(b.x+(mx-b.x)*.23)+' '+lane+' '+b.x+' '+b.y:' L'+b.x+' '+b.y):
           'M'+a.x+' '+a.y+' C'+mx+' '+a.y+' '+mx+' '+b.y+' '+b.x+' '+b.y
         edges.push(line(d,'mp-lead '+(x.targets.length?'sig'+x.id:'neutral')))
       }
@@ -230,39 +350,24 @@
     cameraLayer.style.width=width+'px'
     cameraLayer.style.height=height+'px'
     cameraLayer.insertAdjacentHTML('afterbegin',back.join('')+'<svg class="mp-wires" aria-hidden="true">'+paths.join('')+edges.join('')+'</svg>'+nodes.join(''))
-    // Suppress lines beneath text. A label can never be mistaken for an edge.
-    const svg=cameraLayer.querySelector('.mp-wires')
-    const worldRect=cameraLayer.getBoundingClientRect()
-    const scale=worldRect.width/width
-    const cover=rect=>'<rect x="'+((rect.left-worldRect.left)/scale-3)+'" y="'+((rect.top-worldRect.top)/scale-2)+'" width="'+(rect.width/scale+6)+'" height="'+(rect.height/scale+4)+'" rx="4" fill="black"/>'
-    const covers=many([...cameraLayer.querySelectorAll('.mp-stage span,.mp-core span,.mp-note-text,.mp-detail,.mp-kicker')],el=>{
-      // Balanced titles can leave blank space on both sides. Only mask the
-      // actual lines so links between the two clusters remain continuous.
-      if(!phone&&multi&&el.matches('.mp-core span')){
-        const range=document.createRange()
-        range.selectNodeContents(el)
-        return many([...range.getClientRects()],cover)
-      }
-      return cover(el.getBoundingClientRect())
-    })
-    svg.innerHTML='<defs><mask id="mp-clear" maskUnits="userSpaceOnUse" x="-5" y="-5" width="'+(width+10)+'" height="'+(height+10)+'"><rect width="'+width+'" height="'+height+'" fill="white"/>'+covers+'</mask></defs><g mask="url(#mp-clear)">'+svg.innerHTML+'</g>'
+    maskLabels('.mp-stage span,.mp-core span,.mp-note-text,.mp-detail,.mp-kicker',width,height)
     if(selection)syncScope()
     applyCamera()
   }
   function syncScope(){
     for(const id of selection)if(!region(id))selection.delete(id)
-    for(const b of cameraLayer.querySelectorAll('.mp-stage,.mp-core[data-do="journey"]')){
+    for(const b of cameraLayer.querySelectorAll('.mp-stage,.pa-node,.pa-leaf,.mp-core[data-do=areaInfo]')){
       const k=b.dataset.key
-      const ids=b.dataset.do==='area'?[k]:routeBy(k).goals
+      const ids=b.dataset.do==='area'?[k]:areaBy(k).goals
       const on=ids.filter(id=>selection.has(id)).length
       b.setAttribute('aria-pressed',on===ids.length?'true':on?'mixed':'false')
     }
-    $('mp-selected').textContent=selection.size?stat(selection.size,'workflow'):'Pick steps or journeys'
+    $('mp-selected').textContent=selection.size?stat(selection.size,'workflow'):'Pick areas or workflows'
     for(const b of root.querySelectorAll('[data-do="finishScope"]'))b.disabled=!selection.size
   }
   function toggleScope(action,k){
-    if(sheet.open||!selection||!['journey','area'].includes(action))return false
-    const ids=action==='area'?[k]:routeBy(k).goals
+    if(sheet.open||!selection||!['productArea','area','areaInfo'].includes(action))return false
+    const ids=action==='area'?[k]:areaBy(k).goals
     const remove=ids.every(id=>selection.has(id))
     for(const id of ids)remove?selection.delete(id):selection.add(id)
     syncScope()
@@ -277,6 +382,7 @@
     container.style.backgroundPosition=cam.x+'px '+cam.y+'px'
     container.style.backgroundSize=(20*clamp(cam.z,.6,1.6))+'px '+(20*clamp(cam.z,.6,1.6))+'px'
     container.dataset.zoom=cam.z.toFixed(3)
+    views.set(space,{...cam})
   }
   function zoomStep(action){
     const {W,H,width,height}=bounds
@@ -295,7 +401,8 @@
     if(scrub)scrub.oninput=()=>{
       daysBack=span-scrub.valueAsNumber
       refreshGraph()
-      $('mp-day').value=account.date(account.through)
+      $('mp-day').textContent=dateText()
+      $('mp-day').classList.toggle('historical',daysBack>0)
       scrub.setAttribute('aria-valuetext',account.date(account.through))
       renderSpace()
     }
@@ -363,29 +470,74 @@
       e.preventDefault()
     })
   }
+  function portfolioPanel(){
+    const global=focus||areaId?returnModel(p,w,areas,{days:span||7,daysBack,after:span===0?read(localKey()+'.read',0):0}):account
+    show('Product areas',sub(p.reading?.purpose||p.purpose||p.name)+
+      many(portfolio,a=>flex(btn(a.name,'productArea',a.id,'ov-entry')+btn('Edit','organize',a.id),'pa-line'))+
+      flex(btn('New area','organize','','border')+btn('All workflows','all')+btn('Map with an agent','mapping'))+
+      title('Across the product')+many(global.rows,(x,i)=>btn(x.label+' · '+x.text,'globalStory',String(i),'ov-entry'))+
+      sub(account.source.scope||'Local changes and tracked work. Confirm publication separately.'))
+  }
+  function organize(a){
+    if(!areas.length)return goalForm()
+    show(a?'Edit product area':'New product area',form('organize',a?.id,field('Area name','name',a?.name,'text','A name your team uses')+
+      title('Workflows')+sub('Selected workflows move into this area. Their journeys, sources and programs stay linked. Empty areas disappear.')+
+      pick('goals',areas,a?.goals||[]),'Save area'))
+  }
+  function grouping(m,fields){
+    const ids=fields.getAll('goals')
+    if(!ids.length)throw Error('Pick at least one workflow.')
+    const target=m.id||'area-'+crypto.getRandomValues(new Uint32Array(2)).join('')
+    const chosen={id:target,name:m.name,goals:ids}
+    const groups=portfolio.filter(a=>!a.fallback||a.id===target||!portfolio.some(x=>!x.fallback)).map(a=>{
+      if(a.id===target)return chosen
+      return {id:a.id,name:a.name.slice(0,50),goals:a.goals.filter(k=>!ids.includes(k))}
+    }).filter(a=>a.goals.length)
+    if(!m.id)groups.push(chosen)
+    return groups
+  }
+  function openProductArea(a){
+    if(!a)return
+    const programs=activated().filter(x=>x.scope.some(k=>a.goals.includes(k)))
+    show(a.name,flex(btn('Start program','areaProgram',a.id,'primary')+btn('Edit area','organize',a.id,'border'))+
+      title('Workflows')+many(a.goals,k=>btn(name(k),'area',k,'ov-entry'))+
+      (a.journeys.length?title('Journeys through '+a.name)+many(a.journeys,j=>btn(j.name,'journey',j.id,'ov-entry')):'')+
+      (programs.length?title('Programs')+many(programs,programRow):'')+
+      flex(btn('All areas','rootMap')+btn('Select on map','selectScope')+btn('Design system','ui')))
+  }
   function controls(){
     const r=account
     const inspect=p.journeys.length||p.timeline?btn(p.timeline?'Paths & history →':'Inspect paths →','detail'):''
-    show('Workspace',flex(btn('Plan & settings','settings','','border')+btn('Programs','programs')+btn('Journeys','index'))+
-      title('Explore')+flex(btn('Product','lens','product')+btn('Code','lens','code')+btn('Custom','lens','custom')+btn('Search map','find'))+
-      flex(btn('All workflows','all')+btn('Sources','inventory')+btn('Design system','ui')+inspect)+
+    show('Workspace',flex(btn('New program','beginProgram','','primary')+btn('Programs','programs')+btn('Plan & settings','settings','','border'))+
+      title('Explore')+flex(btn('Product areas','portfolio')+btn('New area','organize')+btn('All workflows','all')+btn('Journeys','index'))+
+      flex(btn('Sources','inventory')+btn('Design system','ui')+inspect)+
       title('Time')+flex(btn('Change window','period')+btn('Changes','history')+btn('Activity','activity'))+
-      title('Reading the map')+sub('Large nodes are journeys. Follow the numbered steps in order. A dotted link joins two appearances of the same workflow. Pick a journey to focus or a step to inspect its evidence.')+
+      title('Reading the map')+sub('Each area contains workflows. Open an area to see its updates, then explore its journeys. Small dots represent screens. Pick the product in the center to organize areas.')+
+      sub('A green check marks a change, a blue triangle marks tracked work and an amber dot marks a check or decision. Drag the timeline to see earlier changes. Work and decisions stay current.')+
       sub((r.partial?'History is partial. ':'')+(r.source.scope||'The local map shows tracked tasks and source changes. Check production independently.'))+
       (p.example?flex(btn('Completed example →','example')+'<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>'):''))
   }
-  function indexPanel(){
+  function beginProgram(){
+    if(focus)return newProgram(routeBy(focus)?.goals||[])
+    if(areaId)return newProgram(activeArea().goals)
+    if(!portfolio.length)return newProgram()
+    show('New program',title('Start in a product area')+many(portfolio,a=>btn(a.name,'areaProgram',a.id,'ov-entry'))+
+      flex(btn('Select on map','selectScope','','border')+btn('Choose workflows','new')+btn('Journeys','index')))
+  }
+  function indexPanel(all=false){
     const r=account
-    show('Journeys',sub(p.reading?.purpose||p.purpose||p.name)+
-      many(r.routes,j=>box(btn(j.name,'journey',j.id,'ov-entry')+sub(j.outcome)+flex(btn('Start program','start',j.id,'border')+btn('Edit journey','route',j.id))))+
+    const a=all?null:activeArea(),routes=a?a.journeys:r.routes
+    show(a?'Journeys through '+a.name:'Journeys',sub(a?'Choose a journey to follow it across the product.':p.reading?.purpose||p.purpose||p.name)+
+      many(routes,j=>box(btn(j.name,'journey',j.id,'ov-entry')+sub(j.outcome)+flex(btn('Start program','start',j.id,'border')+btn('Edit journey','route',j.id))))+
+      (a&&r.routes.length>routes.length?btn('All journeys','allRoutes','','border'):'')+
       flex(btn('＋ Journey','route','','border')+btn('＋ Goal','goal')+btn('All workflows','all')+btn('Map with an agent','mapping'))+
       sub((r.routes.some(j=>!j.owned)?'Proposed from source. ':'')+(areas.some(x=>x.stale)?'Source changed. Check affected workflows. ':''))+
       (p.journeys.length||p.timeline?btn(p.timeline?'Paths & history →':'Inspect paths →','detail'):''))
   }
   function searchMap(){
-    show('Find on map','<label class="ov-field">Journeys and workflows<input type="search" id="mp-search" placeholder="Search by name"></label>'+
-      '<div id="mp-results">'+many(account.routes,j=>btn(j.name,'journey',j.id,'ov-entry'))+
-      many(areas,d=>btn(d.name,'area',d.id,'ov-entry'))+many(activated(),programRow)+'</div>')
+    show('Find on map','<label class="ov-field">Product areas, workflows and journeys<input type="search" id="mp-search" placeholder="Search by name"></label>'+
+      '<div id="mp-results">'+many(portfolio,a=>btn(a.name,'productArea',a.id,'ov-entry'))+many(account.routes,j=>btn(j.name,'journey',j.id,'ov-entry'))+
+      many(areas,d=>btn(d.topic?d.topic+' · '+d.name:d.name,'area',d.id,'ov-entry'))+many(activated(),programRow)+'</div>')
     const input=$('mp-search')
     input.oninput=()=>{
       for(const el of $('mp-results').children)el.hidden=!el.textContent.toLowerCase().includes(input.value.toLowerCase().trim())
@@ -396,15 +548,16 @@
     const affected=w.programs.filter(a=>!a.closed&&a.scope.some(g=>j.goals.includes(g)))
     show(j.name,sub(j.outcome)+flex(btn('Start program','start',j.id,'primary')+btn('Edit journey','route',j.id))+
       title('Workflows')+many(j.stages,(s,i)=>btn((i+1)+' · '+s.label,'area',s.goal,'ov-entry'))+
-      (affected.length?title('Programs')+many(affected,programRow):'')+flex(btn('All journeys','unfocus')+btn('Interface code','ui')))
+      (affected.length?title('Programs')+many(affected,programRow):'')+flex(btn('All journeys','allRoutes')+btn('Interface code','ui')))
   }
   function mapAction(action,k){
     if(['in','out','fit'].includes(action))zoomStep(action)
     if(action==='journeyInfo')showJourney(routeBy(k))
     if(action==='menu')controls()
     if(action==='find')searchMap()
-    if(action==='views')show('View',flex(btn('Product','lens','product','primary')+btn('Code','lens','code','border')+btn('Custom','lens','custom','border')))
+    if(action==='views')show('View',flex(many(['Product','Code','Custom'],v=>btn(v,'lens',v.toLowerCase(),lens===v.toLowerCase()?'primary':'border'))))
     if(action==='index')indexPanel()
+    if(action==='allRoutes')indexPanel(true)
     if(action==='programs')show('Programs',flex(btn('＋ New program','new','','primary')+btn('Select on map','selectScope','','border')+btn('Activity','activity'))+
       (activated().length?many(activated(),programRow):sub('Start from a journey or select several workflows to brief an agent.'))+
       (w.programs.some(a=>a.closed)?btn('Completed programs','closed'):'')+
@@ -425,7 +578,7 @@
     const r=account,checkpoint=read(localKey()+'.read',0)
     show('Change window',title(new Date(r.end).toLocaleString())+para('This window filters product changes. Work and decisions always show the latest known state.')+
       flex(btn('Last 7 days','span','7','border')+btn('Last 28 days','span','28','border')+(checkpoint?btn('Since my review','span','0','border'):''))+
-      (span?btn('Scrub changes','scrub','','border'):'')+
+      (daysBack?btn('Return to latest','latest','','border'):'')+
       sub(r.source.scope||'Checked against the local branch and tracked tasks. Git history alone cannot establish release.')+
       (r.partial?issue('Some history is unavailable.'): '')+
       (r.demo||!r.source.asOf&&!r.live?'':flex(btn('Mark reviewed through '+r.date(r.end),'checkpoint','','primary'))+sub('Saves this point in this browser. Nothing is approved.'))+
@@ -444,9 +597,7 @@
       (r.older.length?'<details><summary>Earlier evidence</summary>'+many(r.older,x=>para(x.text)+many(x.records,record))+'</details>':''))
   }
   function story(i){
-    const r=account,j=r.first
-    const list=[r.changes,[...r.tasks,...r.plans],[...r.attention,...r.checks]][i]
-    const xs=r.selected?r.highlights(j,list):list
+    const r=account,xs=r.collections[i]
     const copy=r.rows[i]
     show(['What changed','Work in progress','Your attention'][i],title(i?'As of '+r.date(r.end):r.range)+
       (!xs.length?para(copy.text)+(copy.detail?sub(copy.detail):''):'')+
@@ -471,6 +622,7 @@
       selection=new Set(k?[k]:[])
       lens='product'
       focus=''
+      areaId=''
       home()
       return
     }
@@ -481,19 +633,37 @@
       newProgram(goals)
       return
     }
-    if(action==='scrub'){resetTools();scrubbing=true;home();return}
+    if(action==='latest'){daysBack=0;home();return}
+    if(action==='portfolio')portfolioPanel()
+    if(action==='productArea'||action==='rootMap'){
+      focus=''
+      areaId=action==='rootMap'?'':k
+      lens='product'
+      home()
+      return
+    }
+    if(action==='areaInfo')openProductArea(areaBy(k))
+    if(action==='organize')organize(areaBy(k))
+    if(action==='areaProgram')newProgram(areaBy(k)?.goals||[])
+    if(action==='beginProgram')beginProgram()
     if(['span','checkpoint','lens','detail'].includes(action))resetTools()
     mapAction(action,k)
-    if(action==='journey'||action==='unfocus'){focus=k;home()}
+    if(action==='journey'||action==='unfocus'){
+      lens='product'
+      if(k&&activeArea()&&!activeArea().journeys.some(j=>j.id===k))areaId=''
+      focus=k
+      home()
+    }
     if(action==='choose'||action==='chooseJourney'){
       const start=action==='choose'
       show(start?'What should improve?':'All journeys',many(account.routes,r=>btn(r.name,start?'start':'journey',r.id,'ov-entry'))+(start?flex(btn('Select on map','selectScope','','border')+btn('All workflows','new')):''))
     }
     if(action==='start')newProgram(routeBy(k)?.goals||[])
+    if(action==='globalStory'){areaId='';focus='';lens='product';home();story(Number(k))}
     if(action==='story')story(Number(k))
     if(action==='history')historyPanel()
     if(action==='period')periodPanel()
     if(action==='span'){span=Number(k);daysBack=0;home()}
-    if(action==='checkpoint'){saveLocal(localKey()+'.read',account.end);span=0;home()}
+    if(action==='checkpoint'){saveLocal(localKey()+'.read',account.end);span=0;daysBack=0;home()}
     if(action==='route')routeForm(routeBy(k))
   }

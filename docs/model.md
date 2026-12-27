@@ -1,6 +1,6 @@
 # What the map remembers
 
-A product journey connects an initial human need to a meaningful outcome. Each stage links to a workflow, stored under a stable goal ID. A program describes an improvement someone is responsible for delivering. One goal may need many programs over time. A single program can span several goals.
+A product area groups workflows under a name an experience lead recognizes. A journey connects an initial human need to a meaningful outcome. Each stage links to a workflow, stored under a stable goal ID. A program describes an improvement someone is responsible for delivering. One goal may need many programs over time. A single program can span several goals.
 
 In the vocabulary example a learner wants to remember new words, strengthen recall and return to words they forgot. A program might help a learner focus on the words they missed. That program cuts across practice and the learned collection. It should have a success condition that survives changes to both screens.
 
@@ -9,6 +9,7 @@ In the vocabulary example a learner wants to remember new words, strengthen reca
 | Record | Identity and evidence | What can change |
 | --- | --- | --- |
 | Project | Explicit ID, or a digest of repo or project name. Revision, branch and source fingerprint describe a scan. | Scope may be a whole checkout or a selected subset. |
+| Product area | Stable ID, name and workflow IDs. | The operator can move workflows and rename areas. One workflow has one home, regardless of the number of journeys using it. |
 | Journey | Stable identifier, a name, an outcome and ordered stages linked to workflow IDs. | An operator edit takes precedence over a proposed journey. A workflow can support multiple journeys. |
 | Product change | A statement of the user consequence, the relevant journey and workflow, and one or more indexed revisions. | Date a group by its latest contributing revision. The evidence must overlap the linked workflow. |
 | Suggested check | A question, its consequence and a file linked to the workflow. | Hide stale questions. A proposed check never counts as a task awaiting approval. |
@@ -31,11 +32,13 @@ In the vocabulary example a learner wants to remember new words, strengthen reca
 
 ## The spatial product view
 
-Each large node is a journey. The order of journeys and the numbered steps comes from the saved interpretation and the operator's edits. Opening a task leaves the journey order intact. The map lays out its first two journeys at reading size. Pan, fit the map or open **Journeys** to reach more. Select a journey to focus the map and its updates. Select a step to inspect screens, evidence, related goals and programs.
+The product is the central node. Each branch represents an area. The arrangement depends on the saved order and screen size. Work arriving or completing keeps areas in place. Smaller nodes represent workflows with dots for linked screens. A date change highlights the affected areas. A check and a formal review use separate labels.
 
-Two occurrences of the same workflow share one goal ID. A dotted link shows the relationship. A program can involve several goals, and a pending review follows every occurrence of each goal in scope. A suggestion stays in its cited journey unless the proposal specifies `"shared": true` and the workflow belongs to multiple journeys. [The florist example](../examples/florist-goals.json) shows this distinction. Selecting both occurrences for a new program produces one goal in the brief.
+A proposal can supply `productAreas`, an ordered list of `{id, name, goals}` objects. The goals must be known workflow IDs. Assign each to one area at most. A workflow can supply a short `topic` for its map label. The [example proposal](../examples/florist-goals.json) places the shared stock workflow in Inventory. Both journeys visit Inventory. A suggested check belongs to its cited journey unless `"shared": true` is validated against multiple journeys using that workflow.
 
-The map attaches one leading change, work item and question to their applicable stages. Selecting a label opens the underlying collection. A status without a reliable workflow association stays neutral. In a checkout with no established journeys, the map presents possible workflows without drawing an invented sequence. Custom keeps personal placement and Code groups source by workflow.
+With no area grouping, existing goals remain separate starting points. A new workflow outside a saved grouping is available under Unassigned. Select the central product node to organize the map. Operator choices take precedence over generated grouping and travel in exported plans. A lost source stays visible for relinking. Moving a goal preserves its ID, journeys and existing program scope.
+
+Selecting an area reveals related changes, work and questions. Selecting the journey count lists the complete journeys using the area. Choosing one displays its ordered steps, including steps in other areas. The toolbar lists every journey. A note without a confirmed workflow association uses a neutral treatment. Select a note for evidence. Custom keeps personal workflow placement and Code groups source by workflow.
 
 Scrubbing moves the end of the change window to a specific calendar day. The snapshot uses the publisher's recorded offset. Local history uses the computer's calendar. A bundle appears only when its last contributing revision is in range. Work and decisions keep their latest state. The separate path timeline replays earlier discovery scans.
 

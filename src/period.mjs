@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {git,testFile} from './source.mjs'
+import {programModel} from '../web/programs.js'
 
 const ID=/^[a-zA-Z][\w-]{0,79}$/
 const SHA=/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
@@ -54,13 +55,14 @@ export function periodSource(file,p){
 }
 
 export function validateReading(value,p,items){
+  const productAreas=programModel().validateAreas(value.productAreas??[],items)
   if(value.journeys==null||Array.isArray(value.journeys)&&!value.journeys.length){
     assert(!value.impact?.length&&!value.decisions?.length,'Changes and checks need a journey.')
-    return null
+    if(!productAreas.length)return null
   }
   const goals=new Set(items.map(i=>i.id))
   const goal=key=>{assert(goals.has(key),'The journey cites an unknown workflow.');return key}
-  const journeys=unique(array(value.journeys,30).map(j=>{
+  const journeys=unique(array(value.journeys??[],30).map(j=>{
     const stages=array(j.stages,10).map(s=>({label:label(s.label,56),goal:goal(s.goal)}))
     assert(stages.length>=2,'A journey needs a beginning and an outcome.')
     return {id:id(j.id),name:label(j.name,110),outcome:label(j.outcome,240),stages}
@@ -93,5 +95,5 @@ export function validateReading(value,p,items){
     }
     return item
   }))
-  return {purpose:value.purpose?label(value.purpose,125):null,journeys,impact,decisions,revision:p.head}
+  return {purpose:value.purpose?label(value.purpose,125):null,productAreas,journeys,impact,decisions,revision:p.head}
 }

@@ -17,7 +17,8 @@
       ],
       "questions": [
         "Can the florist correct a blank address without losing the recipient or spending any stems?"
-      ]
+      ],
+      "topic": "Recipient"
     },
     {
       "id": "choose-stems",
@@ -36,7 +37,8 @@
       "questions": [
         "If a bouquet leaves five peonies and a shop requests six, can the florist see the shortage, reduce the order to five and retry without losing the shop or pickup time?",
         "Can a pickup use the last stem and leave none available for a delivery?"
-      ]
+      ],
+      "topic": "Stem supply"
     },
     {
       "id": "issue-slip",
@@ -54,7 +56,8 @@
       ],
       "questions": [
         "After correcting a shortage, does the order produce exactly one slip and deduct the stems just once?"
-      ]
+      ],
+      "topic": "Courier slips"
     },
     {
       "id": "schedule-pickup",
@@ -69,7 +72,8 @@
       ],
       "questions": [
         "Does a missing or impossible pickup time leave the stems available until the florist corrects it?"
-      ]
+      ],
+      "topic": "Scheduling"
     },
     {
       "id": "issue-ticket",
@@ -87,7 +91,8 @@
       ],
       "questions": [
         "Can staff distinguish two buckets for the same shop with different pickup times?"
-      ]
+      ],
+      "topic": "Tickets"
     }
   ],
   "journeys": [
@@ -152,5 +157,30 @@
       "file": "src/stock.mjs"
     }
   ],
-  "programs": []
+  "programs": [],
+  "productAreas": [
+    {
+      "id": "delivery",
+      "name": "Delivery",
+      "goals": [
+        "address-bouquet",
+        "issue-slip"
+      ]
+    },
+    {
+      "id": "pickup",
+      "name": "Pickup",
+      "goals": [
+        "schedule-pickup",
+        "issue-ticket"
+      ]
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "goals": [
+        "choose-stems"
+      ]
+    }
+  ]
 }

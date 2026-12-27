@@ -1,6 +1,6 @@
 // Build a product account at two different times. Changes have a window.
 // Active work and review requests always describe the latest evidence.
-export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,focus=''}={}){
+export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,focus='',productArea=null}={}){
   const source=p.period||{}, map=p.reading||{}, live=!!p.plan, demo=source.source==='example'
   const end=source.asOf?Date.parse(source.asOf):now, today=new Date(end)
   // Snapshots keep the publisher's calendar, even when opened in a different time zone.
@@ -69,17 +69,21 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,
     if(stale(d.goal)||!area.files.includes(d.file)||!routes.some(j=>j.id===d.journey&&j.goals.includes(d.goal)))continue
     checks.push({...d,journey:d.shared?undefined:d.journey,state:'Suggested check',goals:[d.goal],text:d.question,detail:d.reason})
   }
-  const unclassified=records.filter(r=>!r.support&&!used.has(r.head))
   const highlights=(r,items)=>items.filter(x=>x.journey?x.journey===r.id&&linked(r,x.goals):linked(r,x.goals))
   const weight=r=>(highlights(r,attention).some(x=>x.task)?16:0)+(highlights(r,changes).length?8:0)+
     (highlights(r,tasks).length?4:0)+(highlights(r,checks).length?2:0)+(highlights(r,plans).length?1:0)
   const first=routes.find(r=>r.id===focus)||routes.slice().sort((a,b)=>weight(b)-weight(a))[0]
   const selected=!!focus&&first?.id===focus
-  const list=xs=>selected?highlights(first,xs):xs
+  const scoped=productArea&&!selected
+  const list=xs=>selected?highlights(first,xs):scoped?xs.filter(x=>linked(x,productArea.goals)):xs
+  const scope=selected?first.goals:scoped?productArea.goals:null
+  const relevant=scope?areas.filter(a=>scope.includes(a.id)):areas
+  const files=new Set(relevant.flatMap(a=>a.files))
+  const unclassified=records.filter(r=>!r.support&&!used.has(r.head)&&(!scope||r.files?.some(f=>files.has(f))))
   const update=list(changes)[0],previous=list(older)[0]
   const active=list(tasks)[0],pending=list(plans)[0],decision=list(attention)[0]||list(checks)[0]
-  const draft=drafts.find(d=>!selected||first.goals.includes(d.goal))
-  const blank=selected?'No confirmed change to this journey.':partial?'No confirmed product change in the available history.':source.source==='snapshot'&&source.releases?'No new product release in this period.':'No user-facing change identified in this period.'
+  const draft=drafts.find(d=>selected?first.goals.includes(d.goal):scoped?productArea.goals.includes(d.goal):true)
+  const blank=selected?'No confirmed change to this journey.':scoped?'No confirmed change in this area.':partial?'No confirmed product change in the available history.':source.source==='snapshot'&&source.releases?'No new product release in this period.':'No user-facing change identified in this period.'
   const changed=update?{...update,label:update.state+' · '+date(update.time),detail:update.outdated?'Source has changed since this revision.':update.detail}:{
     label:'What changed',text:unclassified.length?'Recent edits still need a product review.':blank,
     detail:previous&&!after?'Last '+(previous.records[0].deployment?'release':'in code')+' · '+date(previous.time)+' — '+previous.text:
@@ -87,9 +91,13 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,
   const oldDraft=draft&&Date.parse(draft.updated)<end-7*86400000
   const progress=active?{...active,label:'In progress · '+active.state}:pending?{...pending,label:pending.state+' · work unconfirmed'}:
     draft?{label:'Work now · snapshot',text:oldDraft?'No recent work confirmed. Agent activity is unavailable.':'Open draft · '+draft.title+'. Work is unconfirmed.',detail:oldDraft?'Last open draft · '+draft.title+', '+date(draft.updated)+'.':'Agent activity unavailable.'}:
-    {label:'In progress',text:live?'No active work tracked in Aviator.':selected?'No work confirmed for this journey.':source.pulls?'No open pull requests as of '+date(end)+'.':'No active work confirmed.',detail:live?'':demo?'Illustrative data.':p.period?'Agent activity unavailable.':'No live work feed is connected.'}
+    {label:'In progress',text:scoped?'No active work confirmed in this area.':live?'No active work tracked in Aviator.':selected?'No work confirmed for this journey.':source.pulls?'No open pull requests as of '+date(end)+'.':'No active work confirmed.',detail:live?'':demo?'Illustrative data.':p.period?'Agent activity unavailable.':'No live work feed is connected.'}
   const needs=decision?{...decision,label:decision.task?(decision.state==='Awaiting review'?'Your decision · awaiting review':decision.state):'Worth checking'}:
-    {label:'Your attention',text:areas.some(d=>d.stale)?'Recheck the workflows whose sources changed.':unclassified.length?'Check which recent edits affect people.':!routes.length?'Map the journey from the first need to a successful outcome.':'No outstanding review found.',detail:areas.some(d=>d.stale)?'Earlier evidence may no longer describe the product.':''}
-  return {source,live,demo,start,end,through,range,date,partial,records,routes,first,selected,changes,older,tasks,plans,attention,checks,
-    rows:[changed,progress,needs],unclassified,highlights,extra:[list(changes),list(tasks),list(attention)].map(xs=>Math.max(0,xs.length-1))}
+    {label:'Your attention',text:relevant.some(d=>d.stale)?'Recheck the workflows whose sources changed.':unclassified.length?'Check which recent edits affect people.':!routes.length?'Map the journey from the first need to a successful outcome.':'No outstanding review found.',detail:relevant.some(d=>d.stale)?'Earlier evidence may no longer describe the product.':''}
+  const collections=[list(changes),list([...tasks,...plans]),list([...attention,...checks])]
+  // A count beside a review should count only other review requests.
+  const extra=[collections[0],list(tasks).length?list(tasks):list(plans),list(attention).length?list(attention):list(checks)]
+    .map(xs=>Math.max(0,xs.length-1))
+  return {source,live,demo,start,end,through,range,date,partial,records,routes,first,selected,changes,older,tasks,plans,attention,checks,collections,
+    rows:[changed,progress,needs],unclassified,highlights,extra}
 }

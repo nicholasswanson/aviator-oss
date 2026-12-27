@@ -48,3 +48,7 @@ The [return test](return-test.md) follows the next round from two failed cold re
 ## Reading the map on its own
 
 The [spatial test](spatial-test.md) adds a location and connection question. Removing the adjacent briefing exposed a failure in the earlier design. A new florist repository forced the map to distinguish separate work on two journeys from a policy affecting both. The public example preserves that exercise using fictional activity. For the next round, try a larger product with at least three journeys and observe a person starting a program across two of them without guidance.
+
+## Product areas before journeys
+
+The [area test](area-test.md) records four iterations and a blind print-shop interpretation. One proof queue supports two independent journeys. The area model assigns approval to a single place and preserves both paths. This replaced the earlier requirement to read every explanation on the landing screen. Repeat the two timed reads with a new product. Observe a real operator deciding how to group an unfamiliar workflow, then verify that a remap preserves their choice.

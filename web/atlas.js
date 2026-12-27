@@ -48,3 +48,45 @@ export function zoomAt(cam,x,y,next,dx=0,dy=0){
   const z=Math.max(.15,Math.min(3.6,next))
   return {z,x:x+dx-(x-cam.x)*z/cam.z,y:y+dy-(y-cam.y)*z/cam.z}
 }
+
+// This level carries no journey order. A signal belongs to every area
+// touched by its workflow IDs. Missing coverage stays at product level.
+export function areaGraph(groups,workflows,r){
+  const states=ids=>[
+    r.changes,
+    r.tasks,
+    [...r.attention,...r.checks]
+  ].map(xs=>xs.some(x=>x.goals.some(id=>ids.includes(id))))
+  return groups.map(group=>{
+    const children=group.goals.map(k=>workflows.find(w=>w.id===k)).filter(Boolean).map(w=>{
+      const stage=r.routes.flatMap(j=>j.stages).find(s=>s.goal===w.id)
+      return {goal:w.id,label:w.topic||stage?.label||w.name,screens:w.pages.length,states:states([w.id])}
+    })
+    const journeys=r.routes.filter(j=>j.goals.some(k=>group.goals.includes(k)))
+    return {...group,children,journeys,states:states(group.goals)}
+  })
+}
+
+// Seed small portfolios around a single hub. A larger portfolio grows
+// vertically in paired columns and is accessible through pan, fit and search.
+export function areaLayout(n,W,H){
+  const narrow=W<780, width=Math.max(312,W), rows=Math.ceil(n/2)
+  const height=Math.max(H,n>4?rows*(narrow?176:238):narrow?400:410)
+  const mid={x:width/2,y:height*(n===3?.46:.48)}
+  const radius=Math.min(width*(narrow?.26:.228),425)
+  const rise=Math.min(height*.235,270)
+  const points=Array.from({length:n},(_,i)=>{
+    const side=i%2?1:-1
+    let x=mid.x+side*radius,y=mid.y
+    if(n===1)y=mid.y-rise*.57
+    else if(n===2)y+=side*rise*.68
+    else if(n===3){
+      if(i===2){x=mid.x-(narrow?0:radius*.19);y=mid.y+rise*1.25}
+      else y=mid.y-rise*(i?.61:.79)
+    }else if(n===4)y=mid.y+(i<2?-rise:rise)*(i%2?.95:1.05)
+    else y=(Math.floor(i/2)+.5)*height/rows
+    return {x,y,side}
+  })
+  if(n===1)Object.assign(mid,{x:mid.x+radius*.46,y:mid.y+rise*.56})
+  return {width,height,mid,points}
+}
