@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "project": "Coast",
+  "revision": "",
+  "goals": [
+    {
+      "id": "goal-1",
+      "name": "Build a personal vocabulary",
+      "outcome": "A learner saves a word and its meaning for later practice. They can correct the entry before saving. A duplicate leaves the original meaning intact.",
+      "surfaces": [
+        "surface-8a5edab282632443219e",
+        "surface-df811f61361a4e79be3f"
+      ],
+      "sources": [
+        "index.html",
+        "round.html",
+        "notebook.js",
+        "deck.mjs",
+        "tests/deck.test.mjs"
+      ],
+      "questions": [
+        "After trying to add the same word with different spacing or capitalization, can the learner find the original and correct their entry?",
+        "Can they find the new word in practice after reopening the notebook in this browser?"
+      ]
+    },
+    {
+      "id": "goal-2",
+      "name": "Strengthen recall through practice",
+      "outcome": "The learner tries to recall a meaning, checks it and rates their own answer. Two consecutive successes for a word move it to Learned. A miss gives the word another turn and resets its streak.",
+      "surfaces": [
+        "surface-df811f61361a4e79be3f",
+        "surface-b438ba5c46b90769bedb"
+      ],
+      "sources": [
+        "round.html",
+        "shelf.html",
+        "notebook.js",
+        "deck.mjs",
+        "tests/deck.test.mjs"
+      ],
+      "questions": [
+        "Can the learner tell why a word stays in practice after a miss followed by one success?",
+        "After the last word is learned, can they see their progress or find something else to practice?"
+      ]
+    },
+    {
+      "id": "goal-3",
+      "name": "Refresh a forgotten word",
+      "outcome": "A learner returns a forgotten word to the front of practice. It keeps its meaning, resets its success streak and leaves other learned words alone.",
+      "surfaces": [
+        "surface-b438ba5c46b90769bedb",
+        "surface-df811f61361a4e79be3f"
+      ],
+      "sources": [
+        "shelf.html",
+        "round.html",
+        "notebook.js",
+        "deck.mjs",
+        "tests/deck.test.mjs"
+      ],
+      "questions": [
+        "When other words are waiting, does the chosen word appear first with its original meaning?",
+        "If the learner sends the last learned word back to practice, can they understand the empty list and find their way back?"
+      ]
+    }
+  ],
+  "programs": []
+}

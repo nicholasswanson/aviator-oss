@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Aviator · Product map</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<!--SNAPSHOT-->
+<div id="overview" hidden></div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="interactive" hidden>
+<header>
+  <button id="backHome" class="border" hidden>← Overview</button>
+  <div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div>
+  <span class="slash">/</span>
+  <label class="picker project"><select aria-label="Project" id="project"></select></label>
+  <span class="revision mono" id="revision"></span>
+  <span class="gap"></span>
+  <span class="live" id="status"></span>
+  <button id="sources">Sources</button>
+  <button id="more" class="icon" title="Workspace options" aria-label="Workspace options">•••</button>
+</header>
+<main>
+  <section class="map" aria-label="Interactive product graph">
+    <div class="mapchoice" id="mapchoice" hidden>
+      <div class="tabs" role="group" aria-label="Map source">
+        <button data-origin="auto">Discovered <span id="foundCount"></span></button>
+        <button data-origin="profile">Curated <span id="manualCount"></span></button>
+      </div>
+      <button id="compare" class="soft">Compare ↗</button>
+    </div>
+    <div class="toolbar">
+      <label class="picker route"><span class="cap">Journey</span><select id="journey" aria-label="Journey"></select></label>
+      <div id="modes" class="tabs" role="group" aria-label="Map layout">
+        <button data-mode="product">Product</button><button data-mode="code">Code</button><button data-mode="custom">Custom</button>
+      </div>
+    </div>
+    <div id="world">
+      <canvas aria-label="Connections between states. Select a node or a numbered action to inspect it."></canvas>
+      <div id="nodes"></div>
+      <div id="arrows" aria-hidden="true"></div>
+      <div id="emptyMap" hidden></div>
+    </div>
+    <div class="mapfoot">
+      <div id="tools"><button aria-label="Zoom out" data-zoom="-1">−</button><button id="percent" title="Fit to view" data-zoom="0">100%</button><button aria-label="Zoom in" data-zoom="1">+</button></div>
+      <div id="legend"></div>
+    </div>
+    <section id="timeline" aria-label="Discovery timeline" hidden>
+      <div class="timehead">
+        <span id="when"></span>
+        <span class="mono" id="frameNo"></span>
+        <button id="delta" class="soft" title="View changes and all snapshots"></button>
+      </div>
+      <div class="transport">
+        <button id="play" aria-label="Play timeline" title="Play timeline"></button>
+        <button id="previous" aria-label="Previous snapshot" title="Previous snapshot"><svg viewBox="0 0 20 20"><path d="M12 4 6 10l6 6"/></svg></button>
+        <div class="track">
+          <div class="rail"><div id="progress"></div><div id="ticks"></div></div>
+          <input id="scrub" type="range" min="0" step="1" aria-label="Source snapshot">
+        </div>
+        <button id="next" aria-label="Next snapshot" title="Next snapshot"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button>
+        <button id="latest" aria-label="Jump to latest snapshot">Latest</button>
+      </div>
+    </section>
+    <div id="walk" aria-label="Journey steps"></div>
+  </section>
+  <aside>
+    <div class="asidebar">
+      <button class="soft" id="returnMap">↑ Map</button>
+      <div class="tabs" role="group" aria-label="Inspector"><button data-tab="moment">Inspect</button><button data-tab="changes"><span id="tabTitle">Changes</span> <span id="changeCount"></span></button></div>
+      <button class="soft" id="preview">Open UI ↗</button>
+    </div>
+    <div id="panel"></div>
+    <div class="bottom"><button id="brief" class="primary">Prepare agent brief <span>↗</span></button></div>
+  </aside>
+</main>
+<dialog id="modal" aria-labelledby="mt"><div class="dialogtop"><h2 id="mt"></h2><button aria-label="Close" id="close">×</button></div><div id="dialogbody"></div></dialog>
+<div role="status" id="toast" hidden></div>
+</div>
+<script id="payload" type="application/json">/*PAYLOAD*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{
+  "states": {
+    "list": "Reading list",
+    "results": "Search results",
+    "detail": "Book details",
+    "empty": "No matches"
+  },
+  "layout": {
+    "list": [
+      0.16,
+      0.55
+    ],
+    "results": [
+      0.47,
+      0.41
+    ],
+    "detail": [
+      0.81,
+      0.53
+    ],
+    "empty": [
+      0.48,
+      0.77
+    ]
+  },
+  "steps": {
+    "search": {
+      "name": "Find a book",
+      "from": "list",
+      "to": "results",
+      "reading": "The search compares the title and query in lowercase.",
+      "question": "Should the search also match author names?",
+      "scenario": "Enter a partial title using mixed case.",
+      "refs": [
+        {
+          "file": "app/page.jsx",
+          "find": "books.filter("
+        }
+      ]
+    },
+    "open": {
+      "name": "Open a result",
+      "from": "results",
+      "to": "detail",
+      "reading": "Selecting a book replaces the results with its summary on the same route.",
+      "question": "Should a book have its own shareable link?",
+      "scenario": "Search for a known title and select the first result.",
+      "refs": [
+        {
+          "file": "app/page.jsx",
+          "find": "setSelection(book)"
+        },
+        {
+          "file": "app/book.jsx",
+          "find": "<article>"
+        }
+      ]
+    },
+    "back": {
+      "name": "Return to results",
+      "from": "detail",
+      "to": "results",
+      "reading": "Back clears the book selection. The search text is kept in the parent.",
+      "question": "Should the list also restore its scroll position?",
+      "scenario": "Search for a title, open a result and choose Back. Check the query and visible results.",
+      "refs": [
+        {
+          "file": "app/book.jsx",
+          "find": "onClick={close}"
+        },
+        {
+          "file": "app/page.jsx",
+          "find": "setSelection(null)"
+        }
+      ]
+    },
+    "miss": {
+      "name": "Narrow the query",
+      "from": "results",
+      "to": "empty",
+      "reading": "When the filter matches nothing, the list renders no items.",
+      "question": "What should help a reader recover?",
+      "scenario": "Enter a title that is absent from the list.",
+      "refs": [
+        {
+          "file": "app/page.jsx",
+          "find": "results.map("
+        }
+      ]
+    }
+  },
+  "journeys": [
+    {
+      "id": "read",
+      "name": "Look up a book",
+      "route": "/",
+      "path": [
+        "search",
+        "open",
+        "back"
+      ],
+      "focus": "back"
+    },
+    {
+      "id": "miss",
+      "name": "Find a missing title",
+      "route": "/",
+      "path": [
+        "search",
+        "miss"
+      ]
+    }
+  ]
+}

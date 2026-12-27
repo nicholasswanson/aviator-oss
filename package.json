@@ -1,0 +1,34 @@
+{
+  "name": "aviator-local",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Map product goals, plan programs and review coding-agent work in a local Git checkout.",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "aviator": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs examples/coast/tests/*.test.mjs",
+    "start": "node cli.mjs serve",
+    "build": "node cli.mjs export --out dist/aviator.html",
+    "replay": "node scripts/replay.mjs",
+    "site": "node scripts/site.mjs"
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "files": [
+    "cli.mjs",
+    "src",
+    "web",
+    "examples",
+    "scripts",
+    "docs",
+    "tests",
+    "AGENTS.md",
+    "DECISIONS.md"
+  ]
+}

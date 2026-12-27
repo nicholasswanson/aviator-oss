@@ -1,0 +1,42 @@
+# Field notes • 2026-12-26
+
+## Question
+
+Can someone go from an unfamiliar codebase to a defensible program outcome and review the resulting work? The original viewer found six detailed paths in each of two private source samples. It only traced actions on one of 30 routes in one sample and two of five in the other. The initial map overemphasized the most traceable interactions. No automatic browser observations were available.
+
+The first quick fix grouped pages by naming conventions. It incorrectly treated a sports schedule as a personal calendar. The next pass separated goals, screens and actions, and added a source-reading step for an existing coding agent. We checked exact file and screen references, then compared goals with an answer key. Only an independent evaluation can judge the meaning of those references.
+
+## Experiments and corrections
+
+| Sample | What the first pass exposed | What changed |
+| --- | --- | --- |
+| Existing analytics subset | Six interaction paths concentrated in one area. A style edit marked all six as changed. | Five agent-proposed goals span 30 indexed screens. Scope, ratings and historical continuity still need direct checks. |
+| Existing workflow subset | Undo and navigation were traceable. The list of inferred actions missed the purpose of a new stage transition. | Four proposed goals span six indexed screens, including a supporting component. A pending side effect is a question. There is no proof of external completion. |
+| Orchard, class scheduling | One broad booking group conflated reserving and managing a place. The schedule was unassigned. | Separate finding, reserving and managing. Test full sessions, cancellation and an empty filter. |
+| Beacon, order fulfillment | Picking and prioritization were unassigned. There was an invented return capability and unrelated checks appeared on all screens. | Scope the interpretation to the local task and keep the exception path in view. A second pass grouped order preparation, prioritization and dispatch. |
+| Field, newsroom | Blind pass found four screens, zero of three outcomes and zero of three boundaries. The label “reports” was interpreted as analytics. | The fixture author mapped submission, editorial decisions and publication against source. This was calibration. Further rules learned from the same examples count only as regression coverage. |
+| Coast, vocabulary | Blind deterministic pass identified all three screens and abstained on goals. It scored 0/3 on both outcomes and boundaries. | A separate agent saw only the checkout and the normal mapping brief. The independent fixture author scored 3/3 on goals and 3/3 on boundaries against a previously sealed key. The public example clarifies two ambiguous phrases after scoring. |
+
+Orchard and Beacon are calibration samples. Their first scanner was frozen before reading the key, but both checkouts were still being assembled at first inspection. The completed versions were run again with that frozen scanner. The fourth exercise used a separate mapping agent with no answer-key access. A single successful blind agent exercise does not establish a general accuracy rate. A mapped screen count measures references only.
+
+## Actual program runs
+
+The agents worked from Aviator briefs in isolated local Git repositories. The operator role was simulated for these exercises. No branch was pushed or merged into a pilot application.
+
+- **Change plans without losing a place.** The first committed change passed eight tests, the production build and browser checks. Independent review reproduced an old confirmation link moving a replacement reservation for the same class. The operator requested a revision through Aviator. The second branch kept the first attempt, introduced per-booking identity and migrated older seats. All ten domain tests passed. A separate replay against the production preview at widths 390 and 1280 checked Back, abandonment, a full destination, an empty day, cancellation in a second tab, stale links, a new transfer and a separate waitlist. A simulated review accepted the second revision. Cross-member inventory remains untested.
+- **Make shortage recovery auditable.** The baseline lost the reason after an order was released. Three new checks failed before implementation. The returned branch passed all six tests. The agent checked repeated holds, blank notes, stale submission, shipment history after reload and an uninterrupted shipment at widths 320, 375 and 1280. An independent check exercised the actual event handlers against a modeled DOM. The exercise passed a simulated local review. Browser storage cannot supply an organization-wide audit trail.
+- **Transport and persistence.** A separate disposable clone exercised a preset command through a phone-width browser. The test executable read the brief and committed a known test change. The operator opened source, created a program and task, saw running and review without a manual transition, inspected the actual diff, recorded evidence, accepted and closed the program. The closed state survived a reload. This transport test used a deterministic executable. The two implementation exercises above used real agents through the prepared-branch route.
+
+## Change classification
+
+The earlier scanner reported only broad file overlap on eight historical patches. Five now match a specific source anchor. Three stay in related context. In controlled in-memory tests an unrelated style edit stopped creating six evidence alerts. A callback rename preserved the five affected identities. Removing or guarding a reset revised a single path without deleting it. Older discovery snapshots still replay. See [the continuity notes](continuity.md) and [the executable cases](../tests/continuity.test.mjs).
+
+## Repeat and improve
+
+1. Have one evaluator build a small unfamiliar product. Freeze a separate key with three outcomes, one boundary per outcome and a program. Keep it out of the checkout. Save the baseline with `node cli.mjs scan ../product -o baseline.json`.
+2. Generate a brief with `node cli.mjs map-brief ../product -o brief.md`. Give another agent just the brief and checkout. Keep the first proposal unchanged. Validate both views with `node scripts/replay.mjs ../product proposal.json comparison.json`. The script refuses to overwrite an earlier comparison. Files may contain private information.
+3. Score an outcome only when its human purpose is recognizable and the evidence is relevant. Score a boundary independently when the condition and consequence are accurate or posed as a specific question. Require all three outcomes, at least two boundaries, no invented observations and a usable starting view. Record false claims separately. Code verifies references. A reviewer scores meaning.
+4. Use the proposed program to drive a real branch. Check success, interruption, stale evidence, requested changes and recovery. Replay the change on both a phone-sized and desktop viewport, preserving what remains uncertain.
+5. Write down the smallest failure, add a neutral regression, change the implementation, and rerun `npm test` and `npm run replay`. Keep failed trials. Update the decision log, this document and agent guidance. Use a fresh holdout before claiming improvement beyond calibration.
+
+The next worthwhile test is an experience lead operating a real multi-person repository without coaching. Measure time to the first useful program, misleading proposals and scope repairs after a merge. This round used agent simulations, no usability study.

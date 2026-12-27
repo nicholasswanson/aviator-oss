@@ -1,0 +1,19 @@
+{
+  "name": "Change plans without losing a place",
+  "product": "Orchard Studio",
+  "objective": "A member can switch classes without giving up a confirmed seat until the replacement is secured.",
+  "criteria": "The original reservation must survive a full class, backing out and a missing or replaced booking.",
+  "goals": ["Find a class", "Reserve a place", "Manage bookings"],
+  "attempts": [
+    {
+      "title": "First review · Changes requested",
+      "evidence": "Eight checks passed. An independent reviewer canceled a class, booked it again, then opened the old confirmation link. It moved the replacement reservation.",
+      "decision": "Tie the move to a specific booking. Recheck the old link after a cancellation and a new booking for the same class."
+    },
+    {
+      "title": "Second review · Accepted in the exercise",
+      "evidence": "Ten checks passed. Browser replay at 390 and 1280 pixels confirmed the old link could no longer move the replacement. A fresh transfer still worked.",
+      "decision": "The local demonstration met the checks. Shared inventory and simultaneous purchases still need a server-side test."
+    }
+  ]
+}

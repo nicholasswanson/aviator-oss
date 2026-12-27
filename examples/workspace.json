@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "id": "catalog",
+      "name": "Reading list",
+      "scope": "Bundled source example with a curated journey",
+      "profile": "catalog.json",
+      "root": "catalog"
+    }
+  ]
+}

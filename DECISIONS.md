@@ -1,0 +1,24 @@
+# Decision log
+
+## 2026-12-26 • Initial decisions
+
+- Start with the goals people can pursue. Keep the detailed state map, evidence and time control one level down. Low-level traces alone omit most of the product in both initial samples.
+- A derived grouping is a proposal. Let operators name, regroup and declare a purpose against source. Keep inferred associations distinct from observations. Preserve choices across refreshes.
+- Keep program data private and outside the target files. Give the local viewer and portable planner one workflow. Never embed local work history in a routine static export.
+- An existing agent can take a brief in a dedicated Git worktree. Require explicit dispatch. A result needs evidence and a separate review, with merging left to the operator's existing tools.
+- Treat a new product as a holdout. Keep the expected journeys with an independent evaluator. Preserve the first attempt when refining the tool, including failures.
+
+## After calibration
+
+- The naming pass was useful for locating screens, but it confused schedules and reports across domains. An independent agent should read the surrounding code, actors, transitions and tests. Require validated references, a separate origin label and an explicit trigger. On an unfamiliar app prefer the assisted setup.
+- A stable action ID belongs to the control and context. Classify the destination separately. Preserve unknown outcomes and related file context. Translate old trace IDs only when correspondence is unambiguous.
+- The cold test of the agent workflow used a second evaluator and a new vocabulary product. Keep the initial failures in the field notes. Never turn examples from calibration into evidence of general accuracy.
+- Keep programs and proposed goals in the local Git metadata directory. Keep personal layout and offline plan drafts in the browser. The server accepts a fixed agent executable only at launch. Reading a profile or importing a plan cannot launch it.
+
+## After running programs
+
+- A green suite let a stale confirmation mutate a different booking. Return a task with an explicit reason, retain its first checkout, and include that commit and the requested changes in the next brief. Retest even when the agent reports success.
+- A second review found that a changed objective could inherit old acceptance. Freeze the program objective during active review and after acceptance. Store each run's brief. Pin source membership and fingerprints, block dispatch on missing evidence, and require explicit relinking.
+- A browser report can race with a working agent. Compare the displayed branch fingerprint with the current one before binding evidence. Require a clean commit, unchanged base and matching reported evidence at acceptance. Keep automatic cancellation with its controlling process.
+- Support actual local file excerpts and tracked diffs on demand. Exclude source bodies, agent logs, program state and local paths from routine HTML exports. The hosted planner can export draft work. Execution belongs on the checkout.
+- Release under the MIT license with a clean public history and fictional examples. The private pilot stays behind deployment protection. Project-specific proposals and actual usage histories stay out of the open source release.

@@ -1,0 +1,21 @@
+{
+  "projects": [
+    {
+      "name": "Coast",
+      "id": "coast",
+      "root": "coast",
+      "scope": "Vocabulary notebook \u00b7 source example",
+      "purpose": "Learn and remember new words",
+      "proposal": "coast-goals.json",
+      "preview": "http://127.0.0.1:4176",
+      "example": "program.json"
+    },
+    {
+      "id": "catalog",
+      "name": "Reading list",
+      "scope": "Bundled source example with a curated journey",
+      "profile": "catalog.json",
+      "root": "catalog"
+    }
+  ]
+}
