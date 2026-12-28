@@ -64,3 +64,10 @@
 - Start with 30 days of changes at the selected revision. A single latest commit hid a recent payout change. Green marks recorded changes, blue marks ongoing work and gray indicates no matching signal. Keep unrelated links neutral. Show links to exact commits and files, with PRs only for verified associations.
 - Give scroll, pinch and click the same camera destinations. Following the pointer indefinitely could leave an empty canvas between levels. Preserve the branch during the gesture. Let a new gesture select a different branch. Keep the time index scoped to visible evidence.
 - Use Journeys to review known issues, related work, recent changes and fictional scenarios. Keep internal development experiments out of the product model, programs, signals and deployment files. A successful experiment cannot establish current activity or user experience.
+
+## 0.8 • Pointer control and interfaces on the map
+
+- Supersede the guided zoom decision in 0.7. A pointer over Links drifted almost 400 CSS pixels as the camera started following a branch. Wheel, pinch and drag now transform one plane. Only deliberate navigation commands frame a destination. Empty space stays navigable.
+- Keep the screen on the map when inspecting its source. Position related files above it. Views appear by scale and position and can grow beyond the viewport. Use the same transform as the nodes, including past 100% scale.
+- Distinguish a bundled working app, an operator-connected build and a hand-authored example with fictional data. Keep the selected revision attached to source links. An external build is unverified, and an example cannot provide evidence of behavior at that commit.
+- Run only the shipped examples automatically. A preview of another repository needs a specific URL and an explicit connection. The app receives pointer input after Interact. Map navigation takes it back. A backend change links to its workflow without inventing a matching UI.

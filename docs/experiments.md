@@ -60,3 +60,11 @@ The [historical product experiment](product-history.md) replays 18 selected publ
 ## Zoom from areas to evidence
 
 The [continuous zoom exercise](area-test.md#continuous-zoom-and-activity-version-07) covers viewport-scoped time, shared workflows, the change in Billing eligibility, the responsive layout and the difference between a recorded change and current work. The [model regressions](../tests/depth.test.mjs) protect file provenance, history visibility, shared journey membership and the absence of fictional agent activity in the historical viewer.
+
+## Free zoom and interfaces
+
+On a 1280 × 820 software-rendered WebKit viewport, repeatedly sending 46 small wheel ticks over Links used to move the target about 393 CSS pixels. The revised map preserves the browser event coordinates throughout the zoom. For integer event coordinates the measured projection error stayed below 0.001 CSS pixels over the whole route through PR #3920. The apparent error can reach about a pixel when synthetic input rounds a fractional node position.
+
+A first pass spent less time in JavaScript but still dropped frames. A comparison with the label blur removed reduced the median frame interval from 50 to 27 ms in that run. A repeat with flat label backgrounds measured 30 ms. Timing varies on the shared renderer. Actual device frame rates may differ.
+
+The [screen exercise](area-test.md#free-zoom-and-screen-inspection-version-08) exposed a second drift source. Capping a board at full size caused its contents to slide under a stationary pointer. The new transform kept a folder tile within 0.001 CSS pixels at 2.13×. Short screens now page through smaller sets of folders. Source selection, search, local creation, reset, switching dates, connecting and disconnecting an app, and program scope were checked in WebKit. Pinch input was simulated. Physical device feel remains unmeasured.

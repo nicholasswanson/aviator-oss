@@ -43,10 +43,34 @@ export function orbit(count,center,radius,reverse=false){
   })
 }
 
-// Keep the map point under the pointer fixed, including during a moving pinch.
-export function zoomAt(cam,x,y,next,dx=0,dy=0){
-  const z=Math.max(.15,Math.min(3.6,next))
-  return {z,x:x+dx-(x-cam.x)*z/cam.z,y:y+dy-(y-cam.y)*z/cam.z}
+// Zoom is a transform of one plane. No graph nodes, view centers or semantic
+// levels participate in it. The pivot may move between events (two-finger pan).
+export function zoomAt(cam,x,y,next,dx=0,dy=0,min=.15,max=3.6){
+  const z=Math.max(min,Math.min(max,next))
+  const ratio=z/cam.z
+  return {z,x:x+dx-(x-cam.x)*ratio,y:y+dy-(y-cam.y)*ratio}
+}
+
+// Normalize a mouse detent, pixel scroll or trackpad pinch to log scale.
+export function zoomDelta(delta,mode=0,pinch=false){
+  const unit=mode===2?.2:mode===1?.052:pinch?.009:.0021
+  return Math.max(-.32,Math.min(.32,-delta*unit))
+}
+
+// Exact critically damped response in log space. Keep velocity across ticks
+// and integrate by elapsed time, independent of display refresh rate.
+export function zoomFrame(cam,motion,elapsed,min,max){
+  const {target,x,y,tau}=motion
+  const d=Math.log(cam.z/target)
+  const v=motion.velocity*d>0?0:motion.velocity
+  const t=Math.max(0,elapsed)
+  const decay=Math.exp(-t/tau)
+  const a=v+d/tau
+  const error=(d+a*t)*decay
+  const done=Math.abs(error)<.00004||d*error<=0
+  const velocity=done?0:(v-a*t/tau)*decay
+  const z=done?target:target*Math.exp(error)
+  return {camera:zoomAt(cam,x,y,z,0,0,min,max),velocity,done}
 }
 
 // This level carries no journey order. A signal belongs to every area

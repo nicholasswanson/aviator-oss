@@ -19,9 +19,9 @@
   }
   const icon=name=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[name]+'"/></svg>'
   const tool=(glyph,action,label,k='',visible=false,cls='')=>'<button type="button" class="mp-tool '+cls+'" data-do="'+action+'" data-key="'+html(k)+'" aria-label="'+html(label)+'" title="'+html(label)+'">'+icon(glyph)+(visible?'<span>'+html(label)+'</span>':'')+'</button>'
-  let cam=null,container,cameraLayer,observer,model,layout,bounds,animation,aim,ctx,events,localReport
+  let cam=null,container,cameraLayer,observer,model,layout,bounds,animation,colors,ctx,events,localReport
   let inspect=null,visible,captionKey='',tickKey='',lookback=30
-  window.matchMedia?.('(prefers-color-scheme:dark)')?.addEventListener?.('change',()=>{if(container?.isConnected)applyCamera()})
+  window.matchMedia?.('(prefers-color-scheme:dark)')?.addEventListener?.('change',()=>{if(container?.isConnected){colors=readPalette();applyCamera()}})
   const areaBy=k=>portfolio.find(a=>a.id===k)
   const activeArea=()=>areaBy(areaId)
   const reduce=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -59,34 +59,43 @@
     const edge=tool('minus','out','Zoom out')+tool('fit','fit','Fit map')+tool('plus','in','Zoom in')
     return '<div class="mp-frame">'+mast+(error?issue(error):'')+'<div class="mp-map">'+
       '<div id="mp-viewport" tabindex="0" aria-label="Product map. Drag to pan. Scroll, pinch, or click to explore. Press zero to fit.">'+
-      '<canvas id="mp-lines" aria-hidden="true"></canvas><div id="mp-world"></div></div>'+
+      '<canvas id="mp-lines" aria-hidden="true"></canvas><div id="mp-world"></div><div id="mp-surfaces"></div></div>'+
       '<div id="mp-caption"></div><div id="mp-evidence"></div>'+
       '<div class="mp-bottom"><div id="mp-key"></div><div class="mp-timebox"><div id="mp-scope"></div>'+timelineBar()+'</div>'+
       '<div class="mp-zoom">'+edge+'</div></div></div></div>'
   }
   const changeLabel=e=>e.pull?'PR #'+e.pull:e.head?short(e.head):e.state
-  const firstChild=n=>n.children.find(c=>c.work.length)||n.children.slice().sort((a,b)=>
-    (Date.parse(b.past.at(-1)?.time)||0)-(Date.parse(a.past.at(-1)?.time)||0))[0]
   const chain=n=>n?[...chain(n.parent),n]:[]
   const matchesRoute=n=>!focus||n.goals.some(k=>routeBy(focus)?.goals.includes(k))
   function buildSpace(preserve=false){
     const W=container.clientWidth,H=container.clientHeight
     if(!W||!H)return
-    stopCamera();guide=null
-    const old=preserve&&inspect
+    stopCamera()
+    const old=preserve&&inspect,prev=bounds,wasFit=cam&&layout&&cam.z===layout.base&&cam.x===bounds.cx&&cam.y===bounds.cy
     model=depthMap(portfolio,areas,events,account,{hub:book?.hub,head:p.head,through:offsetNow(),start:periodStart()})
+    model.screens=model.nodes.filter(n=>n.page)
+    resetBoards()
     const h=Math.max(200,H-(W<=900?178:108))
     layout=placeDepth(model,W,h)
-    bounds={W,H,h,cx:W/2,cy:h/2+(W<=900?40:19)}
+    const {left,top}=container.getBoundingClientRect()
+    colors=readPalette()
+    bounds={left,top,W,H,h,cx:W/2,cy:h/2+(W<=900?40:19)}
     const canvas=$('mp-lines'),dpr=Math.min(2,window.devicePixelRatio||1)
     canvas.width=Math.round(W*dpr)
     canvas.height=Math.round(H*dpr)
     ctx=canvas.getContext('2d')
     ctx?.scale(dpr,dpr)
-    if(!cam)cam=overviewCamera()
-    else if(old){
-      const anchor=chain(old).reverse().map(n=>model.byKey.get(n.key)).find(Boolean)
-      cam=anchor?target(anchor):overviewCamera()
+    if(!cam||wasFit){
+      selectedKey=''
+      cam=overviewCamera()
+    }else if(preserve){
+      // Preserve the user's framing across timeline changes. If the visible
+      // anchor moves, keep it at the same pixel instead of centering it.
+      const anchor=old&&chain(old).reverse().find(n=>model.byKey.has(n.key))
+      const next=anchor&&model.byKey.get(anchor.key)
+      cam={z:cam.z,x:cam.x+(W-prev.W)/2+(anchor?anchor.x-next.x:0)*cam.z,
+        y:cam.y+(H-prev.H)/2+(anchor?anchor.y-next.y:0)*cam.z}
+      if(!model.byKey.has(selectedKey))selectedKey=''
     }
     inspect=null
     captionKey=tickKey=''
@@ -105,6 +114,14 @@
   }
   function overviewCamera(){return {x:bounds.cx,y:bounds.cy,z:layout.base}}
   function target(n){
+    const screen=surfaceNode(n)
+    if(screen){
+      const z=layout.levels[3],pair=screen.children.length===1?screen.children[0]:null
+      const {W,H}=bounds
+      const {h}=screenSize(W,H)
+      const y=Math.max(W<=900?99:90,(H-h-(W<=900?96:70))/2)
+      return {z,x:bounds.cx-(pair?(pair.x+screen.x)/2:screen.x)*z,y:y-screen.y*z}
+    }
     const z=layout.levels[n.level+1]
     // Leave room above the cluster for the location and below for the time axis.
     let x=bounds.cx,y=bounds.cy+(bounds.W<=900?30:10)
@@ -116,97 +133,123 @@
   }
   const smooth=t=>t*t*(3-2*t)
   const progress=(z,a,b)=>smooth(clamp((z-a)/(b-a),0,1))
-  function stopCamera(){
-    if(animation)cancelAnimationFrame(animation)
-    animation=aim=null
+  let motion=null,queued=null,selectedKey=''
+  const minimumZoom=()=>Math.min(.48,layout.base)
+  const maximumZoom=()=>layout.levels.at(-1)
+  function stopCamera(lock=true){
+    if(lock)lockBoards()
+    if(animation!=null)cancelAnimationFrame(animation)
+    animation=motion=queued=null
   }
-  function fly(to,ms=445){
+
+  // Only an explicit navigation command can frame a node or fit the map.
+  function fly(to,ms=410){
     stopCamera()
     if(reduce()||ms===0){cam=to;applyCamera();return}
     const from=cam,begin=performance.now()
-    aim=to
     function frame(time){
       const t=clamp((time-begin)/ms,0,1)
-      const k=ms<200?1-(1-t)**3:smooth(t)
+      const k=smooth(t)
       const z=from.z*(to.z/from.z)**k
       const mix=Math.abs(to.z-from.z)<.0001?k:(z-from.z)/(to.z-from.z)
       cam={z,x:from.x+(to.x-from.x)*mix,y:from.y+(to.y-from.y)*mix}
       if(t<1)animation=requestAnimationFrame(frame)
-      else {cam=to;animation=aim=null}
+      else {cam=to;animation=null}
       applyCamera()
     }
     animation=requestAnimationFrame(frame)
   }
   function navigate(key,advance=false){
     if(sheet.open)sheet.close()
-    let node=model.byKey.get(key)
+    const node=model.byKey.get(key)
     if(!node)return
-    if(advance&&inspect===node&&node.children.length&&cam.z>=layout.levels[node.level+1]*.83)node=firstChild(node)
     if(focus&&!matchesRoute(node))focus=''
-    if(advance&&node.kind==='file'&&node===inspect){
+    if(advance&&node.kind==='file'&&node===inspect&&!surfaceNode(node)){
       const link=$('mp-evidence').querySelector('a,button')
       if(link)link.focus()
       return
     }
-    guide=null
+    selectedKey=key
     if(document.activeElement?.closest?.('#mp-world'))container.focus({preventScroll:true})
-    fly(target(node))
+    const to=target(node)
+    if(cam.z===to.z&&cam.x===to.x&&cam.y===to.y){stopCamera();applyCamera()}
+    else fly(to)
   }
   function zoomBack(){
     inspect?.parent?navigate(inspect.parent.key):zoomStep('fit')
   }
   function zoomStep(action){
-    if(action==='fit'){guide=null;focus='';captionKey=tickKey='';fly(overviewCamera());return}
-    zoomPoint(bounds.cx,bounds.cy,action==='in'?1.54:1/1.54,205)
-  }
-  // A single movement can span several levels. Remember the branch under
-  // the pointer until it moves, then let the operator choose a different branch.
-  // Stops are identical to click destinations, including on the way back out.
-  let guide=null
-  function zoomPath(c,x,y,hit){
-    const dist=n=>Math.hypot(n.x*c.z+c.x-x,n.y*c.z+c.y-y)
-    const shown=model.nodes.filter(n=>n.onscreen&&n.labelAlpha>.32&&matchesRoute(n))
-    let current=hit||shown.sort((a,b)=>dist(a)-dist(b))[0]||inspect
-    if(!current)return null
-    let path=chain(current)
-    while(current.children.length){
-      current=firstChild(current)
-      path.push(current)
+    if(action==='fit'){
+      selectedKey=focus=captionKey=tickKey=''
+      fly(overviewCamera())
+      return
     }
-    const stops=[overviewCamera(),...path.map(target)]
-    const around=stops.findIndex(v=>Math.abs(Math.log(v.z/c.z))<.06)
-    if(around>=0)stops[around]=c
-    else if(c.z<stops.at(-1).z)stops.push(c)
-    return {x,y,path,stops:stops.sort((a,b)=>a.z-b.z)}
+    scrollZoom(bounds.W/2,bounds.H/2,Math.log(1.46)*(action==='in'?1:-1),27)
   }
-  function zoomPoint(x,y,ratio,ms=118,dx=0,dy=0,hit=null){
-    const c=ms&&aim?aim:cam
-    const z=clamp(c.z*ratio,Math.min(.52,layout.base),layout.levels.at(-1))
-    let to={z,x:x+dx-(x-c.x)*z/c.z,y:y+dy-(y-c.y)*z/c.z}
-    if(Math.abs(ratio-1)>.00001){
-      if(!guide||Math.hypot(guide.x-x,guide.y-y)>38)guide=zoomPath(c,x,y,hit)
-      if(guide&&z>=layout.base){
-        const stops=guide.stops
-        const k=stops.findIndex(v=>v.z>=z)
-        if(k<1)to=k===0?stops[0]:stops.at(-1)
-        else {
-          const a=stops[k-1],b=stops[k]
-          const t=(z-a.z)/(b.z-a.z)
-          // Interpolate in scale space. Screen-space easing here introduces drift.
-          to={z,x:a.x+(b.x-a.x)*t+dx,y:a.y+(b.y-a.y)*t+dy}
-        }
-      }
-    }else if(dx||dy)guide=null
-    fly(to,ms)
+  // Multiple wheel events update one target. Never cancel/restart the frame
+  // loop on the next tick. Each frame uses the latest pointer as its pivot.
+  function scrollZoom(x,y,delta,tau){
+    if(!delta||pointers.size)return
+    if(!motion){
+      stopCamera()
+      motion={target:cam.z,velocity:0,time:performance.now()}
+    }
+    const target=clamp(motion.target*Math.exp(delta),minimumZoom(),maximumZoom())
+    Object.assign(motion,{x,y,target,tau})
+    if(animation==null)animation=requestAnimationFrame(scrollFrame)
+  }
+  function scrollFrame(now){
+    const step=zoomFrame(cam,motion,reduce()?1000:clamp(now-motion.time,1,40),minimumZoom(),maximumZoom())
+    cam=step.camera
+    motion.time=now
+    motion.velocity=step.velocity
+    if(step.done)animation=motion=null
+    else animation=requestAnimationFrame(scrollFrame)
+    applyCamera()
+  }
+  // Direct manipulation is one-to-one. Paint once per frame, even when
+  // both fingers emit several events before the next display refresh.
+  function gestureCamera(next){
+    queued=next
+    if(animation==null)animation=requestAnimationFrame(()=>{
+      animation=null
+      cam=queued
+      queued=null
+      applyCamera()
+    })
+  }
+  function readPalette(){
+    const css=getComputedStyle(container)
+    return Object.fromEntries(['trace','changed','active','quiet','paper','ink','dot'].map(k=>[k,css.getPropertyValue('--'+k).trim()]))
+  }
+  // One tiny tile per frame. Subdivide by fading in the three intermediate
+  // dots. Existing dots stay exactly on the grid as each octave rolls over.
+  let tile
+  function drawGrid(x,y,z,W,H){
+    const log=Math.log2(z),pitch=22*2**(log-Math.floor(log))
+    if(!tile){
+      tile=document.createElement('canvas')
+      tile.width=tile.height=96
+    }
+    const ink=tile.getContext('2d')
+    ink.clearRect(0,0,96,96)
+    ink.fillStyle=colors.dot
+    const dot=(x,y)=>{ink.beginPath();ink.arc(x,y,96/pitch,0,2*Math.PI);ink.fill()}
+    ink.globalAlpha=1
+    dot(24,24)
+    ink.globalAlpha=progress(pitch,26,44)
+    dot(72,24);dot(24,72);dot(72,72)
+    const dx=x%pitch-pitch/4,dy=y%pitch-pitch/4
+    ctx.save()
+    ctx.translate(dx,dy)
+    ctx.scale(pitch/96,pitch/96)
+    ctx.fillStyle=ctx.createPattern(tile,'repeat')
+    ctx.fillRect(-192,-192,W*96/pitch+384,H*96/pitch+384)
+    ctx.restore()
   }
   function applyCamera(){
     const {z,x,y}=cam,{W,H,h,cx,cy}=bounds,{nodes,hub}=model
     const {levels}=layout,small=W<750
-    // Subdivide the grid at octave boundaries, keeping existing dots fixed.
-    const step=22*2**(Math.log2(z)-Math.floor(Math.log2(z)))
-    container.style.backgroundSize=step+'px '+step+'px,'+(step/2)+'px '+(step/2)+'px'
-    container.style.backgroundPosition=(x-step/2)+'px '+(y-step/2)+'px,'+(x-step/4)+'px '+(y-step/4)+'px'
-    container.style.setProperty('--subgrid',progress(step,25,44))
     const detail=levels.slice(1).filter(l=>z>=l*.68).length
     const tier=Math.min(3,detail)
     for(const n of nodes){
@@ -223,20 +266,25 @@
       if(small&&n.level===1)n.alpha*=.52+.48*progress(part,.4,.9)
       if(!matchesRoute(n))n.alpha*=.21
     }
-    let candidates=nodes.filter(n=>n.onscreen&&n.level===detail-1&&matchesRoute(n))
-    if(!candidates.length&&detail)candidates=nodes.filter(n=>n.onscreen&&n.level<detail&&matchesRoute(n))
-    if(guide&&detail&&!candidates.length&&guide.path[detail]?.onscreen)candidates=[guide.path[detail]]
-    const focal=guide?.path[detail-1]
-    inspect=(focal?.onscreen&&matchesRoute(focal)?focal:null)||candidates.sort((a,b)=>a.distance-b.distance)[0]||null
+    projectBoards()
+    // Observation only. Never derive a camera position or choose a child
+    // from proximity, activity or a zoom threshold.
+    const chosen=model.byKey.get(selectedKey)
+    const selecting=chosen&&animation!=null&&!motion&&!pointers.size
+    const held=chosen&&(chosen.onscreen||chosen.board)&&detail>=(surfaceNode(chosen)?3:chosen.level+1)
+    if(!selecting&&!held)selectedKey=''
+    const candidates=detail?nodes.filter(n=>n.onscreen&&n.level===detail-1&&matchesRoute(n)):[]
+    // At high zoom a preview can fill the view while its dot is offscreen.
+    if(detail>=3&&!candidates.length)candidates.push(...model.screens.filter(n=>n.board))
+    inspect=held?chosen:candidates.length===1?candidates[0]:null
     areaId=inspect?.area.id||''
     visible=visibleEvents(nodes,tier,W,H-52,routeBy(focus))
     if(ctx){
       ctx.clearRect(0,0,W,H)
-      const css=getComputedStyle(container)
-      const color=name=>css.getPropertyValue('--'+name).trim()
-      const colors={trace:color('trace'),changed:color('changed'),active:color('active'),quiet:color('quiet'),paper:color('paper'),ink:color('ink')}
+      drawGrid(x,y,z,W,H)
       function wire(a,b,main=false){
         if(!a||!b||b.alpha<.02)return
+        if(Math.max(a.sx,b.sx)<-40||Math.min(a.sx,b.sx)>W+40||Math.max(a.sy,b.sy)<-40||Math.min(a.sy,b.sy)>H+40)return
         const dx=b.sx-a.sx,dy=b.sy-a.sy
         const c=main?.09:.085
         const k=(dy>0?1:-1)*Math.min(36,Math.hypot(dx,dy)*c)
@@ -261,7 +309,7 @@
         ctx.stroke();ctx.setLineDash([])
       }
       for(const n of nodes){
-        if(!n.onscreen||n.alpha<.02)continue
+        if(n.alpha<.02||n.sx< -38||n.sx>W+38||n.sy< -38||n.sy>H+38)continue
         const r=n.size,lit=n.state!=='quiet',color=colors[n.state]
         const circle=(radius,fill,alpha,stroke,width=1.35)=>{
           ctx.globalAlpha=n.alpha*alpha
@@ -272,17 +320,20 @@
         }
         if(lit)circle(r*1.83,color,.095)
         if(lit||n.level===0||n===inspect)circle(r*1.32,color,lit?.15:.078)
-        if(r>4){
-          circle(r,colors.paper,1,color,lit?2:1.35)
-          circle(r*(lit?.64:.47),color,lit?1:.8)
+        const ring=progress(r,2.5,6)
+        if(ring<1)circle(r,color,.84*(1-ring))
+        if(ring>0){
+          circle(r,colors.paper,ring,color,lit?2:1.35)
+          circle(r*(lit?.64:.47),color,ring*(lit?1:.8))
           if(n.work.length&&n.recent.length)circle(r+4,null,1,colors.changed,1.7)
           if(n.hub)circle(r+4,null,.45,color,1)
-        }else circle(r,color,.84)
+        }
         if(selection?.size&&n.goals.some(k=>selection.has(k)))circle(r+5,null,1,colors.ink,2)
       }
       ctx.globalAlpha=1
     }
     positionLabels(small)
+    placeBoards()
     renderContext()
     renderTicks()
   }
@@ -301,13 +352,18 @@
       const el=n.el,main=n.level===0||n===inspect,stage=n.level===1
       const font=main?(small?16:20):stage?(small?13:14):small?12:14
       const max=main?(small?114:210):n.kind==='change'||n.kind==='file'?(small?134:195):(small?111:163)
-      if(ctx)ctx.font=(main?'600 ':'500 ')+font+'px system-ui,sans-serif'
-      const width=Math.min(max,Math.max(n.level<2&&n.state!=='quiet'?65:n.kind==='change'?102:n.kind==='file'?82:30,Math.ceil((ctx?.measureText(n.label).width||n.label.length*font*.61)+9)))
-      const lines=Math.max(1,Math.ceil((ctx?.measureText(n.label).width||0)/width))
+      if(!n.metrics)n.metrics={}
+      const weight=main?'600 ':'500 '
+      if(!n.metrics[weight]){
+        if(ctx)ctx.font=weight+font+'px system-ui,sans-serif'
+        n.metrics[weight]=ctx?.measureText(n.label).width||n.label.length*font*.61
+      }
+      const width=Math.min(max,Math.max(n.level<2&&n.state!=='quiet'?65:n.kind==='change'?102:n.kind==='file'?82:30,Math.ceil(n.metrics[weight]+9)))
+      const lines=Math.max(1,Math.ceil(n.metrics[weight]/width))
       const meta=n.kind==='file'||n.kind==='change'||n.level<2&&n.state!=='quiet'
       const height=(font*1.23)*Math.min(lines+Number(lines>1),3)+(meta?16:0)
       const gap=n.size+(main&&small&&!inspect?19:main?10:7)
-      const pref=n.level===0?'bottom':n.placement||'bottom'
+      const pref=n.preferred||(n.level===0?'bottom':n.placement||'bottom')
       let chosen,adjust=0,brief=false
       // Try moving the whole label before shortening a crowded revision to
       // its dated identifier. The node still has its full accessible name.
@@ -324,11 +380,26 @@
           }
         }
       }
-      el.hidden=false
-      el.className='mp-point '+(main?'major ':'')+(brief?'brief ':'')+(chosen||'unlabeled')
-      el.style.cssText='transform:translate3d('+n.sx+'px,'+n.sy+'px,0);--font:'+font+'px;--gap:'+gap+'px;--width:'+(brief?100:width)+'px;--shift:'+adjust+'px;opacity:'+(n.alpha*n.labelAlpha)
-      el.tabIndex=n.labelAlpha>.4&&matchesRoute(n)?0:-1
-      el.style.pointerEvents=n.labelAlpha>.4?'auto':'none'
+      if(chosen)n.preferred=chosen
+      if(el.hidden)el.hidden=false
+      const style=el.style
+      const cls='mp-point '+(main?'major ':'')+(brief?'brief ':'')+(chosen||'unlabeled')
+      if(n.lastClass!==cls){
+        el.className=n.lastClass=cls
+        style.setProperty('--font',font+'px')
+        style.setProperty('--width',(brief?100:width)+'px')
+      }
+      if(n.lastGap!==gap){n.lastGap=gap;style.setProperty('--gap',gap+'px')}
+      if(n.shift!==adjust){n.shift=adjust;style.setProperty('--shift',adjust+'px')}
+      style.transform='translate3d('+n.sx+'px,'+n.sy+'px,0)'
+      const opacity=n.alpha*n.labelAlpha
+      if(n.opacity!==opacity){n.opacity=opacity;style.opacity=opacity}
+      const enabled=n.labelAlpha>.4&&matchesRoute(n)
+      if(n.enabled!==enabled){
+        n.enabled=enabled
+        el.tabIndex=enabled?0:-1
+        style.pointerEvents=enabled?'auto':'none'
+      }
       if(selection)el.setAttribute('aria-pressed',n.goals.every(k=>selection.has(k))?'true':n.goals.some(k=>selection.has(k))?'mixed':'false')
     }
   }
@@ -362,7 +433,7 @@
     const cue=work?btn((work.state==='Suggested check'?'Question':work.state)+' · '+work.text+(work.detail?' '+work.detail:''),work.task?'task':'linked',work.task||n.key,'mp-update review'):''
     out.innerHTML=tracking+'<div class="mp-trail">'+crumbs+'</div>'+
       (actions?'<div class="mp-links">'+actions+'</div>':'')+(n.level===0?recent+cue:n.level===1&&!n.children.length?recent+cue:'')
-    if(n.kind==='file'||n.kind==='change'||n.page)showEvidence(n,details)
+    if(!surfaceNode(n)&&(n.kind==='file'||n.kind==='change'))showEvidence(n,details)
   }
   function showEvidence(n,details){
     const e=n.change,rev=n.revision||e?.head
@@ -372,10 +443,12 @@
     const blob=base&&hash&&n.file?ext('blob/'+rev+'/'+n.file.split('/').map(encodeURIComponent).join('/'),'View file'):''
     const git=base&&hash?ext('commit/'+rev,short(rev)):''
     const pr=base&&e?.pull?ext('pull/'+e.pull,'PR #'+e.pull):''
-    const text=n.file?blob?fileLinkPlain(n.file):fileLink(n.file):n.page?fileLinkPlain(n.page.url||n.page.file):''
-    const link=n.page&&n.page.url?btn('Interface','interface',n.page.id,'mp-action'):''
+    const text=n.file?blob?fileLinkPlain(n.file):fileLink(n.file):''
+    const flow=chain(n).find(x=>x.workflow)
+    const pages=flow?.children.filter(x=>x.page)||[]
+    const related=pages.length?btn('Workflow screens','screens',flow.key,'mp-action'):''
     details.innerHTML='<div class="mp-proof">'+(e?title(when(e)+' · '+e.state)+para(e.summary):'')+text+
-      flex(blob+pr+git+link+(n.page?btn('Source files','dive',n.key,'mp-action'):'')+
+      flex(blob+pr+git+related+
       (n.goals.length===1?btn('Start program','new',n.goals[0],'mp-action'):''))+'</div>'
   }
   function renderTicks(){
@@ -448,68 +521,98 @@
     if(typeof ResizeObserver==='function'){
       observer=new ResizeObserver(()=>{
         if(!container.clientWidth||bounds?.W===container.clientWidth&&bounds?.H===container.clientHeight)return
-        if(!inspect)cam=null
         buildSpace(true)
       })
       observer.observe(container)
     }
 
-    const point=e=>{
-      const box=container.getBoundingClientRect()
-      return {x:e.clientX-box.left,y:e.clientY-box.top}
-    }
+    const point=e=>({x:e.clientX-bounds.left,y:e.clientY-bounds.top})
     const midpoint=()=>{
       const [a,b]=pointers.values()
       return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y))}:{...a,d:1}
     }
-    let start
+    let start,trackpad
+    container.addEventListener('click',e=>{
+      if(shifted&&e.target.closest('.sc-board')){e.preventDefault();e.stopPropagation()}
+    },true)
     container.addEventListener('pointerdown',e=>{
       if(e.button!==0||pointers.size>1)return
-      stopCamera();guide=null;shifted=false
+      trackpad=null
+      const editing=e.target.closest('input,select,textarea,[contenteditable=true]')
+      if(editing&&e.pointerType!=='touch')return
+      if(!pointers.size){
+        if(queued)cam=queued
+        stopCamera(false)
+        shifted=false
+      }
       pointers.set(e.pointerId,point(e))
-      start=midpoint()
+      start={...midpoint(),camera:queued||cam,editing:editing&&pointers.size===1}
       if(pointers.size===2)shifted=true
     })
     container.addEventListener('pointermove',e=>{
       if(!pointers.has(e.pointerId))return
-      const from=midpoint()
       pointers.set(e.pointerId,point(e))
+      if(start.editing)return
       const to=midpoint()
-      if(!shifted&&Math.hypot(to.x-start.x,to.y-start.y)<5)return
+      if(!shifted&&Math.hypot(to.x-start.x,to.y-start.y)<4)return
       shifted=true
+      lockBoards()
       if(!container.hasPointerCapture(e.pointerId)){
         try{container.setPointerCapture(e.pointerId)}
         catch(error){if(error.name!=='NotFoundError')throw error}
       }
       container.classList.add('mp-dragging')
-      zoomPoint(from.x,from.y,to.d/from.d,0,to.x-from.x,to.y-from.y)
+      const z=start.camera.z*to.d/start.d
+      const next=zoomAt(start.camera,start.x,start.y,z,to.x-start.x,to.y-start.y,minimumZoom(),maximumZoom())
+      gestureCamera(next)
+      if(z!==next.z)start={...to,camera:next}
     })
     const stop=e=>{
-      pointers.delete(e.pointerId)
-      if(!pointers.size){
+      if(!pointers.delete(e.pointerId))return
+      if(pointers.size)start={...midpoint(),camera:queued||cam}
+      else {
         container.classList.remove('mp-dragging')
         setTimeout(()=>{if(!pointers.size)shifted=false},50)
       }
     }
     for(const event of ['pointercancel','pointerup'])container.addEventListener(event,stop)
-    // Touch starts with capture on the child under each finger. Its loss
-    // bubbles here when the map takes over an ongoing pan or pinch.
     container.addEventListener('lostpointercapture',e=>{if(e.target===container)stop(e)})
     container.addEventListener('pointerleave',e=>{if(!container.hasPointerCapture(e.pointerId))stop(e)})
-    container.addEventListener('wheel',e=>{
+    // A breadcrumb appearing under the pointer must not interrupt a wheel
+    // gesture. Bottom controls and intentionally active frames keep native input.
+    container.parentElement.addEventListener('wheel',e=>{
+      if(e.target.closest('.mp-bottom,input[type=range],select'))return
       e.preventDefault()
+      if(trackpad)return
       const {x,y}=point(e)
-      const hit=model.byKey.get(e.target.closest('[data-do="dive"]')?.dataset.key)
-      const rate=e.deltaMode?.07:e.ctrlKey?.009:.003
-      zoomPoint(x,y,Math.exp(clamp(-e.deltaY*rate,-.4,.4)),118,0,0,hit)
+      const delta=zoomDelta(e.deltaY,e.deltaMode,e.ctrlKey)
+      scrollZoom(x,y,delta,e.ctrlKey?11:Math.abs(delta)<.09?14:23)
     },{passive:false})
+    // Safari can send a native trackpad pinch instead of Ctrl+wheel. Touch
+    // pinches already have pointer IDs and must not get applied twice.
+    const map=container.parentElement
+    map.addEventListener('gesturestart',e=>{
+      if(e.target.closest('.mp-bottom'))return
+      e.preventDefault()
+      if(pointers.size||!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))return
+      stopCamera()
+      trackpad={...point(e),camera:cam}
+    },{passive:false})
+    map.addEventListener('gesturechange',e=>{
+      if(!trackpad)return
+      e.preventDefault()
+      const {x,y,camera}=trackpad
+      if(e.scale>0)gestureCamera(zoomAt(camera,x,y,camera.z*e.scale,0,0,minimumZoom(),maximumZoom()))
+    },{passive:false})
+    map.addEventListener('gestureend',()=>{trackpad=null})
     container.addEventListener('keydown',e=>{
+      if(e.target.closest('input,textarea,select,[contenteditable=true]'))return
       if(['+','=','-','0'].includes(e.key))zoomStep(e.key==='0'?'fit':e.key==='-'?'out':'in')
       else if(e.key.startsWith('Arrow')){
-        guide=null
-        cam.x+=e.key==='ArrowRight'?-50:e.key==='ArrowLeft'?50:0
-        cam.y+=e.key==='ArrowDown'?-50:e.key==='ArrowUp'?50:0
-        applyCamera()
+        const c=queued||cam
+        stopCamera()
+        gestureCamera({...c,x:c.x+(e.key==='ArrowRight'?-50:e.key==='ArrowLeft'?50:0),
+          y:c.y+(e.key==='ArrowDown'?-50:e.key==='ArrowUp'?50:0)})
       }else return
       e.preventDefault()
     })
@@ -542,7 +645,7 @@
     show('Workspace',flex(btn('New program','beginProgram','','primary')+btn('Programs','programs')+btn('Plan & settings','settings','','border'))+
       title('Organize')+flex(btn('Product areas','portfolio')+btn('New area','organize')+btn('All workflows','all')+btn('Journeys','allRoutes'))+
       flex(btn('Sources','inventory')+btn('Design system','ui')+btn('Map with an agent','mapping'))+
-      title('Reading the map')+sub('Scroll, pinch or select a node to reveal workflows, screens, revisions and files. Zoom back out or press 0 to fit the product.')+
+      title('Reading the map')+sub('Zoom under the pointer or pinch anywhere. Drag to pan. Select a node to frame it. At a screen, explore its example or connect an app. Press 0 to fit the map.')+
       sub('Green marks a change in the selected period. Blue marks ongoing work. The timeline follows what is in view. Select the date to inspect history.')+
       sub((account.partial?'History is partial. ':'')+(account.source.scope||'Missing activity does not establish inactivity.'))+
       '<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>')
@@ -555,11 +658,11 @@
       flex(btn('Select on map','selectScope','','border')+btn('Choose workflows','new')+btn('Journeys','index')))
   }
   function searchMap(){
-    const evidence=model.nodes.filter(n=>n.kind==='change'||n.file)
-    show('Find on map','<label class="ov-field">Areas, workflows, journeys, files and revisions<input type="search" id="mp-search" placeholder="Search by name"></label>'+
+    const evidence=model.nodes.filter(n=>n.kind==='change'||n.file||n.page)
+    show('Find on map','<label class="ov-field">Areas, workflows, journeys, screens, files and revisions<input type="search" id="mp-search" placeholder="Search by name"></label>'+
       '<div id="mp-results">'+many(portfolio,a=>btn(a.name,'productArea',a.id,'ov-entry'))+many(account.routes,j=>btn(j.name,'journey',j.id,'ov-entry'))+
       many(areas,d=>btn(d.topic?d.topic+' · '+d.name:d.name,'area',d.id,'ov-entry'))+many(activated(),programRow)+
-      many(evidence,n=>btn((n.file||changeLabel(n.change)+' · '+n.label)+' · '+n.parent.label,'locate',n.key,'ov-entry'))+'</div>')
+      many(evidence,n=>btn((n.page?n.label+' · '+(n.page.url||n.page.file):n.file||changeLabel(n.change)+' · '+n.label)+' · '+n.parent.label,'locate',n.key,'ov-entry'))+'</div>')
     const input=$('mp-search')
     input.oninput=()=>{
       for(const el of $('mp-results').children)el.hidden=!el.textContent.toLowerCase().includes(input.value.toLowerCase().trim())
@@ -646,10 +749,7 @@
     if(action==='find')searchMap()
     if(action==='linked')indexPanel(model.byKey.get(k))
     if(action==='index'||action==='allRoutes')indexPanel()
-    if(action==='interface'){
-      const page=p.overview.surfaces.find(s=>s.id===k)
-      if(page)show(page.name,screen(page))
-    }
+    if(action==='screens')navigate(k)
     if(action==='journey')showJourney(routeBy(k))
     if(action==='eventNode'){
       const node=model.nodes.find(n=>n.kind==='change'&&n.change.index===Number(k))

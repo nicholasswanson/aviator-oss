@@ -34,6 +34,8 @@
       address.searchParams.delete('view')
       address.searchParams.delete('journey')
       address.searchParams.delete('workflow')
+      address.searchParams.delete('screen')
+      address.searchParams.delete('product')
       address.searchParams.delete('area')
       history.replaceState(null,'',address)
     }

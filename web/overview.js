@@ -125,9 +125,10 @@ function startOverview(){
       (n&&!a.closed?btn('Complete program','close',a.id,'border'):''))
   }
   function screen(s){
-    const hosted=['./coast/','./florist/'].includes(p.preview)&&s.url&&/^\/(?:[\w.-]+\.html)?$/.test(s.url)
-    const url=hosted?safeUrl(new URL(p.preview+s.url.slice(1),window.location.href).href):s.url&&previewURL(read(localKey()+'.preview','')||p.preview,s.url)
-    return box('<h3>'+html(s.name)+'</h3>'+fileLink(s.file,s.line)+flex((url?'<a href="'+html(url.href)+'" target="_blank" rel="noreferrer noopener">Open interface ↗</a>':s.url?btn('Connect interface ↗','connect',s.id):'')+btn('Related code','surface',s.id)))
+    const mapped=model.screens.find(n=>n.page.id===s.id)
+    const hosted=bundledScreen(p,s)
+    const url=hosted?safeUrl(new URL(hosted,window.location.href).href):s.url&&previewURL(read(localKey()+'.preview','')||p.preview,s.url)
+    return box('<h3>'+html(s.name)+'</h3>'+fileLink(s.file,s.line)+flex((mapped?btn('View on map','locate',mapped.key):url?'<a href="'+html(url.href)+'" target="_blank" rel="noreferrer noopener">Open interface ↗</a>':s.url?btn('Connect interface ↗','connect',s.id):'')+btn('Related code','surface',s.id)))
   }
   function openArea(d){
     const links=[]
@@ -208,7 +209,7 @@ function startOverview(){
   }
   function connect(key){
     const s=p.overview.surfaces.find(x=>x.id===key)
-    show('Preview the interface',para('Start the application on the branch you want to examine. Choose its origin and confirm its build. The preview is separate from this map.')+
+    show('Preview the interface',para('Start the application on the branch you want to examine. Choose its origin and confirm its build. To embed it, select a mapped screen and use Connect app.')+
       form('preview',key,field('App or preview URL','url',read(localKey()+'.preview','')||p.preview||'','url','http://localhost:3000')+sub('Opens '+(s?.url||'/')+' at this origin.'),'Set preview URL'))
   }
   function showChange(index){
@@ -363,6 +364,7 @@ function startOverview(){
   root.addEventListener('click',click)
   root.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return
+    if(e.target.closest('.sc-board input')){container.focus({preventScroll:true});return}
     if(selection){resetTools();home()}
     else if(focus){focus='';home()}
     else zoomBack()
@@ -373,7 +375,7 @@ function startOverview(){
   $('backHome').onclick=()=>{if(current!==base.id){focus='';areaId='';span=7;daysBack=0}current=base.id;home()}
   updateOverview=()=>{
     if(root.hidden)return
-    if(animation||pointers.size||$('mp-scrub')?.matches(':active'))return false
+    if(animation||pointers.size||root.querySelector('.sc-active,.sc-board input:focus')||$('mp-scrub')?.matches(':active'))return false
     const open=sheet.open&&watchTask
     if(sheet.open&&!open)return false
     const pos=sheet.scrollTop
@@ -387,14 +389,20 @@ function startOverview(){
   }
   if(data.projects[0].editions){
     const params=new URLSearchParams(location.search),date=params.get('at')
+    const product=params.get('product')
+    if(data.projects.some(x=>x.id===product))current=product
     if(date)at=Math.max(0,data.projects[0].editions.frames.findLastIndex(x=>x.time.slice(0,10)<=date))
     home()
-    if(region(params.get('workflow')))navigate('w:'+params.get('workflow'))
+    const workflow=params.get('workflow'),screen=params.get('screen')
+    const page=screen&&model.screens.find(n=>(!workflow||n.goals.includes(workflow))&&
+      (n.page.url===screen||n.page.id===screen||n.page.url?.split('/').at(-1)===screen))
+    if(page)navigate(page.key)
+    else if(region(workflow))navigate('w:'+workflow)
     else if(areaBy(params.get('area')))navigate('a:'+params.get('area'))
     const jid=params.get('journey')
     if(jid&&routeBy(jid))showJourney(routeBy(jid))
     else if(params.get('view')==='customers')indexPanel(true)
-    if(params.get('view')==='changes')editionPanel()
+    if(book&&params.get('view')==='changes')editionPanel()
     if(params.get('view')==='programs')mapAction('programs','')
   }else home()
 }

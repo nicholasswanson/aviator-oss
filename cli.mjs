@@ -82,9 +82,9 @@ const asset=name=>readFileSync(new URL('./web/'+name,import.meta.url),'utf8')
 function render(data,live=false){
   const payload=JSON.stringify({...data,live,...(live?{token}:{})}).replaceAll('<','\\u003c')
   const blocks = {
-    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css')+'\n'+asset('editions.css'),
+    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css')+'\n'+asset('editions.css')+'\n'+asset('surfaces.css'),
     '<!--SNAPSHOT-->': preview(data),
-    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('depth.js').replaceAll('export function ','function ')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('editions.js').replace('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js')+'\n'+asset('playback.js'))+'\n'+asset('app.js')+'\n})()',
+    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('depth.js').replaceAll('export function ','function ')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('editions.js').replace('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js')+'\n'+asset('playback.js')+'\n'+asset('screen-model.js').replaceAll('export function ','function ')+'\n'+asset('screen-examples.js')+'\n'+asset('surfaces.js'))+'\n'+asset('app.js')+'\n})()',
     '/*PAYLOAD*/': payload
   }
   return asset('index.html').replace(/<!--SNAPSHOT-->|\/\*(?:STYLES|SCRIPT|PAYLOAD)\*\//g, key=>blocks[key])
@@ -109,7 +109,7 @@ function serve(){
   const server=createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-src https: http://localhost:* http://127.0.0.1:* http://[::1]:*; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)){res.writeHead(403).end();return}
     if(req.method==='POST'&&req.url==='/plan'){
       res.setHeader('Content-Type','application/json')

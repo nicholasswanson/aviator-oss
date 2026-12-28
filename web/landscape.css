@@ -18,16 +18,16 @@
 #ov-status:empty{display:none}
 .mp-map{position:relative;flex:1;min-height:0;isolation:isolate;overflow:hidden;background:var(--paper)}
 #mp-viewport,#mp-lines,#mp-world{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
-#mp-viewport{cursor:grab;overflow:hidden;background-image:radial-gradient(circle,var(--dot) .9px,transparent 1.2px),radial-gradient(circle,color-mix(in srgb,var(--dot) calc(var(--subgrid)*100%),transparent) .8px,transparent 1.1px);outline-offset:-2px}
+#mp-viewport{cursor:grab;overflow:hidden;outline-offset:-2px;contain:layout paint}
 #mp-viewport:focus:not(:focus-visible){outline:none}
 #mp-viewport.mp-dragging,#mp-viewport.mp-dragging *{cursor:grabbing}
 #mp-lines{pointer-events:none}
 .empty-map{position:absolute;top:42%;width:100%;text-align:center}
 .empty-map .ov-flex{justify-content:center;margin-top:16px}
-.mp-point{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;padding:0;line-height:1.22;transition:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.mp-point{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;padding:0;line-height:1.22;transition:none;will-change:transform;touch-action:none;-webkit-tap-highlight-color:transparent}
 .mp-point.major{z-index:1}
 .mp-point:hover,.mp-point:focus-visible{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.mp-point span{display:block;position:absolute;width:var(--width);text-align:center;color:var(--ink);font-size:var(--font);overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.018em;text-shadow:0 0 3px var(--paper),0 0 5px var(--paper),0 0 8px var(--paper)}
+.mp-point span{display:block;position:absolute;width:var(--width);text-align:center;color:var(--ink);font-size:var(--font);overflow-wrap:anywhere;text-wrap:balance;letter-spacing:-.018em;background:color-mix(in srgb,var(--paper) 87%,transparent);border-radius:4px}
 .mp-point b{font-weight:510;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .mp-point.major b{font-weight:620;letter-spacing:-.036em}
 .mp-point[data-kind=file] b{font:12px/1.25 ui-monospace,monospace}

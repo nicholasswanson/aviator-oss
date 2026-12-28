@@ -57,4 +57,12 @@ Independent readers were given separate 30-second limits per image. These are ag
 
 WebKit checks covered 320 × 568, 375 × 667, 390 × 844, 1280 × 820 and 1440 × 900. In the first pass dense trial history hid a change label on small screens. The next pass allowed short offsets and a compact date and revision at tight scales. The repeat covered home, all seven areas and seven detailed workflows at each size. Navigation checks used mouse wheel, mouse drag and simulated two-pointer input. Physical iPhone gestures still need a device check.
 
-For regression, scroll over Links until a source file is visible. Repeat by clicking Links, Find links, PR #3920 and a file. Both paths must retain the same revision and must keep the map interactive. Move before May 18. Its date remains on the strip, but the change and its source evidence must disappear. Return to October 6, start a program spanning Accounts and Links, change the date and reopen the saved program at the original revision.
+For regression, scroll over Links, move the pointer to Find links, then to PR #3920 and finally a source file. Repeat by clicking each node. Both paths must retain the same revision and must keep the map interactive. Move before May 18. Its date remains on the strip, but the change and its source evidence must disappear. Return to October 6, start a program spanning Accounts and Links, change the date and reopen the saved program at the original revision.
+
+## Free zoom and screen inspection, version 0.8
+
+Start in empty space, zoom across several levels and reverse. Track the world coordinate under the pointer each frame. Repeat over a node, a folder tile at more than full scale and a moving pinch. Choosing a branch requires moving to it. Selecting a node is an explicit request to frame it.
+
+Read the Folders screen for 30 seconds. Identify the location in the product, whether the data is real, how to try an action, the file and the number of sampled changes. The independent first read distinguished zero changes to Folders from one change to Find links. On the shortest phone it missed the sample label and could barely see Next. The second review found the provenance, navigation and file relationship clear on 320 × 568, 375 × 667 and desktop.
+
+Open a folder and select the source node. Check that the folder remains open. Verify the actual file and commit. Change the date and return. Example state must stay scoped to a revision. Confirm the folder members page has its own interface. For a change with no direct screen connection, stay with the evidence. In a bundled app, take an action, give control back to the map and zoom out. On other projects, check that indexing alone never fetches a preview.

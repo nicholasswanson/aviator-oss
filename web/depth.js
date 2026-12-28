@@ -119,12 +119,13 @@ export function placeDepth(model,W,H){
       const index=count===1?0:i/(count-1)-.5
       const arc=count===2?.50:count===3?.71:count===4?.92:1.14
       const outward=parent.level===0&&!parent.hub&&count<=5
-      const angle=outward?Math.PI*arc*index:
+      // Keep a screen's supporting files above its interface.
+      const angle=parent.page&&count>2?Math.PI*(1+i/(count-1)):outward?Math.PI*arc*index:
         count===1?(side===1?0:Math.PI):
         (count===2?0:-Math.PI/2)+2*Math.PI*i/count
       const length=r/Math.pow(factor,parent.level)*(count>9?1.13:1)
       const vx=Math.cos(angle)*(outward?side:1)
-      const vy=Math.sin(angle)
+      const vy=parent.page?(count>2?-.38*Math.abs(Math.sin(angle)):0):Math.sin(angle)
       n.x=parent.x+length*vx
       n.y=parent.y+length*vy
       n.side=Math.abs(vx)<.24?0:Math.sign(vx)
@@ -137,7 +138,7 @@ export function placeDepth(model,W,H){
 // At each scale, prefer visible children over their encompassing parent.
 // Panning a child offscreen removes its evidence from the strip immediately.
 export function visibleEvents(nodes,level,W,H,route){
-  const onMap=n=>n.sx>=0&&n.sy>=0&&n.sx<=W&&n.sy<=H
+  const onMap=n=>(n.sx>=0&&n.sy>=0&&n.sx<=W&&n.sy<=H||n.board&&n.board.top<H)
     &&(!route||n.goals.some(k=>route.goals.includes(k)))
   const visible=nodes.filter(n=>onMap(n)&&n.level===level)
   const sources=visible.slice()
