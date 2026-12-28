@@ -1,0 +1,404 @@
+[
+  {
+    "id": "a",
+    "name": "Cedar Post",
+    "events": [
+      {
+        "date": "2026-04-27",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-04-29",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      }
+    ]
+  },
+  {
+    "id": "b",
+    "name": "Daybreak",
+    "events": [
+      {
+        "date": "2026-01-15",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-01-17",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-01-18",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-01-25",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-04-20",
+        "goal": "login",
+        "type": "logout",
+        "label": "Signed out"
+      },
+      {
+        "date": "2026-04-21",
+        "goal": "login",
+        "type": "login",
+        "label": "Signed in as the owner"
+      },
+      {
+        "date": "2026-05-20",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      }
+    ]
+  },
+  {
+    "id": "c",
+    "name": "New Mill",
+    "events": [
+      {
+        "date": "2026-04-17",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-04-18",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-04-20",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-04-22",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-04-23",
+        "goal": "trial",
+        "type": "trial",
+        "label": "Started a free trial"
+      },
+      {
+        "date": "2026-04-25",
+        "goal": "team",
+        "type": "addMember",
+        "label": "Invited a teammate"
+      },
+      {
+        "date": "2026-04-26",
+        "goal": "login",
+        "type": "logout",
+        "label": "Signed out"
+      },
+      {
+        "date": "2026-04-27",
+        "goal": "team",
+        "type": "join",
+        "label": "Joined as an invited teammate"
+      },
+      {
+        "date": "2026-04-28",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-04-30",
+        "goal": "login",
+        "type": "logout",
+        "label": "Signed out"
+      },
+      {
+        "date": "2026-05-01",
+        "goal": "login",
+        "type": "login",
+        "label": "Signed in as the owner"
+      },
+      {
+        "date": "2026-05-05",
+        "goal": "upgrade",
+        "type": "upgrade",
+        "label": "Upgraded to a paid plan"
+      }
+    ]
+  },
+  {
+    "id": "d",
+    "name": "Tandem",
+    "events": [
+      {
+        "date": "2026-05-05",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-05-06",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-05-08",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-05-10",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-05-11",
+        "goal": "trial",
+        "type": "trial",
+        "label": "Started a free trial"
+      },
+      {
+        "date": "2026-05-17",
+        "goal": "upgrade",
+        "type": "upgrade",
+        "label": "Upgraded to a paid plan"
+      },
+      {
+        "date": "2026-06-06",
+        "goal": "program",
+        "type": "activate",
+        "label": "Launched a partner program"
+      },
+      {
+        "date": "2026-06-10",
+        "goal": "invite",
+        "type": "invite",
+        "label": "Invited a partner"
+      },
+      {
+        "date": "2026-06-23",
+        "goal": "commission",
+        "type": "accrue",
+        "label": "Earned an $80 partner commission"
+      },
+      {
+        "date": "2026-07-01",
+        "goal": "payout",
+        "type": "settle",
+        "label": "Paid outstanding commissions"
+      }
+    ]
+  },
+  {
+    "id": "e",
+    "name": "Halftone",
+    "events": [
+      {
+        "date": "2026-06-10",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-06-11",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-06-12",
+        "goal": "trial",
+        "type": "trial",
+        "label": "Started a free trial"
+      },
+      {
+        "date": "2026-06-14",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-06-15",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-06-19",
+        "goal": "upgrade",
+        "type": "upgrade",
+        "label": "Upgraded to a paid plan"
+      },
+      {
+        "date": "2026-07-22",
+        "goal": "payment",
+        "type": "fail",
+        "label": "Payment failed"
+      },
+      {
+        "date": "2026-07-23",
+        "goal": "payment",
+        "type": "retry",
+        "label": "Recovered a failed payment"
+      },
+      {
+        "date": "2026-09-21",
+        "goal": "payment",
+        "type": "fail",
+        "label": "Payment failed"
+      }
+    ]
+  },
+  {
+    "id": "f",
+    "name": "Juniper",
+    "events": [
+      {
+        "date": "2026-06-06",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-06-07",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-06-10",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-06-11",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-06-12",
+        "goal": "upgrade",
+        "type": "upgrade",
+        "label": "Upgraded to a paid plan"
+      },
+      {
+        "date": "2026-06-15",
+        "goal": "program",
+        "type": "activate",
+        "label": "Launched a partner program"
+      },
+      {
+        "date": "2026-06-18",
+        "goal": "invite",
+        "type": "invite",
+        "label": "Invited a partner"
+      },
+      {
+        "date": "2026-09-07",
+        "goal": "commission",
+        "type": "accrue",
+        "label": "Earned an $80 partner commission"
+      },
+      {
+        "date": "2026-09-11",
+        "goal": "cancel",
+        "type": "schedule",
+        "label": "Scheduled cancellation at period end"
+      },
+      {
+        "date": "2026-09-30",
+        "goal": "cancel",
+        "type": "end",
+        "label": "Subscription ended"
+      }
+    ]
+  },
+  {
+    "id": "g",
+    "name": "Palisade",
+    "events": [
+      {
+        "date": "2026-03-15",
+        "goal": "signup",
+        "type": "signup",
+        "label": "Created an account"
+      },
+      {
+        "date": "2026-03-17",
+        "goal": "setup",
+        "type": "setup",
+        "label": "Set up a workspace"
+      },
+      {
+        "date": "2026-03-19",
+        "goal": "create",
+        "type": "create",
+        "label": "Created a tracked link"
+      },
+      {
+        "date": "2026-03-20",
+        "goal": "clicks",
+        "type": "click",
+        "label": "Recorded a visitor click"
+      },
+      {
+        "date": "2026-03-29",
+        "goal": "upgrade",
+        "type": "upgrade",
+        "label": "Upgraded to a paid plan"
+      },
+      {
+        "date": "2026-06-10",
+        "goal": "cancel",
+        "type": "schedule",
+        "label": "Scheduled cancellation at period end"
+      },
+      {
+        "date": "2026-06-29",
+        "goal": "cancel",
+        "type": "end",
+        "label": "Subscription ended"
+      },
+      {
+        "date": "2026-07-10",
+        "goal": "login",
+        "type": "logout",
+        "label": "Signed out"
+      },
+      {
+        "date": "2026-08-14",
+        "goal": "login",
+        "type": "login",
+        "label": "Signed in as the owner"
+      },
+      {
+        "date": "2026-09-11",
+        "goal": "return",
+        "type": "return",
+        "label": "Reactivated a paid plan"
+      }
+    ]
+  }
+]

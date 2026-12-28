@@ -1,0 +1,636 @@
+{
+  "version": 1,
+  "id": "dub",
+  "repo": "dubinc/dub.link",
+  "name": "Dub",
+  "purpose": "Teams track links, build partnerships and pay people for referrals.",
+  "root": "apps/web/",
+  "routes": "app/app.dub.co/",
+  "frames": [
+    {
+      "head": "eea674f89f4dd2542ac9dfbc585297eb1f2fbe8c",
+      "time": "2026-01-15T22:37:02Z",
+      "headline": "Viewer and Billing roles for teammates",
+      "summary": "Teams could invite a Viewer on Business and higher plans or a Billing user on Advanced and Enterprise.",
+      "goal": "team",
+      "journey": "join",
+      "also": [],
+      "question": "Can an inviter tell which workspace data a Billing user can see?",
+      "reason": "An invitation can grant more access than its sender expected.",
+      "evidence": {
+        "ui/workspaces/invite-teammates-form.tsx": "2651df27d42c05484f0013b601392754f156157a",
+        "lib/workspace-roles.ts": "1dc991d59961eb8256fd1c5cdee7e85a47b765c8"
+      },
+      "pages": {
+        "(auth)/auth/confirm-email-change/[token]/page.tsx": "76e517d799672140f9619fe94dd806a4d27c8e09",
+        "(auth)/auth/reset-password/[token]/page.tsx": "942119e04ca7f67d9be716f184a3e452824cb8be",
+        "(auth)/auth/saml/page.tsx": "7eff4b839b3fe1a1d9f5e588c05726855329b97a",
+        "(auth)/forgot-password/page.tsx": "64b282d01b87ccfe640cb16263c94c2fbe904ea9",
+        "(auth)/invites/[code]/page.tsx": "98529541365c3064c585f91b7bed63cc07706bad",
+        "(auth)/login/page.tsx": "bec070e0c82c9e2f1dabb7f53ec7d9134c8da316",
+        "(auth)/oauth/authorize/page.tsx": "29e4913ce962659864fa22ed2ca83724a4b3fcdd",
+        "(auth)/register/page.tsx": "4e276cc3ec224a872343971d9811aeb351437390",
+        "(auth)/unsubscribe/[token]/page.tsx": "8193bd2b8c4ba8cc33d7a3db3db5b955a826aef3",
+        "(dashboard)/[slug]/(ee)/customers/[customerId]/earnings/page.tsx": "effdf5c3a79f575279c680a1d21f1350722922bd",
+        "(dashboard)/[slug]/(ee)/customers/[customerId]/sales/page.tsx": "ac5fddcb5cd786ba5c65f77d0a2d008ba6634a78",
+        "(dashboard)/[slug]/(ee)/customers/page.tsx": "5b95f1f889012ab7453c98b7b41b65d777dcd056",
+        "(dashboard)/[slug]/(ee)/events/page.tsx": "1f70476e762fcd23aa4cb842ae8e4b2fb014e0e7",
+        "(dashboard)/[slug]/(ee)/program/analytics/page.tsx": "fa9ebad73da4eda8317e3cca7574e16fa158a160",
+        "(dashboard)/[slug]/(ee)/program/bounties/[bountyId]/page.tsx": "11558169f602d80de05a155346fa55b078067316",
+        "(dashboard)/[slug]/(ee)/program/bounties/page.tsx": "9011265f0d9a8d76923e2325a28f9dd834cc4550",
+        "(dashboard)/[slug]/(ee)/program/campaigns/[campaignId]/page.tsx": "e62ac22b69feee0c83555667bff64692dfa1c110",
+        "(dashboard)/[slug]/(ee)/program/campaigns/page.tsx": "810a88b6db4d36f7b246443264fc7497af0e6dfd",
+        "(dashboard)/[slug]/(ee)/program/commissions/page.tsx": "b7a410684d39ba50ab6a3f2d0d5251b114e6fc94",
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/earnings/page.tsx": "effdf5c3a79f575279c680a1d21f1350722922bd",
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/sales/page.tsx": "ac5fddcb5cd786ba5c65f77d0a2d008ba6634a78",
+        "(dashboard)/[slug]/(ee)/program/customers/page.tsx": "5f94bfd9d1898fa733e50924af6794c985cc02b4",
+        "(dashboard)/[slug]/(ee)/program/fraud/page.tsx": "05fd1d2fd73e041325841433010552bd9f61e5b3",
+        "(dashboard)/[slug]/(ee)/program/fraud/resolved/page.tsx": "9c5e79aecf3c2c42a36216f02b7fddb8567be2a8",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/branding/page.tsx": "61043355dd6809897c1a2c3d98885ef59d5fc91d",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/discounts/page.tsx": "e496e72545fdf3bf05722c06747e2dc327df9076",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/links/page.tsx": "fc82db89b40feedf6dc25ce34e250b35d528726d",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/rewards/page.tsx": "ffe6204fe3c11c28ec0a07dc64a17a9d1ef19dc5",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/settings/page.tsx": "fb08186a22ceace516d1022652e3a2f03623988b",
+        "(dashboard)/[slug]/(ee)/program/groups/page.tsx": "706d4f3932d5850eb211a6b2c08734e7d27c4b1e",
+        "(dashboard)/[slug]/(ee)/program/messages/[partnerId]/page.tsx": "ac151fc1ec6e0a7ea500eb2ade8633731201aeb8",
+        "(dashboard)/[slug]/(ee)/program/messages/page.tsx": "b04783ec6d8eeb2e8e02af1ac5e9b5da982c9cc7",
+        "(dashboard)/[slug]/(ee)/program/network/page.tsx": "a3e7cae43a70cd343dc0a295020d60c18a2e104f",
+        "(dashboard)/[slug]/(ee)/program/page.tsx": "1cd55652ec917a7269c8a5d346a468035210da59",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/comments/page.tsx": "e480d3d083be27901a82455167b2d3644daab5ae",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/customers/page.tsx": "5caa0ee5b14acd32e23f3cc937c0634f1694b566",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "d7acbaf215e22dd3509edb50fc1503c49711760f",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/payouts/page.tsx": "cad14c3c545f1ffdb020a1eab6ff2be6c46675ee",
+        "(dashboard)/[slug]/(ee)/program/partners/applications/page.tsx": "3fab04d671b6d905851e5f67eb36e0642240e8d5",
+        "(dashboard)/[slug]/(ee)/program/partners/applications/rejected/page.tsx": "e07f3ee3285d87cb241c86f1211dbf704c6fab41",
+        "(dashboard)/[slug]/(ee)/program/partners/page.tsx": "e81a37b27578aabd2dd21d899bae04ad2612ede3",
+        "(dashboard)/[slug]/(ee)/program/payouts/page.tsx": "f9b79d01c3b64c443b16843e3a448c82c3f24360",
+        "(dashboard)/[slug]/(ee)/program/payouts/success/page.tsx": "62a4752ce3ead3f472dfef0fa48ee664f75aa36c",
+        "(dashboard)/[slug]/(ee)/program/resources/page.tsx": "0d71c556ab380bdca2a95931a87320c952be428e",
+        "(dashboard)/[slug]/(ee)/settings/analytics/page.tsx": "01f14d57c864b0aa36bb6f4127df504b389c3c4e",
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "211698d9418c6c09323b87063782746db922fd5d",
+        "(dashboard)/[slug]/(ee)/settings/billing/page.tsx": "6302320efe617953b0c7d0f6a23eade7a83c53bc",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "3f853deb8b229f3df5cc708d0fd5bd1e84ac866e",
+        "(dashboard)/[slug]/(ee)/settings/domains/default/page.tsx": "4e16471a98dc674901c9887c7c137aeb6a98b462",
+        "(dashboard)/[slug]/(ee)/settings/domains/email/page.tsx": "75470b47efd051ff58cb0db9515dbc088846f138",
+        "(dashboard)/[slug]/(ee)/settings/domains/page.tsx": "dd5b14d2ca385b27aba7a573fceb3cf9cebf9dd1",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/manage/page.tsx": "a4f35979917e61895c51037a6c45fd7ccc319f1e",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/page.tsx": "d81925bdb95f9a04ce0ebfe708e0f988411d2fde",
+        "(dashboard)/[slug]/(ee)/settings/integrations/enabled/page.tsx": "00edaa0638a5b4a08126c62c89f6b299f99f5911",
+        "(dashboard)/[slug]/(ee)/settings/integrations/new/page.tsx": "4369e0f2dc286f78d274e88451c7315a26b8cc50",
+        "(dashboard)/[slug]/(ee)/settings/integrations/page.tsx": "499efb102872843a817e44fa7dc51f0411ed24ad",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "560589bf1facad40f8c9e3ca522b889161ec014f",
+        "(dashboard)/[slug]/(ee)/settings/notifications/page.tsx": "2920c116c3413dd9a52b37531673ec2511f7457c",
+        "(dashboard)/[slug]/(ee)/settings/oauth-apps/[appId]/page.tsx": "83e25183e96567cd913113c14f780ff9088dba33",
+        "(dashboard)/[slug]/(ee)/settings/oauth-apps/new/page.tsx": "0c0fe46678e2d3f9a087aeb08eeebbbd1faba159",
+        "(dashboard)/[slug]/(ee)/settings/oauth-apps/page.tsx": "7353b17202c829c8234c28b30147eeaffaa1b0b2",
+        "(dashboard)/[slug]/(ee)/settings/page.tsx": "6692b7794f91bdf01b1754dd0e6e1b3e915b7ddb",
+        "(dashboard)/[slug]/(ee)/settings/security/page.tsx": "7233186063e9eceb08b9f4e1d942616c2258486a",
+        "(dashboard)/[slug]/(ee)/settings/tokens/page.tsx": "44fa16d3a41f18e3e454e0d20976a33f0ee9a996",
+        "(dashboard)/[slug]/(ee)/settings/webhooks/[webhookId]/edit/page.tsx": "e8e5215f35ea69756c8630ed16b1d3ede629daae",
+        "(dashboard)/[slug]/(ee)/settings/webhooks/[webhookId]/page.tsx": "324c6f3203b0e435f1261b51dd54a8060d3a40f6",
+        "(dashboard)/[slug]/(ee)/settings/webhooks/new/page.tsx": "036256a5b8b84fb9851af3b99ccb1df7ef309def",
+        "(dashboard)/[slug]/(ee)/settings/webhooks/page.tsx": "d527d535c7c2c9bf77786db232b8ea9b88a4c157",
+        "(dashboard)/[slug]/analytics/page.tsx": "09c450cb4ebb6783a55f6681040533ae0ac1e1c8",
+        "(dashboard)/[slug]/links/[...link]/page.tsx": "b5bf9ccac3bee82ce95c65283e849c58fa9623f6",
+        "(dashboard)/[slug]/links/domains/default/page.tsx": "2807875fc4528fe829b8ae45145f2cc9173f3761",
+        "(dashboard)/[slug]/links/domains/email/page.tsx": "2c59e410c2f762d9607409305b4d4f7deb6249f1",
+        "(dashboard)/[slug]/links/domains/page.tsx": "6691e87698995a300b72512d76a69c8a6b8476f4",
+        "(dashboard)/[slug]/links/folders/[folderId]/members/page.tsx": "5f7def300d43cd9782a47c5e3d22947a5f0ea10d",
+        "(dashboard)/[slug]/links/folders/page.tsx": "020b193053c7a52e2b9fae23158e6768c2ddb57e",
+        "(dashboard)/[slug]/links/page.tsx": "266c676560832c5826a4bf69f65af56610d6095d",
+        "(dashboard)/[slug]/links/tags/page.tsx": "1da988fb1f4c77aa4beb8096bf9ddbbbdb2ebf4a",
+        "(dashboard)/[slug]/links/utm/page.tsx": "523371ed5f846581da09da05f1861e820ee24487",
+        "(dashboard)/account/settings/page.tsx": "fb3317d941d889da4574c510084bc028a918f6d1",
+        "(dashboard)/account/settings/referrals/page.tsx": "f823bc7d923c1eefb68e86031b305dc4a0aec19c",
+        "(dashboard)/account/settings/security/page.tsx": "14f9dcb3ff83d64133f43f31ead0278857c28321",
+        "(dashboard)/account/settings/tokens/page.tsx": "1ac838426c0b4eeed505fb398648c547295a52af",
+        "(deeplink)/deeplink/[domain]/[key]/page.tsx": "2f465ca3bfeb3d626d142a24ee1836a772456825",
+        "(invites)/[slug]/invite/page.tsx": "8466a3487721008612ca30af9dd03f0b7fb810ea",
+        "(onboarding)/[slug]/wrapped/[year]/page.tsx": "6442699e5bfdfaae76d65fd7fb180810c258edf4",
+        "(onboarding)/[slug]/wrapped/page.tsx": "159dff8c1e09e1efec23aa31f11d965cd77fcc19",
+        "(onboarding)/onboarding/(steps)/domain/custom/page.tsx": "52d04ab39c798be47114e83ad80d47be88400601",
+        "(onboarding)/onboarding/(steps)/domain/page.tsx": "43a49a7ed68f01fce9f6033dc3ccb06c240d5f7d",
+        "(onboarding)/onboarding/(steps)/domain/register/page.tsx": "0089132e403e407b3351f241c1f50ae026296c06",
+        "(onboarding)/onboarding/(steps)/invite/page.tsx": "083bb9b0863d0529ff665b5e0e70b36658474a24",
+        "(onboarding)/onboarding/(steps)/plan/page.tsx": "3dc952a68533ecb4673b1dd1569ac3949f32337e",
+        "(onboarding)/onboarding/(steps)/usage/page.tsx": "b4fcb78a1496736dca084fb1956e1afd921f765e",
+        "(onboarding)/onboarding/(steps)/workspace/page.tsx": "365c1c41e0b6543d7efd166adc2d43c1a7d777e5",
+        "(onboarding)/onboarding/welcome/page.tsx": "a43a3819d055fdbff27e3b56e91fd1f703ece424",
+        "(redirects)/[slug]/domains/page.tsx": "4baaeaa55f8a1a3b35517bc1801e9824f24c9e41",
+        "(redirects)/[slug]/settings/referrals/page.tsx": "209265be16db98df5dbcffd0dbcd2bae073931b6",
+        "(redirects)/[slug]/settings/tags/page.tsx": "489363b3b688f8e7880ab696e84bb6c473b1fb76",
+        "(redirects)/analytics/page.tsx": "1b7569ffa759159d02b8df374b6c8c14492b3f99",
+        "(redirects)/links/[key]/page.tsx": "21a2dab4c89305721b2ef6d8f257f325ca406578",
+        "(redirects)/links/page.tsx": "3a9433e610254ce3a0bf0d9a20237ab5b2aa4fa7",
+        "(share)/share/[dashboardId]/page.tsx": "08603c5c6985dc3b27675f610a4de5db32909377"
+      }
+    },
+    {
+      "head": "6b88110fc5b7847e608c97b3879e69649419c2a1",
+      "time": "2026-01-17T21:51:40Z",
+      "headline": "Setup splits into Links and Partners",
+      "summary": "New workspace owners could choose Dub Links or Dub Partners, with the Partners path asking for a program and its default reward before plan selection.",
+      "goal": "setup",
+      "journey": "first",
+      "also": [
+        "program"
+      ],
+      "question": "Do people know Partners requires a paid plan before they set a reward?",
+      "reason": "People may invest in a program before learning the price.",
+      "evidence": {
+        "app/app.dub.co/(onboarding)/onboarding/(steps)/products/product-selector.tsx": "3262536a30d382fdea00e647bd7b568c3f04e4be",
+        "lib/onboarding/types.ts": "639d276f5eaf0c303ff9deb0a643544c4acd4884"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "65bf610ccca4b573d0290eccca41664e3e405db3",
+        "(onboarding)/onboarding/(steps)/domain/custom/page.tsx": "f8e6c70005b7aa3d7b66939ca13680cd035533c7",
+        "(onboarding)/onboarding/(steps)/domain/page.tsx": "5d75841dd2773302bd01da8e278914b767649832",
+        "(onboarding)/onboarding/(steps)/domain/register/page.tsx": "22ecdeedba49249dbc70154699249596f41b46d8",
+        "(onboarding)/onboarding/(steps)/invite/page.tsx": null,
+        "(onboarding)/onboarding/(steps)/plan/page.tsx": "ba00f99c2992a41dfa9a1470059b400b8bc52b35",
+        "(onboarding)/onboarding/(steps)/usage/page.tsx": null,
+        "(onboarding)/onboarding/(steps)/workspace/page.tsx": "a1da0f42ef40313240e1ff6cc89bea6f9d183857",
+        "(onboarding)/onboarding/(steps)/products/page.tsx": "faa7a9b26ae969f76933ebb706596b9efc004e25",
+        "(onboarding)/onboarding/(steps)/program/page.tsx": "99c31ae5ba18431af37c63c1b165b26639c929bd",
+        "(onboarding)/onboarding/(steps)/program/reward/page.tsx": "2e503868086ff9d51d28b68ab28ee1c2f13d38a2",
+        "(onboarding)/onboarding/(steps)/success/page.tsx": "e82830b22cd6f1abfb1862d65d966e83438b39d7"
+      }
+    },
+    {
+      "head": "22891775e59abfd84fc9c46e2f06de64114047c8",
+      "time": "2026-04-10T05:15:54Z",
+      "headline": "Confirm selected partner payouts together",
+      "summary": "Program managers could confirm several eligible payouts in one batch and see a total for just those payouts.",
+      "goal": "payout",
+      "journey": "settle",
+      "also": [],
+      "question": "Can a manager tell exactly who will be paid before confirming?",
+      "reason": "An unselected payment could be included by mistake.",
+      "evidence": {
+        "ui/partners/confirm-payouts-sheet.tsx": "a2f062390d92bb6137a72e55c5a3dfd9382cd57f",
+        "lib/actions/partners/confirm-payouts.ts": "ee03605a4ee707a50ed346dd4a41b374ed02a8e7"
+      },
+      "pages": {
+        "(auth)/auth/confirm-email-change/[token]/page.tsx": "4fd11fa6bb2218fa63f7146bfccb93549b7ec405",
+        "(dashboard)/[slug]/(ee)/customers/page.tsx": "d7fb02a972f09ead950a278dabd4dc932b186cfb",
+        "(dashboard)/[slug]/(ee)/program/commissions/page.tsx": "37727d02d10c7e42a985237d2e70b9aa3ebda1a4",
+        "(dashboard)/[slug]/(ee)/program/customers/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/network/page.tsx": "e3d8b4362e0a7f8509901106ddf1d744d686755e",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/customers/page.tsx": "42dfbf98be0966f04df779ced3f24f6f07cc3756",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "b9ecfb218412a90c5d084778522c5e92983e9eca",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/payouts/page.tsx": "1c9b75d8f4cefe1abf0f8798a84a07a1cc4146a4",
+        "(dashboard)/[slug]/(ee)/settings/analytics/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/page.tsx": "9fa309b2609a154ed5e0c399fd8dbc1340f0f298",
+        "(dashboard)/[slug]/(ee)/settings/integrations/enabled/page.tsx": "a8c31a3099115173f12cd4e0698ef8196456b7d4",
+        "(dashboard)/[slug]/(ee)/settings/integrations/page.tsx": "b21496d2e9caac98854ed918adf5c091d14560d7",
+        "(dashboard)/[slug]/(ee)/settings/tokens/page.tsx": "2a13c4332e582643001d9f16b8af5052b3a4fef0",
+        "(dashboard)/[slug]/links/[...link]/page.tsx": "ea512633c42370c5a81b6a83b9e7cc0d1f237cb3",
+        "(dashboard)/account/settings/tokens/page.tsx": "f3935e430080fc608774e68ff7b3fd4803a1a47f",
+        "(deeplink)/deeplink/[domain]/[key]/page.tsx": null,
+        "(invites)/[slug]/invite/page.tsx": "9def71813d55353219e49e342484093a4fbec1c0",
+        "(onboarding)/onboarding/welcome/page.tsx": "6d6227be318c4223371dad3551a56d5a8ee0cd93",
+        "(redirects)/links/[key]/page.tsx": null,
+        "(redirects)/links/page.tsx": null,
+        "(share)/share/[dashboardId]/page.tsx": "0841ce9eed748731299d17af7d9446325f547bce",
+        "(dashboard)/[slug]/(ee)/program/commissions/[commissionId]/page.tsx": "f51eaac96bb4c2c57dc8ae802e9edd6a8bb9b22a",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/page.tsx": "7d17da135d2612cb024c443b19ac2041850fbf6f",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/referrals/page.tsx": "16f11b406c4030c83de66712ecc97210bd6135af",
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/page.tsx": "afd6de4d98b4f95ea5d658ff1064daec7136490f",
+        "(dashboard)/[slug]/(ee)/program/network/ignored/page.tsx": "0bed0fb82906eb787f65381d76cc3a0fbc14de5c",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "4e165296c9480a165b10eba2f9f786e71974bf58",
+        "(dashboard)/[slug]/(ee)/settings/tracking/page.tsx": "e0673e690924e8721fe61ef645b05611cb642574",
+        "(deeplink)/deeplink/[domain]/[[...key]]/page.tsx": "49ea75eaf360c74d1a7f11f15ec22d9617a56c40",
+        "embed/support-chat/page.tsx": "cbbddf489cdee66c496a96af2d86ec2b39fffb9d"
+      }
+    },
+    {
+      "head": "8b43cae11a8918275674a9de42ba70b5352a40ed",
+      "time": "2026-04-17T23:40:02Z",
+      "headline": "Mobile setup highlights a plan by product",
+      "summary": "People comparing plans on a phone would first see Business for Dub Links or Advanced for Dub Partners.",
+      "goal": "setup",
+      "journey": "first",
+      "also": [],
+      "question": "Can someone on a phone spot the other plans without swiping first?",
+      "reason": "A default could be mistaken for the only option.",
+      "evidence": {
+        "app/app.dub.co/(onboarding)/onboarding/(steps)/plan/plan-selector.tsx": "0f6b3c6b22bcb37e5a998c498649b28064c8e1fd"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/commissions/page.tsx": "42064dc29b657d0e41858ffa6d7419ce575ff46d",
+        "(dashboard)/[slug]/(ee)/settings/logs/[logId]/page.tsx": "5429420805aabc54ed49cdb91443aa6648c34480",
+        "(dashboard)/[slug]/(ee)/settings/logs/page.tsx": "f90ca6833754a36f8beb9ca831eacf9519509424"
+      }
+    },
+    {
+      "head": "9ccba8cc9fd75f4faccbd013b82bc17b92d2eb4c",
+      "time": "2026-04-23T22:23:50Z",
+      "headline": "Free trials and early activation",
+      "summary": "Trial workspaces can start paying early when they reach a limit. Setup and billing now share the decision.",
+      "goal": "trial",
+      "journey": "convert",
+      "also": [
+        "setup",
+        "upgrade"
+      ],
+      "question": "Does the confirmation show the amount due today and the next billing date?",
+      "reason": "Activating early turns a free trial into a paid subscription.",
+      "evidence": {
+        "ui/modals/trial-limit-activate-modal.tsx": "907803ea769f5da162deb392f343e1dbbae5aa43",
+        "app/api/workspaces/[idOrSlug]/billing/activate-paid-plan/route.ts": "c9fa93b8549d4214abc763fe44d1649c94ba14cd",
+        "app/app.dub.co/(onboarding)/onboarding/use-onboarding-trial-variant.ts": "9f573c46bb396b36d4196129f2ea8ea19fe7be63",
+        "playwright/workspaces/billing-trial.spec.ts": "cac657d0d8568d5ab202bade1ec6564f27f4736f"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/customers/page.tsx": "05492f011a777be344f05ca216034b76d99926a9",
+        "(dashboard)/[slug]/(ee)/settings/billing/page.tsx": "229620c6f9feaee1ff1dc9d3a15949deafeb0962",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "228688f5ee0e61ce0df22a06f24102a04e6aa720",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/page.tsx": "18f4b0c07a858d1af0c12479572042890ce00a3d",
+        "(onboarding)/onboarding/(steps)/domain/register/page.tsx": "28d7433e8ca48e799cf2675ee036efff279386f7",
+        "(onboarding)/onboarding/(steps)/workspace/page.tsx": "9030c76af96f945f384253e23782fba5423cffda",
+        "(onboarding)/onboarding/welcome/page.tsx": "4c2b55add559944be635193a611acce105850961",
+        "(onboarding)/onboarding/(steps)/domain/subdomain/page.tsx": "a47105c462511babfb88b499fd8185a2acdb0ac9"
+      },
+      "example": {
+        "id": "c",
+        "label": "Try a free trial"
+      }
+    },
+    {
+      "head": "633134182cd4b0fabb8de80dcd65ac2d3d72a89a",
+      "time": "2026-05-01T04:50:13Z",
+      "headline": "Switch plans during a trial",
+      "summary": "Teams could switch the plan they were trying without an immediate charge or a trip to the billing portal.",
+      "goal": "trial",
+      "journey": "convert",
+      "also": [],
+      "question": "Is it clear what the new plan will cost when the trial ends?",
+      "reason": "A plan change can affect the next bill.",
+      "evidence": {
+        "app/app.dub.co/(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "4a079f673dd76b46837367fc6fa867a8b64376e3",
+        "app/api/workspaces/[idOrSlug]/billing/upgrade/route.ts": "65e01ae1c24160df9df4cc7476113d048b1108f5"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/analytics/page.tsx": "e857d8d5cdad0639dea8c6468bc745c6c12434f3",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "78da748cb38267426c80548c76da2fd85caf7231",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "bcecd4107159c5f0b54d8bfdfa4d0d4ee5ff7671",
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "abbbc676ada1f82c3d9652a7c2cf13557594a41d",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "4a079f673dd76b46837367fc6fa867a8b64376e3",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/page.tsx": "a8252785458bec3941943e59979a5ac23bf8ec1b",
+        "(dashboard)/[slug]/(ee)/settings/integrations/enabled/page.tsx": "87762d15c0b9f584a3dd957479dd8527ca81fa8f",
+        "(dashboard)/[slug]/(ee)/settings/tokens/page.tsx": "9895ec828a8963e5a8b1899677f697701af806dd",
+        "(onboarding)/onboarding/(steps)/success/page.tsx": "b0d44a1316f1c11ff495a35f106d7739836cd6ac",
+        "(dashboard)/[slug]/(ee)/program/analytics/[tab]/page.tsx": "bee8ff3025e133d69b748509449a6b4bbcbb3d85"
+      },
+      "example": {
+        "id": "c",
+        "label": "Explore the trial"
+      }
+    },
+    {
+      "head": "cdcb6238373bd4e074e9bc2330e4fa83df44ad29",
+      "time": "2026-05-05T21:47:20Z",
+      "headline": "Start a trial after setup",
+      "summary": "Teams on Free with no previous trial or Stripe customer record could start a trial from billing settings after setup.",
+      "goal": "trial",
+      "journey": "convert",
+      "also": [],
+      "question": "Can a team that sees only an upgrade price tell why it has no trial offer?",
+      "reason": "An unexplained difference in plan offers makes a price comparison difficult.",
+      "evidence": {
+        "app/app.dub.co/(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "e5a4c86f62ea339c8b30f54f2bf0858e04b0beb0",
+        "app/api/workspaces/[idOrSlug]/billing/upgrade/route.ts": "584ec383b505d0fca7e84459b0427e040fdd3ed6"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/analytics/page.tsx": "91be986f07a217a57abca392a0871a84dea56610",
+        "(dashboard)/[slug]/(ee)/program/commissions/[commissionId]/page.tsx": "8403f9a5077e13857193ff40d5b7c90b6cfcda3c",
+        "(dashboard)/[slug]/(ee)/program/commissions/page.tsx": "1f07f880fc722fbc7862e6faa8d10f82701e2f83",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/customers/page.tsx": "44b41802b6d4b2334a51d54afd57bf233a92503b",
+        "(dashboard)/[slug]/(ee)/program/partners/applications/page.tsx": "0d500de248199eb5df12b7ce212170137da565b4",
+        "(dashboard)/[slug]/(ee)/program/partners/page.tsx": "799c6af7d01cd7153b373502c14f399b1ac22360",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "e5a4c86f62ea339c8b30f54f2bf0858e04b0beb0"
+      }
+    },
+    {
+      "head": "8eefa2f30f787237379636ef2732be650c1e04df",
+      "time": "2026-05-17T23:48:43Z",
+      "headline": "Trial eligibility depends on email",
+      "summary": "People whose email Dub classified as generic could no longer start a trial even if their workspace otherwise qualified.",
+      "goal": "trial",
+      "journey": "convert",
+      "also": [],
+      "question": "Would teammates understand why the same workspace shows them different offers?",
+      "reason": "The offer can depend on which teammate opens billing.",
+      "evidence": {
+        "lib/stripe/is-eligible-for-trial.ts": "2dd6f2d39367ea1d563d20104efd01b06354d1ef",
+        "app/api/workspaces/[idOrSlug]/billing/upgrade/route.ts": "8a118c2d8fb9ec428895a803bb6ac71cfc93028b"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/analytics/page.tsx": "b41b4065b61d8d7fc067a3e78c405ecd6e6138c3",
+        "(dashboard)/[slug]/(ee)/program/commissions/[commissionId]/page.tsx": "a64188b8033a8402a3251b22c686b6c3d5777a8f",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/referrals/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/page.tsx": "6a119858127b20314610c7932693984bb182ca17",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "68b6919b83a4aa842bd387e9eeed23c14a3d51d4",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "7c1807bfc330bc501d83fc01ef708da98e1a9270",
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "2c697ba25a380bd2b5afdc3fe2f371ab639b5a45",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "bbdce70cdf93f032fa5acca4dcc13e4dcee46e4e",
+        "(deeplink)/deeplink/[domain]/[[...key]]/page.tsx": "f76b15b909940a99e4bdfb82c5241f74e30fa262",
+        "(onboarding)/onboarding/(steps)/domain/page.tsx": "beba4253cea5aee0d31824b71387a09fe4b80707",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/leads/page.tsx": "fd39273f9a05d974104b2cb468bd0f48f4d6c078"
+      }
+    },
+    {
+      "head": "9425c8732ed1704c44c3bb0bdd7f8c0397b4a518",
+      "time": "2026-05-18T15:54:59Z",
+      "headline": "Link filters for large workspaces",
+      "summary": "People in very large workspaces could filter links by tag or domain without seeing a link count beside each option.",
+      "goal": "filter",
+      "journey": "measure",
+      "also": [],
+      "question": "Can people tell that a missing count does not mean zero results?",
+      "reason": "A missing count could look like an empty result.",
+      "evidence": {
+        "app/app.dub.co/(dashboard)/[slug]/links/page-client.tsx": "7ecef563ee8d17259c71b2295142975e98fe3f32",
+        "ui/links/use-link-filters.tsx": "e0ca4445cf8e419d4662e7f282f29a633066b8c5"
+      },
+      "pages": {}
+    },
+    {
+      "head": "7ba397a47a32974ebe9de244334942d31eabe79f",
+      "time": "2026-06-06T02:24:10Z",
+      "headline": "Export filtered partner payouts",
+      "summary": "Program managers could choose which columns to include in a payout spreadsheet and keep or clear the current filters.",
+      "goal": "payout",
+      "journey": "settle",
+      "also": [],
+      "question": "Is it clear whether the export includes every matching payout or just the selected rows?",
+      "reason": "A filtered export can omit a partner who expects payment.",
+      "evidence": {
+        "ui/modals/export-payouts-modal.tsx": "33df4e9464150540eabe82cdb01aef29c6994d6d",
+        "app/(ee)/api/payouts/export/route.ts": "bafac49d1f125f0d03628d6e9bddc89bb2e89ca6"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/customers/page.tsx": "fbb95e61510c1c190e3496d7d777a4be62770ea9",
+        "(dashboard)/[slug]/(ee)/program/payouts/page.tsx": "773cfd4ddd49cdcc56bf5f022ad434c149b73660",
+        "(deeplink)/deeplink/[domain]/[[...key]]/page.tsx": "889363900311d2926ad20f238851a114c6c225b8"
+      }
+    },
+    {
+      "head": "23d39b96568c99f93b2e94d551263f548cc04ea5",
+      "time": "2026-06-10T02:42:52Z",
+      "headline": "Personalize partner network invitations",
+      "summary": "Program managers could preview and edit the subject, heading and message before inviting someone from the Dub Partner Network.",
+      "goal": "invite",
+      "journey": "expand",
+      "also": [],
+      "question": "If a manager invites a second partner, does the greeting use the right name?",
+      "reason": "A reused invitation can address the wrong person.",
+      "evidence": {
+        "app/app.dub.co/(dashboard)/[slug]/(ee)/program/partners/invite-network-partner-sheet.tsx": "6a0c086eb077fbac4ed0497fcc3048f42345d8dc",
+        "lib/actions/partners/invite-partner-from-network.ts": "d84dd15b848f1dadb60ce1a5a11260c1d6a194ba"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/fraud/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/fraud/resolved/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "464b3680113dfd0ad4abe5a0a13ed403128860da",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "4af66beb717379a5292d7b5ec224847f267990bc",
+        "(dashboard)/[slug]/(ee)/program/risks/page.tsx": "6786851c043b9e3a4227b9fb51a8b5e43302e72e",
+        "(dashboard)/[slug]/(ee)/program/risks/resolved/page.tsx": "ecd0c1312bcb55845b4ebab18a78e4e947021110"
+      },
+      "example": {
+        "id": "d",
+        "label": "Try a partner invitation"
+      }
+    },
+    {
+      "head": "8df1d48a4c291ce7bef01cfd7689367c5e461308",
+      "time": "2026-06-30T08:39:39Z",
+      "headline": "Explain why a workspace invite failed",
+      "summary": "Invited teammates could see the specific reason Dub gave for rejecting their attempt to join, such as already being a member.",
+      "goal": "team",
+      "journey": "join",
+      "also": [],
+      "question": "Can an existing member open the workspace directly from that message?",
+      "reason": "A failed invitation can block someone who already has access.",
+      "evidence": {
+        "app/app.dub.co/(invites)/[slug]/invite/accept-invite-button.tsx": "d16f6b1a1a59ce91c33db125b39800e412a96515",
+        "app/api/workspaces/[idOrSlug]/invites/accept/route.ts": "cc430e2f23b1f32288f4449343d0dc2f400dcd82"
+      },
+      "pages": {
+        "(auth)/auth/confirm-email-change/[token]/page.tsx": "1d99a882a278d470615f38882632b1a94cd15bb7",
+        "(auth)/auth/reset-password/[token]/page.tsx": "b30864151c5bf44f776dd5bcb6432ace26507250",
+        "(auth)/auth/saml/page.tsx": "4c4d1cbaa9ecf44c8238d152f5dfd064a7a55ff1",
+        "(auth)/forgot-password/page.tsx": "761c1e39aee4fade22808d66efd8994c1f60f8cf",
+        "(auth)/invites/[code]/page.tsx": "c0d2dfd9bd90cb115232968cd6ab0f5903339666",
+        "(auth)/login/page.tsx": "f4e5fde6c67c173770d8cb9dcee6e035ebbde242",
+        "(auth)/register/page.tsx": "bd5f5c2a3cdfc8d715ac30c68928704436d00ed1",
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/page.tsx": "4c9eacca0de17001c06ad53e6ab3971331b4ff55",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "80704276aa0da0be569c9fee0f6484c01e7839d7",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "0a7eb7da4b6131ff6c94701c3aead090c30b0534",
+        "(dashboard)/[slug]/(ee)/program/risks/page.tsx": "3607b48b4fb8730d798d5fdb965dbd8e3d82b9d8",
+        "(dashboard)/[slug]/(ee)/program/risks/resolved/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "50a5160b7dde9c53b53d096bc4e488eae560f355",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "46c6fffdc30ae80c4feb63b84473f722c59ef228",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/manage/page.tsx": "1b07747124d2a32164744fbb868653ed8c05df11",
+        "(dashboard)/[slug]/(ee)/settings/integrations/[integrationSlug]/page.tsx": "d3444b8b261783ccd96920d1fe0bf68165b2822a",
+        "(dashboard)/[slug]/(ee)/settings/integrations/enabled/page.tsx": "d44005529fc05836cfe5895973db3e54869d2235",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "5ece4782411d67011cf8d187d8b8bd6558fd797e",
+        "(deeplink)/deeplink/[domain]/[[...key]]/page.tsx": "4d4c7aa00cba953c59f6356cb88c8edcf8647e4a",
+        "(invites)/[slug]/invite/page.tsx": "91522261d8457de636f9307336cb1d4f9deb97c5",
+        "(onboarding)/onboarding/(steps)/program/page.tsx": "e590d74bf69862326e0fbb9a077e73c9804ffc38",
+        "(onboarding)/onboarding/(steps)/success/page.tsx": "8c6e0250b4e140b30f7ccbf98c997c2663369db4",
+        "(share)/share/[dashboardId]/page.tsx": "74668d155c1525bddf0b381c5d83557a6e7e48f3",
+        "(dashboard)/[slug]/(ee)/program/risks/(archive)/expired/page.tsx": "de2bd8789e403da88e5872591c3f563bd1820068",
+        "(dashboard)/[slug]/(ee)/program/risks/(archive)/resolved/page.tsx": "a4088a5c31ddd9fd3f0e8f43abc9ec0a1ed3a288"
+      }
+    },
+    {
+      "head": "6202a4b57dea4883b6be5d8608f50f4cfbb33b9f",
+      "time": "2026-07-01T05:46:43Z",
+      "headline": "Keep reports in the selected product",
+      "summary": "Teams could switch between Analytics and Events inside Links or Partners, with Partners reports filtered to the workspace’s program.",
+      "goal": "clicks",
+      "journey": "measure",
+      "also": [
+        "reports"
+      ],
+      "question": "Can someone opening an old analytics bookmark tell which product the report covers?",
+      "reason": "A report from the wrong product can change the team’s conclusions.",
+      "evidence": {
+        "ui/analytics/toggle.tsx": "8667dc965558a1654e503caffd99a89a3af493e7",
+        "ui/analytics/use-analytics-query.tsx": "03b394e9b2a4554e7df39b0157713df3f605314f"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/customers/[customerId]/earnings/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/customers/[customerId]/sales/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/customers/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/events/page.tsx": null,
+        "(dashboard)/[slug]/analytics/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/links/customers/[customerId]/earnings/page.tsx": "effdf5c3a79f575279c680a1d21f1350722922bd",
+        "(dashboard)/[slug]/(ee)/links/customers/[customerId]/sales/page.tsx": "ac5fddcb5cd786ba5c65f77d0a2d008ba6634a78",
+        "(dashboard)/[slug]/(ee)/links/customers/page.tsx": "fbb95e61510c1c190e3496d7d777a4be62770ea9",
+        "(dashboard)/[slug]/(ee)/links/events/page.tsx": "0f3b49dd25eebd379bb17de324e9cabfec4e2172",
+        "(dashboard)/[slug]/(ee)/program/events/page.tsx": "4709206fae082c56911a5851e287f3f0ac700540",
+        "(dashboard)/[slug]/links/analytics/page.tsx": "09c450cb4ebb6783a55f6681040533ae0ac1e1c8"
+      }
+    },
+    {
+      "head": "ed230ca4ef176f59c74ba3271701bb186eeea654",
+      "time": "2026-07-23T01:59:53Z",
+      "headline": "Retry an unpaid subscription invoice",
+      "summary": "People with billing access could use the sidebar’s payment warning to retry payment on an open subscription invoice.",
+      "goal": "payment",
+      "journey": "recover",
+      "also": [],
+      "question": "If several invoices are open, can people tell which one they are paying?",
+      "reason": "Paying an unexpected invoice could leave access blocked.",
+      "evidence": {
+        "ui/layout/sidebar/sidebar-usage.tsx": "d13e07a1569117f1c10e54331596af77a68f3d8d",
+        "app/api/workspaces/[idOrSlug]/billing/retry-payment/route.ts": "174da912a4e5494a21924de2ab1e48d93d7a104e"
+      },
+      "pages": {
+        "(auth)/auth/confirm-email-change/[token]/page.tsx": "63353fe27a87784572c2298d0599b7473c999108",
+        "(auth)/login/page.tsx": null,
+        "(auth)/register/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/customers/[customerId]/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "11256da1407ad8a6d65a798407abc41a3a82fab1",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "635e833b695d28eae348c4490a225ed4194c9ad2",
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "0736575ed67615444736eefdc5ec13bf457aebcb",
+        "(dashboard)/[slug]/(ee)/settings/billing/page.tsx": "f33d7475566cabde5f6940843428ff78af87f69c",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "67064e227a967965612d994e798d17070955a1e1",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "6743ad190b834ef7c425bb961e2a1dbb5dba5333",
+        "(dashboard)/[slug]/(ee)/settings/webhooks/new/page.tsx": "cc93d00cad73a62546e4366aa63929bedac02af6",
+        "(invites)/[slug]/invite/page.tsx": "fc3b39b3d40929baa0ed568c1c95888ee35ce50e",
+        "(onboarding)/onboarding/(steps)/domain/register/page.tsx": "368621a2fd489c80100ae51fb49897983fd1a3ae",
+        "(onboarding)/onboarding/(steps)/domain/subdomain/page.tsx": "abbf548f3e25e834ef56d910b6134ac8d42310ca",
+        "(auth-marketing)/login/page.tsx": "f4e5fde6c67c173770d8cb9dcee6e035ebbde242",
+        "(auth-marketing)/register/page.tsx": "bd5f5c2a3cdfc8d715ac30c68928704436d00ed1"
+      },
+      "example": {
+        "id": "e",
+        "label": "Try payment recovery"
+      }
+    },
+    {
+      "head": "b7e34fa2f9ab75884801bf284fef779253c53264",
+      "time": "2026-08-14T22:41:02Z",
+      "headline": "Required fields in partner setup",
+      "summary": "People setting up a program could spot required details such as the company logo, destination address and reward type by their red asterisks.",
+      "goal": "program",
+      "journey": "expand",
+      "also": [],
+      "question": "Can someone using a phone tell which missing detail is blocking the next step?",
+      "reason": "An unexplained required field can stall a launch.",
+      "evidence": {
+        "app/app.dub.co/(onboarding)/onboarding/(steps)/program/form.tsx": "98b13212dfb73da96b5dce8a9b0ffe2cb5049b7f",
+        "app/app.dub.co/(onboarding)/onboarding/(steps)/program/reward/form.tsx": "bd9746061273baefa01eb78a3cf371d1e403f8b7"
+      },
+      "pages": {
+        "(auth)/auth/confirm-email-change/[token]/page.tsx": "0ec569e1f75db87bb38dd773845a8267b8e0cbfa",
+        "(auth)/oauth/authorize/page.tsx": "f80f079e72591b2e95bb350d8a977719fd3dc322",
+        "(dashboard)/[slug]/(ee)/program/commissions/[commissionId]/page.tsx": "0483f43e527cca3bb681b771d009c28523204dbf",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/page.tsx": "49ef6c45d9fe0db1e6b40f9510e67a3514546e80",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "dc36b364fa6ed8b5aebe7f7da394162cef527a62",
+        "(dashboard)/[slug]/(ee)/settings/billing/invoices/page.tsx": "73a1fe606eebf1bba364bdcd045cd0080e73decc",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "3f45176b4e3ec3614ee0dff2ac83c35aa1d46e91",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "9ceb07c1b536346593181e38e848440e005d4a21"
+      }
+    },
+    {
+      "head": "f3664e33ab5814168250032aa714b745bcc9a5de",
+      "time": "2026-09-11T04:13:46Z",
+      "headline": "Cancellation requires a written reason",
+      "summary": "Customers would need to choose a reason and enter a comment before scheduling cancellation at the end of their billing period.",
+      "goal": "cancel",
+      "journey": "leave",
+      "also": [],
+      "question": "What happens if someone wants to cancel without writing a comment?",
+      "reason": "A mandatory comment can block cancellation.",
+      "evidence": {
+        "ui/modals/cancel-subscription-modal.tsx": "d470a372778f5f811cd45e92a69f7dc18c615106",
+        "app/api/workspaces/[idOrSlug]/billing/cancel/route.ts": "910678e0510624cfc21c15695d195c3a4e129c02"
+      },
+      "pages": {
+        "(auth)/oauth/authorize/page.tsx": "b892c74e588ea9fdcfe50fb8c640125310431290",
+        "(dashboard)/[slug]/(ee)/links/customers/[customerId]/earnings/page.tsx": "6c9a612a2dd3742f827f20647cd3e2da1e05f8ea",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/rewards/page.tsx": "cfbcaead3ed3686c3adddf4ec278ab543d067db5",
+        "(dashboard)/[slug]/(ee)/settings/billing/upgrade/page.tsx": "3f691e2d9d323e9259210f72fcf61293e8a82c5e",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "5bd50fd15c8b6f991fad5b4b579cac01f011119f",
+        "(dashboard)/[slug]/(ee)/settings/tracking/page.tsx": "e8eb48aa8f04ccd86e1dd4bc6e26d8c92e1f07e7",
+        "(onboarding)/onboarding/(steps)/domain/custom/page.tsx": "f77d83be2c260123a28f46813e440840a36f4269",
+        "(onboarding)/onboarding/(steps)/domain/page.tsx": "f638e0ad94e6a01480a11e10d39c026f2e2dff87",
+        "(onboarding)/onboarding/(steps)/plan/page.tsx": "80ea0ffac91ac3b0a6c6222930986f8a8a6bde76",
+        "(onboarding)/onboarding/(steps)/products/page.tsx": "9234a64eda799e4ca2137ad73bf85db251d7f08e",
+        "(onboarding)/onboarding/(steps)/program/reward/page.tsx": "a1d045f1b84690fc5c55024cc23d88de5e492a84",
+        "(onboarding)/onboarding/(steps)/workspace/page.tsx": "79ec5648a20f401c328a9abf7f5d5fbc4ee17ce7",
+        "(onboarding)/onboarding/welcome/page.tsx": "7e5d7ba766ac1021f35fbe4a746c9537c7e31ccb",
+        "marketplace/[[...segments]]/page.tsx": "04d0724d8947fa1f411a7060a1550ea09f421626"
+      },
+      "example": {
+        "id": "f",
+        "label": "Follow a scheduled cancellation"
+      }
+    },
+    {
+      "head": "1ab7786c19e6bcb2b35ac5317622c19d382dcac0",
+      "time": "2026-09-30T01:54:05Z",
+      "headline": "Payout totals appear in Billing",
+      "summary": "Teams can see monthly payout totals in Billing. These include invoices that are still processing.",
+      "goal": "payment",
+      "journey": "settle",
+      "also": [
+        "payout"
+      ],
+      "question": "Will people read “Payouts Sent” as money their partners have already received?",
+      "reason": "A processing payment may still fail.",
+      "evidence": {
+        "app/app.dub.co/(dashboard)/[slug]/(ee)/settings/billing/usage-chart.tsx": "6351a7d0a8f12455af456ce0b4ccf49ca7573e11",
+        "lib/api/payouts/get-payouts-timeseries.ts": "2aa13c413c8164ce42cc70271461e134a3aef117"
+      },
+      "pages": {
+        "(auth)/oauth/authorize/page.tsx": "f47b64a6f708567468f1600e286fd212789526d2",
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/leads/page.tsx": null,
+        "(dashboard)/[slug]/(ee)/program/customers/(index)/page.tsx": "c4f6c6ad0dd97a7705624cb662e39e800aa878b9",
+        "(dashboard)/[slug]/(ee)/program/groups/[groupSlug]/rewards/page.tsx": "65ee464626ffb706f6387a64947868b3172858a2",
+        "(dashboard)/[slug]/(ee)/program/partners/[partnerId]/links/page.tsx": "ac0813af7ffeb89fe6933a852c6627ffa827c236",
+        "(dashboard)/[slug]/(ee)/settings/members/page.tsx": "da5a8f34f26c8dd2e7b11bb9e5e100476bfda6d3",
+        "(dashboard)/[slug]/(ee)/settings/tokens/page.tsx": "3cdd8b5dce519aa6937cd396efd960336cea2ac2",
+        "(deeplink)/deeplink/[domain]/[[...key]]/page.tsx": "cecaa6a72183242429c7edd091906434e59209d8",
+        "(dashboard)/[slug]/(ee)/program/leads/page.tsx": "fdc6ea49bba2ee57f72c7993159ff6fa6235a739"
+      },
+      "example": {
+        "id": "f",
+        "label": "Settle partner earnings"
+      }
+    },
+    {
+      "head": "92d6115c5a9b3be4e70bf0fca2063356dcde2428",
+      "time": "2026-10-06T17:07:57Z",
+      "headline": "Cancel with an overdue invoice",
+      "summary": "The billing API now allows cancellation with an overdue invoice. The screen still needs a check.",
+      "goal": "cancel",
+      "journey": "leave",
+      "also": [],
+      "question": "Can an owner find Cancel while a payment warning is showing?",
+      "reason": "An owner could be stuck renewing while an invoice is unpaid.",
+      "evidence": {
+        "app/api/workspaces/[idOrSlug]/billing/cancel/route.ts": "b49e0058c86d002112ff9a80476f6778a03d0aff"
+      },
+      "pages": {
+        "(dashboard)/[slug]/(ee)/program/partners/applications/page.tsx": "c09d004bce55e3004aaf3e3c3bdfd31cc103e928",
+        "(dashboard)/[slug]/(ee)/program/partners/applications/rejected/page.tsx": "644c7ea745e42b3cc5c2e5df0f0b9d2fdd3b9a1d",
+        "(dashboard)/[slug]/(ee)/program/payouts/[payoutId]/page.tsx": "0f4f10f38aaca4c2eaf74f2d56f12ed3850a0cae",
+        "(dashboard)/[slug]/(ee)/program/risks/page.tsx": "83d3a66331a6082b51edd680e30b6f4d5e17b140",
+        "(onboarding)/onboarding/welcome/page.tsx": null,
+        "(share)/share/[dashboardId]/page.tsx": "04fe20dc3c8a2251a3d263a5bb0f6b23f8a96357",
+        "(dashboard)/[slug]/(ee)/program/partners/applications/approved/page.tsx": "fd9237f5e0b417400613bbc2f2fbf78cc42cd4a7",
+        "(onboarding)/onboarding/(steps)/welcome/page.tsx": "a4c8491951ed46eff3e341e3880dcb88938bcdd1",
+        "(onboarding)/workspaces/page.tsx": "fa6aa1da15af5bd2b5ba48e60abdeaee572c2b05"
+      },
+      "example": {
+        "id": "e",
+        "label": "Test an overdue account"
+      }
+    }
+  ]
+}

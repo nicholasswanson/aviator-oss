@@ -177,7 +177,7 @@ export function programModel(){
   }
   function portable(p,w){
     return {version:1,project:p.name,revision:p.head,journeys:w.routes||[],...(w.productAreas?{productAreas:w.productAreas}:{}),goals:areas(p,w).filter(x=>x.kind==='defined'||w.productAreas?.some(g=>g.goals.includes(x.id))||w.routes?.some(j=>j.stages.some(s=>s.goal===x.id))||w.programs.some(a=>a.scope.includes(x.id))).map(x=>({
-      id:x.id,name:x.name,...(x.topic?{topic:x.topic}:{}),outcome:x.outcome||x.name,questions:x.questions||[],sources:x.sources||[],surfaces:x.surfaces})),
+      id:x.id,name:x.name,...(x.topic?{topic:x.topic}:{}),outcome:x.outcome||x.name,questions:x.questions||[],sources:x.sources||[],...(p.edition==null?{surfaces:x.surfaces}:{screenFiles:x.pages.map(s=>s.file),surfaces:[]})})),
       programs:w.programs.filter(a=>!a.closed).map(a=>({name:a.name,objective:a.objective,criteria:a.criteria,scope:a.scope,tasks:a.tasks.filter(t=>t.status==='queued').map(t=>t.question?{prompt:t.prompt,question:t.question}:t.prompt)}))}
   }
   return {areas,productAreas,validateAreas,blank,change,brief,find,definition,portable}

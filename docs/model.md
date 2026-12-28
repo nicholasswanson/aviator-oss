@@ -61,3 +61,7 @@ For a dated snapshot, supply a `period` path on the project in the workspace con
 A publication receipt is supplied by the operator. Aviator does not authenticate it with a hosting service. An explicit snapshot can include private revision and deployment information. Review its contents before sharing. A default export excludes saved program state and the extended log. An explicitly supplied proposal can include cited revision IDs and the associated source paths.
 
 A manual branch with no edits is only prepared. Once changes appear it represents work in progress, without making a claim about an agent process. An automatic run has its own status. Acceptance records a human review on a specific branch. A changed base, lost checkout or outdated proof calls for another look. Track the actual release separately. The path timeline replays discovery snapshots while current program decisions remain in force.
+
+## Versioned product history
+
+A workspace with an explicit `editions` document uses [checkpoint playback](product-history.md). Rebuild the route inventory by applying file deltas through the selected commit. Apply the workflow definitions available by that index. The selected change has its own code evidence. Customer events have a separate day cutoff. Lab branches are visible at the last checkpoint only. Historical plans are keyed by revision. The rolling change window and action-path timeline keep their existing behavior for ordinary projects.

@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {parseArgs} from 'node:util'
+import {buildEditions} from './src/editions.mjs'
 import {preview, geometryScript} from './src/preview.mjs'
 import {activityLog,periodSource} from './src/period.mjs'
 import {mapWithAgent,applyMap,storeMap} from './src/mapping.mjs'
@@ -32,6 +33,10 @@ function load(){
   if (!specs?.length||file&&roots.length)throw new Error('Supply repo directories or a workspace with projects')
   const projects=specs.map(s=>{
     const dir=file?path.dirname(file):process.cwd(),root=path.resolve(dir,s.root||'.')
+    if(s.editions){
+      if(!['scan','export'].includes(action)||values.timeline||values.snapshots)throw Error('Historical workspaces support scan and export. Use a checkout for agent runs and path capture.')
+      return buildEditions(json(path.resolve(dir,s.editions)))
+    }
     const p=run(s,dir,{onlyDiscovery:action==='discover'})
     if(s.example&&['export','serve'].includes(action))p.example=json(path.resolve(dir,s.example))
     targets.set(p.id,root)
@@ -77,9 +82,9 @@ const asset=name=>readFileSync(new URL('./web/'+name,import.meta.url),'utf8')
 function render(data,live=false){
   const payload=JSON.stringify({...data,live,...(live?{token}:{})}).replaceAll('<','\\u003c')
   const blocks = {
-    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css'),
+    '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css')+'\n'+asset('editions.css'),
     '<!--SNAPSHOT-->': preview(data),
-    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js'))+'\n'+asset('app.js')+'\n})()',
+    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('editions.js').replace('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js')+'\n'+asset('playback.js'))+'\n'+asset('app.js')+'\n})()',
     '/*PAYLOAD*/': payload
   }
   return asset('index.html').replace(/<!--SNAPSHOT-->|\/\*(?:STYLES|SCRIPT|PAYLOAD)\*\//g, key=>blocks[key])

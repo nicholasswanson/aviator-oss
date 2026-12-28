@@ -4,13 +4,15 @@ Aviator is an open source, local workspace for leading product changes across a 
 
 Product opens on a spatial map of familiar product areas. Each workflow has one home. Open an area for its changes, current work and review questions. Choose the journey count to see the paths that use these workflows, then follow a path across the product. The global toolbar also gives you direct access to all journeys, programs, history and search.
 
-A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The hosted demo shows a clearly labeled example week. [See the map's 30-second test and its limits](docs/area-test.md).
+A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The [hosted case study](docs/product-history.md) reconstructs 18 selected Dub commits and lets you try seven fictional customer histories. [See the map's 30-second test and its limits](docs/area-test.md).
 
 [Try the interactive demo](https://aviator-oss.vercel.app/) · [Read the experiment results](docs/experiments.md) · [See the decision log](DECISIONS.md)
 
 ## Try the example
 
-Open the hosted demo. A florist fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 journeys** to see where the same stock decision affects both kinds of order. Choose **Stem supply** and **Open interface** to try it.
+Start with [Billing](https://aviator-oss.vercel.app/?area=billing). Open the green change note to see what a customer with an overdue invoice can do. Tap the date for source evidence and a simulated comparison. Scrub back to April 17, then move one checkpoint forward to watch Free trial appear. **Customers** follows fictional workspaces over time. **Programs** lets you compare five isolated sandbox experiments with their baselines and start a follow-up. On a phone, use the people and folder icons. Public commits show code changes. The simulator supplies all customer behavior.
+
+The product picker also includes a florist that fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 journeys** to see where the same stock decision affects both kinds of order. Choose **Stem supply** and **Open interface** to try it.
 
 Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Open the central product node to edit area names and membership. In an area, select a workflow for screens and code. Use **Workspace → New program** to start with the current scope or **Programs → Select on map** to combine several areas. A shared workflow counts once.
 
@@ -180,7 +182,7 @@ npm run build
 npm run site
 ```
 
-The site command builds only the neutral examples into `dist/public`. Publish just that folder if you host your own example.
+The site command builds the public historical case study, synthetic lab and earlier examples into `dist/public`. Serve just that folder over HTTP. See [Product history](docs/product-history.md) for capture, replay, limits and test results.
 
 The tests exercise source indexing, model continuity, Git history, stale evidence, serialization, layouts and UI state using a small browser-interface harness. The harness does not cover visual rendering in a full browser.
 

@@ -1,0 +1,32 @@
+[
+  {
+    "id":"notice","name":"Show payment options together","scope":["payment","cancel"],"workspace":"e","date":"2026-10-06","tests":4,
+    "result":"An owner can retry payment or cancel from the same warning. Members see who to contact.",
+    "check":"Compare both views. A member must never see an owner’s billing actions.",
+    "conflicts":[]
+  },
+  {
+    "id":"payout","name":"Protect partner earnings","scope":["commission","payout","cancel"],"workspace":"f","date":"2026-10-06","tests":3,
+    "result":"After expiry, an owner can review and pay the outstanding $80 once. A balance change invalidates the review.",
+    "check":"Pay the outstanding balance once after expiry. Never allow a second confirmation or new earnings.",
+    "conflicts":["pause","trial"]
+  },
+  {
+    "id":"trial","name":"Make the end of a trial explicit","scope":["trial","upgrade","cancel"],"workspace":"c","date":"2026-05-04","tests":4,
+    "result":"In the final three days, an owner can pay now or let the workspace return to Free. A scheduled cancellation blocks the upgrade.",
+    "check":"Test both choices and the no-action case. The trial lasts 14 days in this experiment.",
+    "conflicts":["pause","payout"]
+  },
+  {
+    "id":"invite","name":"Shorten invited onboarding","scope":["team","login"],"workspace":"c","date":"2026-04-25","tests":3,
+    "result":"An invited teammate can join while signed in without receiving the owner’s billing controls.",
+    "check":"Use the invited session to join. Verify the owner session is preserved and the teammate cannot manage billing.",
+    "conflicts":[]
+  },
+  {
+    "id":"pause","name":"Offer a pause before cancellation","scope":["cancel","return","commission"],"workspace":"c","date":"2026-10-06","tests":4,
+    "result":"A paid owner can pause for a month or schedule cancellation. Overdue invoices and outstanding commissions block a pause.",
+    "check":"Keep cancellation available during a pause and show when billing resumes. Confirm both balance restrictions.",
+    "conflicts":["payout","trial"]
+  }
+]

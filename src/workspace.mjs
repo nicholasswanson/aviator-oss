@@ -50,7 +50,18 @@ function update(root,p,m,expected){
       for(const d of value.goals){
         if(ids.has(d.id)||typeof d.id!=='string')throw Error('Each goal needs a distinct ID.')
         const match=model.areas(p,next).find(x=>x.id===d.id)
-        next=apply(next,{...d,type:'goal',id:match?.id})
+        let surfaces=d.surfaces
+        // A historical route inventory and a local parser can use different
+        // screen IDs. Resolve by exact file only after checking the revision.
+        if(d.screenFiles){
+          if(!Array.isArray(d.screenFiles)||d.screenFiles.length>200||d.surfaces?.length)throw Error('Ambiguous imported screen list.')
+          surfaces=d.screenFiles.map(file=>{
+            const hits=p.overview.surfaces.filter(s=>s.file===file)
+            if(hits.length!==1)throw Error('Recheck missing or ambiguous screen files before importing.')
+            return hits[0].id
+          })
+        }
+        next=apply(next,{...d,surfaces,type:'goal',id:match?.id})
         ids.set(d.id,next.definitions.at(-1).id)
       }
       if(value.productAreas){

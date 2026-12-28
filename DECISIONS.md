@@ -48,3 +48,11 @@
 - Make a click reveal the evidence for that area. Use its journey count to follow an end-to-end path across areas. Keep a global index for direct access.
 - Icons alone confused a change with a review. Keep one-word states on the nodes. Show full notes only after selection. Treat questions and requested decisions separately.
 - Keep the date slider visible at bottom center at the latest known day. Moving it filters historical changes. Tracked work and outstanding reviews retain their current status. Keep search and navigation in the toolbar and put program creation in the menu.
+
+## 0.6 • Historical product maps
+
+- Keep product areas stable while customer journeys overlap. Restore each revision's workflow availability, evidence, customer cutoff and plan. Keep the rolling window for ordinary local checkouts.
+- Capture the source tree independently from the interpretation of a change. A cancellation rule moved without a visible page change. File churn alone would have missed its consequence.
+- Keep the actual Git record, simulated customers and tested sandbox proposals separately labeled. An outstanding balance survives subscription expiry in the simulation.
+- Check concurrent edits against one another. Three pairs of independently passing proposals conflicted in the billing model. Show the affected proposals and offer the operator a follow-up program.
+- Save historical plans at the viewed revision. Resolve exact screen paths on import and stop on ambiguous matches. See the [experiment record](docs/product-history.md).

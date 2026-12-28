@@ -5,7 +5,7 @@ function startOverview(){
   let current=data.projects[0].id,p,w,areas,watchTask='',lens='product',error='',moving,shifted=false,layout={}
   const memory=new Map()
   const stamp=()=>new Date().toISOString()
-  const localKey=()=> 'aviator.planning.1.'+current
+  const localKey=()=> 'aviator.planning.1.'+current+(p?.edition!=null?'.'+p.head:'')
   const read=(key,blank)=>{try{return JSON.parse(localStorage.getItem(key))||blank}catch{return blank}}
   const saveLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{error='Only stored in this tab. Export a copy before leaving.'}}
   const btn=(label,action,id='',cls='ov-light',attrs='')=>'<button type="button" class="'+cls+'" data-do="'+action+'" data-key="'+html(id)+'" '+attrs+'>'+html(label)+'</button>'
@@ -51,7 +51,12 @@ function startOverview(){
   function loadPlan(){
     p=data.projects.find(x=>x.id===current)||data.projects[0]
     current=p.id
-    w=data.live?p.plan:(memory.get(current)||read(localKey(),M.blank()))
+    book=p.editions
+    if(book){
+      if(!Number.isInteger(at)||at<0||at>=book.frames.length)at=book.frames.length-1
+      p=editionAt(book,at,M)
+    }
+    w=data.live?p.plan:(memory.get(localKey())||read(localKey(),M.blank()))
     areas=M.areas(p,w)
     layout=read(localKey()+'.layout',{})
   }
@@ -130,7 +135,7 @@ function startOverview(){
     if(lens==='product'){
       root.innerHTML=landing(nav)
       mountMap()
-      $('ov-project').onchange=e=>{current=e.target.value;focus='';areaId='';daysBack=0;span=7;resetTools();error='';home()}
+      $('ov-project').onchange=e=>{current=e.target.value;at=null;focus='';areaId='';daysBack=0;span=7;resetTools();error='';home()}
       return
     }
     const tools=flex(btn('＋ Goal','goal','','border'))
@@ -159,7 +164,7 @@ function startOverview(){
       '<div class="ov-section">'+flex('<h3>Map quality</h3>'+btn('Refine →','mapping'),'ov-between')+sub(areas.filter(x=>x.stale).length?stat(areas.filter(x=>x.stale).length,'goal')+' need a fresh look.':kind==='Agent proposals'?'Goals reflect an agent’s reading of the source. Verify them against the product.':kind==='Source suggestions'?'Suggested goals come from screen names and local source. Check them before directing work.':'Review the evidence when your product changes.')+
       '<div class="ov-scope">'+html(p.scope)+' · '+html(short(p.head))+'</div></div></div>'
     root.innerHTML=nav+(error?issue(error):'')+'<div class="ov-layout">'+map+sidebar+'</div>'
-    $('ov-project').onchange=e=>{current=e.target.value;focus='';areaId='';daysBack=0;span=7;lens='product';error='';home()}
+    $('ov-project').onchange=e=>{current=e.target.value;at=null;focus='';areaId='';daysBack=0;span=7;lens='product';error='';home()}
   }
   function changeRow(r){
     const files=r.files?.map?.(v=>typeof v==='string'?v:v.file)||r.touched||[]
@@ -187,12 +192,12 @@ function startOverview(){
       title('Screens in scope')+pick('surfaces',surfaces,d?.surfaces||[])+
       '<details><summary>Source files</summary>'+pick('sources',Object.keys(p.imports).map(f=>({id:f,name:f})),d?.sources||[])+'</details>','Save goal'))
   }
-  function newProgram(d,a){
+  function newProgram(d,a,seed={}){
     if(!areas.length)return show('Define the scope',sub('First, anchor a goal to a screen or source file.')+btn('Define a goal','goal','','primary'))
-    show(a?'Edit program':'New program',form('program',a?.id,field('Program name','name',a?.name,'text','Make it easier to change plans')+
-      field('Outcome','objective',a?.objective,'textarea','Who benefits and what should change for them?')+
+    show(a?'Edit program':'New program',form('program',a?.id,(book?sub('Pinned to '+displayDate(at)+' · '+short(p.head)+' · saved on this device'):'')+field('Program name','name',a?.name||seed.name,'text','Make it easier to change plans')+
+      field('Outcome','objective',a?.objective||seed.objective,'textarea','Who benefits and what should change for them?')+
       title('Goals in scope')+pick('scope',areas,a?.scope||(Array.isArray(d)?d:d?[d]:[]))+
-      field('How will you know it worked?','criteria',a?.criteria,'textarea','Describe a successful outcome and a case that must not break.'),a?'Save program':'Create program'))
+      field('How will you know it worked?','criteria',a?.criteria||seed.criteria,'textarea','Describe a successful outcome and a case that must not break.'),a?'Save program':'Create program'))
   }
   function openProgram(a){
     const n=tasks(a).filter(t=>t.status==='accepted').length
@@ -226,6 +231,7 @@ function startOverview(){
     show(d.name,flex(title(({proposed:'Agent proposal',suggested:'Source suggestion',defined:'Defined goal',unresolved:'Needs relinking'})[d.kind])+btn('Edit goal','goal',d.id),'ov-between')+
       (d.stale?issue('Source changed or is missing. Recheck this goal’s scope.'):'')+para(d.outcome||'Does this grouping describe a real user goal? Refine its name and outcome as you learn.')+
       flex(btn('Start program','new',d.id,'primary')+btn('Select on map','selectScope',d.id,'border')+btn('Map with agent','mapping'))+
+      (book?contextButtons([d.id]):'')+
       (owner?flex(btn(owner.name+' area','productArea',owner.id)): '')+
       (related.length?title('Related journeys')+many(related,j=>btn(j.name,'journey',j.id,'ov-entry')):'')+
       many(match(d.id),programRow)+
@@ -309,6 +315,7 @@ function startOverview(){
     }catch(e){$('ov-error').textContent=e.message}
   }
   function handle(action,k){
+    if(book&&playbackAction(action,k))return
     if(toggleScope(action,k))return
     landscapeAction(action,k)
     if(action==='dismiss')sheet.close()
@@ -423,7 +430,7 @@ function startOverview(){
         const stored=read(localKey(),null)
         if(stored&&stored.seq>w.seq)throw Error('Another tab changed this plan. Reload before saving.')
         w=M.change(p,w,m,key,stamp())
-        memory.set(current,w)
+        memory.set(localKey(),w)
         saveLocal(localKey(),w)
       }
       if(type==='organize'){focus='';areaId='';lens='product'}
@@ -490,5 +497,13 @@ function startOverview(){
     const el=$('ov-status')
     if(el){el.textContent=problem?'Refresh failed':'';el.className=problem?'live problem':''}
   }
-  home()
+  if(data.projects[0].editions){
+    const params=new URLSearchParams(location.search),date=params.get('at')
+    if(date)at=Math.max(0,data.projects[0].editions.frames.findLastIndex(x=>x.time.slice(0,10)<=date))
+    home()
+    if(params.get('area')&&areaBy(params.get('area')))handle('productArea',params.get('area'))
+    if(params.get('view')==='customers')customerPanel()
+    if(params.get('view')==='changes')editionPanel()
+    if(params.get('view')==='programs')mapAction('programs','')
+  }else home()
 }

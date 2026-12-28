@@ -1,6 +1,6 @@
 // The product canvas owns a camera. Inspection and task editing use the same
 // plan, evidence and dialogs as Code and Custom.
-  let account,focus='',span=7,daysBack=0
+  let book,at,account,focus='',span=7,daysBack=0
   let selection=null,areaId='',portfolio=[]
   const views=new Map()
   function resetTools(){
@@ -11,6 +11,7 @@
   let cam=identity(),bounds,space='',mapData,container,cameraLayer,observer
   const pointers=new Map()
   const symbols={
+    people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4a4 4 0 0 1 0 7.5 M17 15a5 5 0 0 1 5 5v1',
     fit:'M3 9V4h5 M16 4h5v5 M21 15v5h-5 M8 20H3v-5 M8 12h8 M12 8v8',
     minus:'M5 12h14',plus:'M5 12h14 M12 5v14',
     search:'M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
@@ -43,10 +44,10 @@
   const areaBy=k=>portfolio.find(a=>a.id===k)
   function toolbar(brand){
     const modes='<div class="mp-mode">'+many(['product','code','custom'],k=>btn(k[0].toUpperCase()+k.slice(1),'lens',k,'','aria-pressed="'+(k===lens)+'"'))+'</div>'
-    const actionBar=tool('layers','allRoutes','Journeys','',true)+tool('box','programs','Programs','',true)+
+    const actionBar=(book?tool('people','customers','Customers','',true):'')+tool('layers','allRoutes','Journeys','',true)+tool('box','programs','Programs','',true)+
       tool('time',p.timeline?'detail':'history',p.timeline?'Paths & history':'Changes')+tool('search','find','Search map')+
       tool('menu','menu','Workspace')
-    return '<div class="ov-bar mp-global"><div class="mp-brand">'+brand+'</div>'+modes+
+    return '<div class="ov-bar mp-global'+(book?' has-book':'')+'"><div class="mp-brand">'+brand+'</div>'+modes+
       tool('down','views',lens[0].toUpperCase()+lens.slice(1),'',true,'mp-switch')+
       '<div class="mp-actions">'+actionBar+'</div><span role="status" id="ov-status"></span></div>'
   }
@@ -55,6 +56,7 @@
     return r.date(r.through)+(r.live&&!r.source.asOf&&!daysBack?' · Now':'')
   }
   function timelineBar(){
+    if(book)return editionBar()
     const r=account
     const start=span?r.date(r.start):'Since review'
     const cal=tool('time','period','Change window')
@@ -81,7 +83,7 @@
     const inspect=focus?tool('layers','journeyInfo','Journey details',focus,true):
       a?a.journeys.length?tool('layers','index',stat(a.journeys.length,'journey'),'',true):tool('layers','areaInfo','Workflows',a.id,true):''
     const top=selection?tool('back','resetTools','Cancel','',true)+'<span id="mp-selected" role="status"></span>'+tool('done','finishScope','Continue','',true):back+inspect
-    return '<div class="mp-frame">'+mast+(error?issue(error):'')+
+    return '<div class="mp-frame'+(book?' with-book':'')+'">'+mast+(error?issue(error):'')+
       '<div class="mp-map">'+(top?'<div class="mp-top">'+top+'</div>':'')+
       '<div id="mp-viewport" tabindex="0" aria-label="Spatial product map. Drag to pan, pinch or use plus and minus to zoom. Press zero to fit.">'+
       '<div id="mp-world"></div></div>'+
@@ -96,22 +98,22 @@
     const state=x.id
     const glyph=['done','running','review'][state]
     const attached=x.targets.length>0
-    const more=x.extra?' <b>+'+x.extra+'</b>':''
-    const active=state===1&&account.tasks.some(t=>t.text===x.text&&t.state===x.state)
+    const more=x.extra?' <b>+'+x.extra+(book&&x.experiment?' tests':book?' more':'')+'</b>':''
+    const active=state===1&&!book&&account.tasks.some(t=>t.text===x.text&&t.state===x.state)
     return '<button data-do="story" data-key="'+state+'" class="mp-note sig'+state+(attached?'':' general')+(active?' active':'')+'">'+
       '<span class="mp-kicker"><i>'+icon(attached?glyph:'time')+'</i>'+html(x.label)+more+'</span>'+
       '<span class="mp-note-text">'+html(x.text)+'</span>'+(x.detail?'<span class="mp-detail">'+html(x.detail)+'</span>':'')+'</button>'
   }
   function renderPortfolio(W,H){
     const n=portfolio.length,compact=W<780||H<470
-    const {width,height,mid,points}=areaLayout(n,W,H)
+    const {width,height,mid,points}=book&&n===7?editionLayout(W,H):areaLayout(n,W,H)
     bounds={W,H,width,height}
     const paths=[],buttons=[]
     const dot=(pt,r,cls)=>'<circle class="'+cls+'" cx="'+pt.x+'" cy="'+pt.y+'" r="'+r+'"/>'
     const wire=(a,b,arc,cls)=>'<path d="'+trace(a,b,arc)+'" class="'+cls+'"/>'
     const badges=a=>{
       const review=account.attention.some(x=>x.goals.some(id=>a.goals.includes(id)))
-      const labels=['Changed','Active',review?'Review':'Check']
+      const labels=['Changed',book?'Lab tested':'Active',review?'Review':book?'Question':'Check']
       return '<span class="pa-marks">'+many(a.states,(show,i)=>show?'<span class="pa-sign sig'+i+'">'+
         icon(['done','play','review'][i])+labels[i]+'</span>':'')+'</span>'
     }
@@ -134,8 +136,9 @@
       // A small unlabeled satellite stands for a screen. A named branch
       // represents a workflow. The same workflow never gets two branches.
       const leaves=a.children.slice(0,6)
-      const showTopics=!a.fallback&&!compact&&n<=6&&leaves.length<=4&&H>=510
-      const radius=compact?Math.min(W*.143,68):Math.min(width*.126,210)
+      const spread=book&&n===7&&W>=1140&&H>=575
+      const showTopics=!a.fallback&&(spread||!compact&&n<=6&&leaves.length<=4&&H>=510)
+      const radius=spread?Math.min(W*.11,182):compact?Math.min(W*.143,68):Math.min(width*.126,210)
       for(const [j,d] of leaves.entries()){
         const t=leaves.length===1?.5:j/(leaves.length-1)
         const angle=(t-.5)*(leaves.length===2?1.28:leaves.length===1?0:2.0)
@@ -144,21 +147,21 @@
         // Keep the space directly below a bottom area free for its name.
         // Alternate the third and fourth workflows onto a second row.
         const extra=low&&leaves.length>2
-        const x=pt.x+(extra?(j%2?1:-1)*radius*(j<2?1.45:.91):Math.cos(fan)*radius*(low?1.26:1))
-        const y=pt.y+(extra?(j<2?-.22:1.04)*h:Math.sin(fan)*h*(low?.48:1))
+        const x=pt.x+(spread?side*radius*(1-.31*Math.abs(t-.5)):extra?(j%2?1:-1)*radius*(j<2?1.45:.91):Math.cos(fan)*radius*(low?1.26:1))
+        const y=pt.y+(spread?(t-.5)*Math.min(152,H*.212,leaves.length*43):extra?(j<2?-.22:1.04)*h:Math.sin(fan)*h*(low?.48:1))
         const end={x,y}
         paths.push(wire(pt,end,(t-.5)*.27,'pa-stem'+tone))
         const count=Math.min(7,d.screens)
-        const direction=extra?(j%2?0:Math.PI):low?Math.PI/2:side===1?0:Math.PI
+        const direction=spread?(side===1?Math.PI:0):extra?(j%2?0:Math.PI):low?Math.PI/2:side===1?0:Math.PI
         for(let q=0;q<count;q++){
           const theta=direction+(q-(count-1)/2)*.37
-          const len=compact?12+(q%3)*3:22+(q%3)*7
+          const len=spread?15+q%3*5:compact?12+(q%3)*3:22+(q%3)*7
           const v={x:x+Math.cos(theta)*len,y:y+Math.sin(theta)*len}
           paths.push(wire(end,v,0,'pa-twig'+tone)+dot(v,compact?2.2:3.1,'pa-bud'+tone))
         }
         if(showTopics){
           const above=low||Math.sin(fan)<-.09
-          buttons.push('<button type="button" class="pa-leaf '+(above?'north':'south')+tone+'" data-do="area" data-key="'+html(d.goal)+'" style="'+xy(x,y)+'">'+
+          buttons.push('<button type="button" class="pa-leaf '+(spread?(side===1?'east':'west'):(above?'north':'south'))+tone+'" data-do="area" data-key="'+html(d.goal)+'" style="'+xy(x,y)+'">'+
             '<i></i><span>'+html(d.label)+'</span></button>')
         }else paths.push(dot(end,compact?4:5,'pa-tip'+tone))
       }
@@ -169,7 +172,8 @@
     cameraLayer.innerHTML='<svg class="mp-wires" aria-hidden="true">'+paths.join('')+'</svg>'+buttons.join('')
     maskLabels('.pa-root b,.pa-node b,.pa-leaf span,.pa-sign',width,height)
     if(selection)syncScope()
-    applyCamera()
+    if(book&&!views.has(space)&&height>H)zoomStep('fit')
+    else applyCamera()
   }
   function maskLabels(selector,width,height){
     const svg=cameraLayer.querySelector('.mp-wires')
@@ -195,7 +199,7 @@
     const tight=!phone&&W<1080
     const N=Math.min(2,groups.length)
     const longest=Math.max(...groups.map(j=>j.stages.length))
-    const minW=phone?Math.max(318,longest*74):Math.max(860,longest*206)
+    const minW=book?Math.max(312,W):phone?Math.max(318,longest*74):Math.max(860,longest*206)
     const width=Math.max(W,minW),mid=width/2
     const nw=phone?Math.min(396,W-(short?46:65)):Math.min(346,Math.round(width*.218))
     cameraLayer.className=(phone?'narrow ':'wide ')+(short?'short ':'')+(multi?'multi ':'')+(tight?'tight':'')
@@ -206,7 +210,7 @@
     const k=signals.map(x=>x.group<0?N-1:x.group)
     const calls=groups.map((_,g)=>signals.filter(x=>k[x.id]===g))
     const topPad=phone?(short?6:12):25
-    const clusterMin=short?117:phone?148:multi?261:385
+    const clusterMin=book&&short?144:short?117:phone?148:multi?261:385
     const labelSpace=heights.reduce((s,h)=>s+h,0)+labels.length*(short?8:16)
     const available=Math.max(H-2*topPad,clusterMin*N+(phone?labelSpace:0))
     const groupH=phone?(available-labelSpace)/N:available/N
@@ -247,7 +251,7 @@
       const center={x:mid+(multi?turn*width*(phone?-.035:-.038):0),y:cy}
       const key=j.id||''
       const tone=j.section?portfolio.findIndex(a=>a.id===j.id)%4:g%4
-      const rx=phone?Math.min(width*.355,250):width*.17
+      const rx=phone?Math.min(width*(book&&longest>=4?.38:.355),250):width*(book&&!tight?.192:.17)
       const ry=phone?Math.min(h*(short?.30:.36),142):h*(multi?.38:.43)
       const points=orbit(j.stages.length,{x:mid,y:cy},{x:rx,y:ry},invert)
       for(const [i,pt] of points.entries()){
@@ -257,6 +261,7 @@
         if(!phone){
           pt.y-=turn*(1-u)*ry*.24
           pt.x+=Math.sin(i*2.5+g)*Math.min(18,rx*.09)
+          if(book&&points.length===5&&(i===1||i===4))pt.y+=ry*(i===1?.29:.26)
         }
       }
       const labelWidth=phone?Math.min(width*.81,368):Math.min(352,width*.288)
@@ -267,7 +272,7 @@
         const s=j.stages[i],toneClass=s.signals.length?tint(s.signals[0]):' hue'+tone
         const side=pt.x<center.x?-1:1
         const pos=invert?'below':'above'
-        const labelW=phone?Math.min(105,width/Math.max(3,points.length)-6):Math.min(136,width*.105)
+        const labelW=phone?Math.min(105,width/Math.max(3,points.length)-(book?0:6)):Math.min(136,width*.105)
         const rings=!phone?many(Array.from({length:Math.min(5,s.screens)}),(_,q)=>{
           const t=(q-(Math.min(5,s.screens)-1)/2)*.44+(invert?-1:1)*(side<0?1.09:2.05)
           const a={x:pt.x+32*Math.cos(t),y:pt.y+32*Math.sin(t)}
@@ -307,7 +312,7 @@
         const points=x.targets.length?x.targets.map(location):[rootAt]
         return {x:points.reduce((v,s)=>v+s.x,0)/points.length,y:points.reduce((v,s)=>v+s.y,0)/points.length,id:x.id}
       })
-      const inset=width*.038
+      const inset=width*(book&&tight?.022:.038)
       let best,score=Infinity
       for(let mask=1;mask<7;mask++){
         const layout=[]
@@ -352,7 +357,8 @@
     cameraLayer.insertAdjacentHTML('afterbegin',back.join('')+'<svg class="mp-wires" aria-hidden="true">'+paths.join('')+edges.join('')+'</svg>'+nodes.join(''))
     maskLabels('.mp-stage span,.mp-core span,.mp-note-text,.mp-detail,.mp-kicker',width,height)
     if(selection)syncScope()
-    applyCamera()
+    if(book&&!views.has(space)&&height>H)zoomStep('fit')
+    else applyCamera()
   }
   function syncScope(){
     for(const id of selection)if(!region(id))selection.delete(id)
@@ -397,8 +403,10 @@
     cameraLayer=$('mp-world')
     if(!container)return
     renderSpace()
+    if(book)syncEdition()
     const scrub=$('mp-scrub')
     if(scrub)scrub.oninput=()=>{
+      if(book)return moveEdition(scrub.valueAsNumber,true)
       daysBack=span-scrub.valueAsNumber
       refreshGraph()
       $('mp-day').textContent=dateText()
@@ -500,7 +508,7 @@
     if(!a)return
     const programs=activated().filter(x=>x.scope.some(k=>a.goals.includes(k)))
     show(a.name,flex(btn('Start program','areaProgram',a.id,'primary')+btn('Edit area','organize',a.id,'border'))+
-      title('Workflows')+many(a.goals,k=>btn(name(k),'area',k,'ov-entry'))+
+      (book?contextButtons(a.goals):'')+title('Workflows')+many(a.goals,k=>btn(name(k),'area',k,'ov-entry'))+
       (a.journeys.length?title('Journeys through '+a.name)+many(a.journeys,j=>btn(j.name,'journey',j.id,'ov-entry')):'')+
       (programs.length?title('Programs')+many(programs,programRow):'')+
       flex(btn('All areas','rootMap')+btn('Select on map','selectScope')+btn('Design system','ui')))
@@ -511,9 +519,9 @@
     show('Workspace',flex(btn('New program','beginProgram','','primary')+btn('Programs','programs')+btn('Plan & settings','settings','','border'))+
       title('Explore')+flex(btn('Product areas','portfolio')+btn('New area','organize')+btn('All workflows','all')+btn('Journeys','index'))+
       flex(btn('Sources','inventory')+btn('Design system','ui')+inspect)+
-      title('Time')+flex(btn('Change window','period')+btn('Changes','history')+btn('Activity','activity'))+
+      (book?title('History')+flex(btn('Git checkpoints','history')+btn('Simulated customers','customers')+btn('Experiments','experiments')):title('Time')+flex(btn('Change window','period')+btn('Changes','history')+btn('Activity','activity')))+
       title('Reading the map')+sub('Each area contains workflows. Open an area to see its updates, then explore its journeys. Small dots represent screens. Pick the product in the center to organize areas.')+
-      sub('A green check marks a change, a blue triangle marks tracked work and an amber dot marks a check or decision. Drag the timeline to see earlier changes. Work and decisions stay current.')+
+      sub(book?'Scrub between exact revisions. Changed marks a code change. Lab tested marks a separate sandbox experiment. Question is a suggested check.':'A green check marks a change, a blue triangle marks tracked work and an amber dot marks a check or decision. Drag the timeline to see earlier changes. Work and decisions stay current.')+
       sub((r.partial?'History is partial. ':'')+(r.source.scope||'The local map shows tracked tasks and source changes. Check production independently.'))+
       (p.example?flex(btn('Completed example →','example')+'<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>'):''))
   }
@@ -547,7 +555,7 @@
   function showJourney(j){
     const affected=w.programs.filter(a=>!a.closed&&a.scope.some(g=>j.goals.includes(g)))
     show(j.name,sub(j.outcome)+flex(btn('Start program','start',j.id,'primary')+btn('Edit journey','route',j.id))+
-      title('Workflows')+many(j.stages,(s,i)=>btn((i+1)+' · '+s.label,'area',s.goal,'ov-entry'))+
+      (book?contextButtons(j.goals):'')+title('Workflows')+many(j.stages,(s,i)=>btn((i+1)+' · '+s.label,'area',s.goal,'ov-entry'))+
       (affected.length?title('Programs')+many(affected,programRow):'')+flex(btn('All journeys','allRoutes')+btn('Interface code','ui')))
   }
   function mapAction(action,k){
@@ -559,7 +567,9 @@
     if(action==='index')indexPanel()
     if(action==='allRoutes')indexPanel(true)
     if(action==='programs')show('Programs',flex(btn('＋ New program','new','','primary')+btn('Select on map','selectScope','','border')+btn('Activity','activity'))+
+      (book?savedEditions():'')+
       (activated().length?many(activated(),programRow):sub('Start from a journey or select several workflows to brief an agent.'))+
+      (book?experimentList():'')+
       (w.programs.some(a=>a.closed)?btn('Completed programs','closed'):'')+
       (p.example?btn('Completed example →','example'):''))
   }
@@ -597,9 +607,10 @@
       (r.older.length?'<details><summary>Earlier evidence</summary>'+many(r.older,x=>para(x.text)+many(x.records,record))+'</details>':''))
   }
   function story(i){
+    if(book&&i===1&&!account.collections[1].length)return customerPanel(focus?routeBy(focus)?.goals:activeArea()?.goals)
     const r=account,xs=r.collections[i]
     const copy=r.rows[i]
-    show(['What changed','Work in progress','Your attention'][i],title(i?'As of '+r.date(r.end):r.range)+
+    show(['What changed',book?'Programs and tests':'Work in progress','Your attention'][i],title(book?'Checkpoint · '+displayDate(at):i?'As of '+r.date(r.end):r.range)+
       (!xs.length?para(copy.text)+(copy.detail?sub(copy.detail):''):'')+
       many(xs,x=>{
         const affected=r.routes.filter(v=>r.highlights(v,[x]).length)
@@ -607,10 +618,10 @@
         return box(title(x.state+(x.time?' · '+r.date(x.time):''))+'<h2>'+html(x.text)+'</h2>'+(x.detail?para(x.detail):'')+
           many(affected,v=>sub(v.name))+
           (x.outdated?issue('Source has changed since this reading. Check the current product.'): '')+
-          (x.task?btn(i===2?'Review task →':'Open task →','task',x.task,'primary'):x.program?btn('Open program','program',x.program,'primary'):
+          (x.experiment?btn('Inspect experiment','experiment',x.experiment,'primary'):x.task?btn(i===2?'Review task →':'Open task →','task',x.task,'primary'):x.program?btn('Open program','program',x.program,'primary'):
             x.shared?btn('Start program','new',x.goal,'primary'):btn('Start program','start',route?.id,'primary'))+chips(x.goals)+
           (x.file?fileLink(x.file)+sub('A proposed question based on linked evidence. Check it in the actual product.'): '')+
-          many(x.records||[],v=>fileLinkPlain((v.deployment?'Production · '+v.deployment+' · ':'')+v.head)+many(v.files,f=>fileLink(f))))
+          (book&&x.records?flex(btn('Compare checkpoints','editionInfo','','border')+sourceCommit()):'')+many(x.records||[],v=>fileLinkPlain((v.deployment?'Production · '+v.deployment+' · ':'')+v.head)+many(v.files,f=>fileLink(f))))
       })+
       (i===0?btn('Inspect history →','history','','border')+btn('Review new changes','mapping'):i===1?many(r.source.drafts||[],d=>box(title('Draft · '+r.date(d.updated))+para(d.title)+chips([d.goal])))+btn('All activity','activity'):btn('Check map evidence','inventory'))+
       (p.journeys.length||p.timeline?btn('Paths & history →','detail'):''))
@@ -661,7 +672,7 @@
     if(action==='start')newProgram(routeBy(k)?.goals||[])
     if(action==='globalStory'){areaId='';focus='';lens='product';home();story(Number(k))}
     if(action==='story')story(Number(k))
-    if(action==='history')historyPanel()
+    if(action==='history')book?editionPanel():historyPanel()
     if(action==='period')periodPanel()
     if(action==='span'){span=Number(k);daysBack=0;home()}
     if(action==='checkpoint'){saveLocal(localKey()+'.read',account.end);span=0;daysBack=0;home()}

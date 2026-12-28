@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Customer lab · Aviator</title>
+  <link href="./style.css" rel="stylesheet">
+</head>
+<body>
+  <header><div class="bar">
+    <a href="../" id="home"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M10 5 3 12l7 7M3 12h18"/></svg>Aviator</a>
+    <b>Customer lab</b>
+    <span class="flag">Simulation</span>
+  </div></header>
+  <main>
+    <div id="picker" hidden>
+      <label class="name">
+        <span id="avatar" aria-hidden="true"></span>
+        <select id="customer" aria-label="Workspace"></select>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="m3 6 5 5 5-5"/></svg>
+      </label>
+      <label class="date"><span>Through</span><input type="date" id="date" min="2026-01-15" max="2026-10-06"></label>
+    </div>
+    <div class="experiment" hidden id="experiment">
+      <span>Experiment · <strong id="variant"></strong></span>
+      <a id="baseline" href="./">View baseline</a>
+    </div>
+    <div id="lab">Loading workspace…</div>
+    <p class="note">All workspaces and events are fictional. Changes stay in this tab until you reset or leave. No messages or payments are sent.</p>
+    <span id="message" class="sr" role="status"></span>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

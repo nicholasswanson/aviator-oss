@@ -52,3 +52,7 @@ The [spatial test](spatial-test.md) adds a location and connection question. Rem
 ## Product areas before journeys
 
 The [area test](area-test.md) records four iterations and a blind print-shop interpretation. One proof queue supports two independent journeys. The area model assigns approval to a single place and preserves both paths. This replaced the earlier requirement to read every explanation on the landing screen. Repeat the two timed reads with a new product. Observe a real operator deciding how to group an unfamiliar workflow, then verify that a remap preserves their choice.
+
+## Reconstructing a product over time
+
+The [historical product experiment](product-history.md) replays 18 selected public revisions, seven simulated workspaces and five separate program branches. The major miss was a change to cancellation eligibility behind unchanged screens. Retain the before-and-after check, including source revisions that add no new route. Measure whether a person can use evidence to choose a program and distinguish a tested simulation from a released change.

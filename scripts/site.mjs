@@ -1,3 +1,4 @@
+import {publicBook} from '../examples/history/build.mjs'
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import path from 'node:path'
@@ -20,8 +21,17 @@ for(const [id,files] of Object.entries(examples)){
     copyFileSync(path.join(dir,'examples',id,file),path.join(dest,id,file))
   }
 }
-// Lead the hosted walkthrough with the two journeys and shared inventory.
+// Keep the earlier examples available after the historical map.
 config.projects.sort((a,b)=>Number(b.id==='florist')-Number(a.id==='florist'))
+const book=publicBook()
+const historical=path.join(dir,'dist','editions.json')
+writeFileSync(historical,JSON.stringify(book))
+config.projects.unshift({editions:historical})
+for(const file of ['index.html','app.js','style.css','customers.json','model.mjs',...book.experiments.map(x=>'variants/'+x.id+'/'+(x.id==='notice'?'billing-notice.mjs':'model.mjs'))]){
+  const output=path.join(dest,'lifecycle',file)
+  mkdirSync(path.dirname(output),{recursive:true})
+  copyFileSync(path.join(dir,'examples','lifecycle',file),output)
+}
 const file=path.join(dir,'dist','demo-settings.json')
 writeFileSync(file,JSON.stringify(config))
 execFileSync(process.execPath,[path.join(dir,'cli.mjs'),'export','-w',file,'-o',path.join(dest,'index.html')],{stdio:'inherit'})
