@@ -40,3 +40,21 @@ Chromium checked 320 combinations of map or focused area and viewport, over eigh
 Browser tests also dragged the day slider with touch input, changed windows, pinched, panned, searched, opened the older path timeline, switched lenses, followed evidence, launched sample interfaces and scoped a program across areas. A reorganization moved two workflows into a new area. Both journeys and the updated scope survived a reload and plan export. A disposable checkout completed dispatch, a known edit, diff inspection, recorded evidence, simulated acceptance and closure.
 
 Run `npm test`, `npm run replay` and `npm run site` in a clean checkout. Repeat the independent and browser checks separately. The [area tests](../tests/areas.test.mjs) check the model, including stale sources, stable ordering and changes over time.
+
+## Continuous zoom and activity, version 0.7
+
+The first read asks for the product, its real central area, areas with recorded changes and dates, evidence of ongoing work, and the way into Journeys and the timeline. The second read asks for Billing's concrete change, its unresolved consequence, where to go deeper and which dates belong to the view.
+
+The frozen case was Dub on October 6. Workspace connects six other areas. Billing and Payouts changed in the prior 30 days. The latest code change allows cancellation with an overdue invoice. An owner might still miss Cancel behind the payment warning. The consequence is unintended renewal. The demonstration has no live agent feed. Billing touches eight of the 18 sampled changes.
+
+- First mobile read identified the correct areas and dates. The October date crowded zoom controls and the change title did not look actionable. Reserved space and added a chevron.
+- Second mobile read found the dates and the unresolved risk. Gray timeline dots were ambiguous. Added the matching count out of the full number of revisions.
+- Desktop read correctly interpreted 8 of 18. The title named the topic without clearly stating the change, and the journey count could be confused with the number of branches. Rewrote the title, labeled related journeys and kept hub links neutral.
+
+The final independent phone read identified the new API behavior, unresolved UI risk, related journeys and eight applicable dates. The same color applies to related events on the full time strip and recent changes on the map. The date menu explains the two intervals.
+
+Independent readers were given separate 30-second limits per image. These are agent interpretations, without a human stopwatch study. The same historical product was used as a UI regression. This exercise makes no claim about discovery on a new codebase.
+
+WebKit checks covered 320 × 568, 375 × 667, 390 × 844, 1280 × 820 and 1440 × 900. In the first pass dense trial history hid a change label on small screens. The next pass allowed short offsets and a compact date and revision at tight scales. The repeat covered home, all seven areas and seven detailed workflows at each size. Navigation checks used mouse wheel, mouse drag and simulated two-pointer input. Physical iPhone gestures still need a device check.
+
+For regression, scroll over Links until a source file is visible. Repeat by clicking Links, Find links, PR #3920 and a file. Both paths must retain the same revision and must keep the map interactive. Move before May 18. Its date remains on the strip, but the change and its source evidence must disappear. Return to October 6, start a program spanning Accounts and Links, change the date and reopen the saved program at the original revision.

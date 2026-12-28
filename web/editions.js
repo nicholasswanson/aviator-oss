@@ -51,6 +51,5 @@ export function editionAt(book,index,M){
   const decisions=question?[{id:'question',journey,goal,question,reason,file:files[0]}]:[]
   p.reading={purpose,productAreas,journeys,impact,decisions,revision:head}
   p.customers=book.customers.map(c=>({id:c.id,name:c.name,events:c.events.filter(e=>e.date<=time.slice(0,10))})).filter(c=>c.events.length)
-  p.experiments=index===book.frames.length-1?book.experiments||[]:[]
   return p
 }

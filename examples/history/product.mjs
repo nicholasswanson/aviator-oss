@@ -1,6 +1,7 @@
 // A reviewed product vocabulary. Prefixes refer to Next.js paths with route groups removed.
 // Keeping the rules here makes an unmatched page visible without guessing what it does.
 const area=(id,name,goals)=>({id,name,goals:goals.split(' ')})
+export const hub="workspace"
 export const productAreas=[
   area('accounts','Accounts','signup login'),
   area('workspace','Workspace','setup choose team'),

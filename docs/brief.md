@@ -1,6 +1,6 @@
 # Aviator • operating brief
 
-An experience leader should be able to take an unfamiliar repository, find the purposes it serves, and direct a program of work while agents change the code. Keep a spatial model people can return to. Product opens first. Code and a personal layout are useful alternative views. The interface, component, condition and handler belong below the purpose they serve.
+An experience leader should be able to take an unfamiliar repository, find the purposes it serves, and direct a program of work while agents change the code. Keep a spatial model people can return to. One map opens on product areas. Zoom and selection lead to the same screens, changes and underlying files. Journeys track work across these areas. The interface, component, condition and handler belong below the purpose they serve.
 
 ## Checks for each round
 

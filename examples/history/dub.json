@@ -8,6 +8,7 @@
   "routes": "app/app.dub.co/",
   "frames": [
     {
+      "pull": 3332,
       "head": "eea674f89f4dd2542ac9dfbc585297eb1f2fbe8c",
       "time": "2026-01-15T22:37:02Z",
       "headline": "Viewer and Billing roles for teammates",
@@ -126,6 +127,7 @@
       }
     },
     {
+      "pull": 3335,
       "head": "6b88110fc5b7847e608c97b3879e69649419c2a1",
       "time": "2026-01-17T21:51:40Z",
       "headline": "Setup splits into Links and Partners",
@@ -157,6 +159,7 @@
       }
     },
     {
+      "pull": 3732,
       "head": "22891775e59abfd84fc9c46e2f06de64114047c8",
       "time": "2026-04-10T05:15:54Z",
       "headline": "Confirm selected partner payouts together",
@@ -204,6 +207,7 @@
       }
     },
     {
+      "pull": 3772,
       "head": "8b43cae11a8918275674a9de42ba70b5352a40ed",
       "time": "2026-04-17T23:40:02Z",
       "headline": "Mobile setup highlights a plan by product",
@@ -223,6 +227,7 @@
       }
     },
     {
+      "pull": 3644,
       "head": "9ccba8cc9fd75f4faccbd013b82bc17b92d2eb4c",
       "time": "2026-04-23T22:23:50Z",
       "headline": "Free trials and early activation",
@@ -257,6 +262,7 @@
       }
     },
     {
+      "pull": 3840,
       "head": "633134182cd4b0fabb8de80dcd65ac2d3d72a89a",
       "time": "2026-05-01T04:50:13Z",
       "headline": "Switch plans during a trial",
@@ -288,6 +294,7 @@
       }
     },
     {
+      "pull": 3853,
       "head": "cdcb6238373bd4e074e9bc2330e4fa83df44ad29",
       "time": "2026-05-05T21:47:20Z",
       "headline": "Start a trial after setup",
@@ -312,6 +319,7 @@
       }
     },
     {
+      "pull": 3914,
       "head": "8eefa2f30f787237379636ef2732be650c1e04df",
       "time": "2026-05-17T23:48:43Z",
       "headline": "Trial eligibility depends on email",
@@ -340,6 +348,7 @@
       }
     },
     {
+      "pull": 3920,
       "head": "9425c8732ed1704c44c3bb0bdd7f8c0397b4a518",
       "time": "2026-05-18T15:54:59Z",
       "headline": "Link filters for large workspaces",
@@ -356,6 +365,7 @@
       "pages": {}
     },
     {
+      "pull": 3993,
       "head": "7ba397a47a32974ebe9de244334942d31eabe79f",
       "time": "2026-06-06T02:24:10Z",
       "headline": "Export filtered partner payouts",
@@ -376,6 +386,7 @@
       }
     },
     {
+      "pull": 4007,
       "head": "23d39b96568c99f93b2e94d551263f548cc04ea5",
       "time": "2026-06-10T02:42:52Z",
       "headline": "Personalize partner network invitations",
@@ -475,6 +486,7 @@
       }
     },
     {
+      "pull": 4202,
       "head": "ed230ca4ef176f59c74ba3271701bb186eeea654",
       "time": "2026-07-23T01:59:53Z",
       "headline": "Retry an unpaid subscription invoice",
@@ -512,6 +524,7 @@
       }
     },
     {
+      "pull": 4331,
       "head": "b7e34fa2f9ab75884801bf284fef779253c53264",
       "time": "2026-08-14T22:41:02Z",
       "headline": "Required fields in partner setup",
@@ -606,7 +619,7 @@
     {
       "head": "92d6115c5a9b3be4e70bf0fca2063356dcde2428",
       "time": "2026-10-06T17:07:57Z",
-      "headline": "Cancel with an overdue invoice",
+      "headline": "The API now allows cancellation with overdue invoices",
       "summary": "The billing API now allows cancellation with an overdue invoice. The screen still needs a check.",
       "goal": "cancel",
       "journey": "leave",

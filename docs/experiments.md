@@ -56,3 +56,7 @@ The [area test](area-test.md) records four iterations and a blind print-shop int
 ## Reconstructing a product over time
 
 The [historical product experiment](product-history.md) replays 18 selected public revisions, seven simulated workspaces and five separate program branches. The major miss was a change to cancellation eligibility behind unchanged screens. Retain the before-and-after check, including source revisions that add no new route. Measure whether a person can use evidence to choose a program and distinguish a tested simulation from a released change.
+
+## Zoom from areas to evidence
+
+The [continuous zoom exercise](area-test.md#continuous-zoom-and-activity-version-07) covers viewport-scoped time, shared workflows, the change in Billing eligibility, the responsive layout and the difference between a recorded change and current work. The [model regressions](../tests/depth.test.mjs) protect file provenance, history visibility, shared journey membership and the absence of fictional agent activity in the historical viewer.

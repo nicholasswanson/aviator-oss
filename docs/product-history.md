@@ -4,11 +4,11 @@ Open the [product map](https://aviator-oss.vercel.app/). This is a study of sele
 
 ## Try three decisions
 
-1. [Inspect Billing on October 6](https://aviator-oss.vercel.app/?at=2026-10-06&area=billing). Can someone with an overdue invoice find cancellation? Open the green note, inspect the commit, and use **Compare checkpoints**. The [October 6 change](https://github.com/dubinc/dub.link/commit/92d6115c5a9b3be4e70bf0fca2063356dcde2428) changed one server file. A source change can matter even when every route stays the same. Try the synthetic Halftone workspace at September 30 and October 6. Its available actions change while the invoice remains overdue.
+1. [Inspect Billing on October 6](https://aviator-oss.vercel.app/?at=2026-10-06&area=billing). Follow **Cancel** into the [October 6 revision](https://github.com/dubinc/dub.link/commit/92d6115c5a9b3be4e70bf0fca2063356dcde2428) and the single server file behind it. The release and the visibility of the control remain open questions. Under **Journeys → Cancel with partners still owed → Simulations**, try Halftone on September 30 and October 6. Its available actions change while the invoice remains overdue.
 2. [Start with April 17](https://aviator-oss.vercel.app/?at=2026-04-17&area=billing). Move one step forward to April 23. Free trial appears as a workflow and a new journey becomes available. Follow that journey, then inspect May 17 to see how email eligibility changes who can try a plan. Ask how to explain a missing offer to a teammate.
-3. [Open the payout experiment](https://aviator-oss.vercel.app/lifecycle/?experiment=payout). Juniper has ended its subscription and still owes a partner $80. Review and confirm the balance, then check what happens if you try again. Use **View baseline** to compare the original action. In **Programs**, choose the payout experiment and **Start follow-up**. Edit the scope and objective, save and add a task.
+3. [Explore Find links on May 18](https://aviator-oss.vercel.app/?workflow=filter&at=2026-05-18). Open the dated update, then choose a source file. The file link stays bound to the revision that changed it. Open the PR for context. Start a program if the change raises a question worth following.
 
-On a phone the people icon opens simulated **Customers** and the folder opens **Programs**. Use the clock to choose among all revisions. The slider snaps to selected commits at equal spacing. The date button opens evidence and the previous map comparison. **Latest** means the last sampled revision, October 6, 2026.
+The bottom slider steps through 18 equally spaced revisions. Green dots identify changes within the visible scope and gray dots correspond to other revisions. The date opens the relevant history, the full revision list and the highlight window. **Latest** means the last sampled revision, October 6, 2026. The product name stays in the toolbar. Workspace anchors this example because access, product use and subscriptions meet there.
 
 ## Evidence and limits
 
@@ -16,11 +16,11 @@ On a phone the people icon opens simulated **Customers** and the folder opens **
 | --- | --- |
 | Historical source | 18 real commits, January 15 to October 6, 2026. Each has a UTC timestamp, file paths and blob IDs from the application route tree and selected changed code. No upstream code bodies are bundled. There are 101 route entries at the first checkpoint and 115 at the last. Entries include redirects and nested routes. |
 | Product interpretation | Seven product areas, up to 18 workflows and nine overlapping journeys. A reviewer read selected patches chronologically, without later diffs in that pass. The catalog, workflow rules, links and impact were then curated and checked. This is not a measure of fully automatic discovery. Unassigned screens stay available in the evidence inventory. |
-| Customer activity | Seven invented workspaces and 60 dated events. Only activity through the selected UTC day is visible on the map. A first tracked click counts as activation. Launching a partner program counts as expansion. A scheduled cancellation differs from a subscription ending. A workspace that returns still counts in historical endings. These examples cannot establish conversion or churn rates. |
-| Agent experiments | Five separate branches in a disposable Git repository containing the original simulator. The previews use the branch implementations separately. Test counts come from the recorded run. Text conflicts come from a pairwise Git check. No branch was merged, approved or deployed to the upstream product. |
+| Journey simulations | Seven fictional workspaces with 60 dated events. A first tracked click counts as activation. Launching a partner program counts as expansion. Cancellation can be scheduled before the subscription ends. Changing a scenario stays in the current tab. These examples cannot establish conversion or churn rates. |
+| Source links | All 18 samples cite files at the corresponding commit. Thirteen also have a PR whose merge commit matches that revision. A missing PR link means the association was unverified. |
 | Planning | A historical plan is local to this browser, product and full commit ID. The Programs list links to plans stored at other dates. Changing the map cannot move a plan to a new code revision. Static pages prepare briefs and export plans. Agent dispatch requires an explicit local action on a matching checkout. |
 
-A revision's **Changed** marker covers the selected commit. The counts of added, removed and edited route files compare the two complete route inventories, including all code between them. Renames can appear as additions and removals. Other changes between those dates are outside the selected interpretation. A question is a suggested check. Lab tests cover the fictional model. The current example provides no real deployment or user telemetry.
+The map defaults to changes in the last 30 calendar days through the selected revision. A single revision and a 90-day window are available from the date menu. Route inventory differences compare complete trees and may include intervening commits. Renames can look like additions and removals. A question is a suggestion. The example has no live agent feed, deployment or usage telemetry.
 
 ## Build and reproduce
 
@@ -33,7 +33,7 @@ npm run site
 python3 -m http.server 4188 --bind 127.0.0.1 --directory dist/public
 ```
 
-Open [the built site](http://127.0.0.1:4188). Serve the entire directory over HTTP so the customer lab can load its modules and data. The static entry and local live viewer serve different uses. Use `node cli.mjs serve ../repo` on a current working checkout to dispatch real work.
+Open [the built site](http://127.0.0.1:4188). Serve the entire directory over HTTP so the simulator can load its modules and data. Run `node cli.mjs serve ../repo` to work with a live local checkout.
 
 ### Verify the manifest against Git
 
@@ -50,10 +50,10 @@ The script reads each commit time, the Next.js page inventory and the cited file
 1. Start with an explicit list of full commit IDs and relevant changed paths. Keep human interpretations separate from raw customer and source data. Select commits in chronological order. Allow an independent reader to see only the evidence up to that point.
 2. Use [the manifest](../examples/history/dub.json) as the shape. Supply a repository, project ID, title, product purpose, relative root and route directory, and chronological frames. For a new capture the values inside each frame's evidence object can be null. The script fills file hashes, UTC times and page deltas. Its current adapter reads Next.js App Router page.tsx files.
 3. Define the product vocabulary in a separate catalog like [the example](../examples/history/product.mjs). Each workflow has one area. Paths match complete segments after route groups are removed. A terminal dollar sign requests an exact match. The zero-based `from` and `changes` entries control when a goal, journey, label or interpretation becomes available. Review unmatched screens explicitly.
-4. Compose a JSON book from the manifest and catalog as in [build.mjs](../examples/history/build.mjs). The CLI accepts JSON only. Set customers and experiments to empty arrays if no synthetic examples exist. A workspace entry is `{"editions":"./book.json"}`. Use `node cli.mjs scan -w workspace.json -o review.json` or `node cli.mjs export -w workspace.json -o index.html`. The history viewer is static. Interactive experiments rely on separate lab files in the site build.
+4. Compose a JSON book from the manifest and catalog as in [build.mjs](../examples/history/build.mjs). The optional `hub` identifies an existing area. Omit `pull` unless the association with that commit has been checked. Set `customers` to an empty array when there are no fictional scenarios. The CLI can export a standalone map. The interactive simulator requires the site files.
 5. A portable plan exported at a checkpoint carries the revision and exact screen paths. For a full clone named Dub at that commit, use `node cli.mjs import ../dub --input plan.json`. If a source is missing, outside scan limits, duplicated or renamed, inspect the scope and relink before starting work. Check the brief and the branch separately. Never run untrusted product code just to index it.
 
-## Test record
+## Earlier development record
 
 The small discovery baseline used 26 selected files at the October 6 change and its parent. Sixteen route entries remained identical. A changed file fingerprint exposed the edit. Unassisted route discovery missed the cancellation consequence and produced a generic grouping. After a reader linked the endpoint to the workflow, the impact was visible only after its cited revision. This motivated checking both route inventories and selected backend diffs.
 

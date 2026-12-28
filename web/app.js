@@ -286,7 +286,7 @@ function intentForm(){
 }
 function workspace(){
   modal('Workspace','<label>Journey name<input type="text" id="name" value="'+html(getName(journey))+'"></label><label>Group<input type="text" id="group" value="'+html(view.groups[journey.id])+'" placeholder="Optional group"></label>'+
-    '<div class="flex"><button class="primary" data-act="rename">Save journey</button><button class="border" data-act="reset">Reset custom layout</button></div>'+
+    '<div class="flex"><button class="primary" data-act="rename">Save journey</button></div>'+
     '<div class="group"><h3>Local preferences</h3><p class="note">Names, groups, positions and intended behavior stay in this browser. Use a file to transfer them to another device or snapshot.</p>'+
     '<div class="flex"><button class="border" data-act="export">Export preferences</button><button class="border" data-act="import">Import preferences</button><input hidden id="prefs" type="file" accept=".json"></div><p id="error" role="alert"></p></div>')
   $('prefs').onchange=async e=>{

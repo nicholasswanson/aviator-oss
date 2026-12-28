@@ -93,7 +93,6 @@ function renderTime(){
   $('journey').disabled=!journey
   $('emptyMap').hidden=!!journey
   $('tools').style.visibility=journey?'':'hidden'
-  $('modes').style.visibility=journey?'':'hidden'
   $('tabTitle').textContent=inPast()?'Scan changes':'Changes'
   if(!f)return
   const max=frames.length-1, range=$('scrub')

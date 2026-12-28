@@ -50,7 +50,7 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,
       }else if(t.status==='review'){
         attention.push({...item,state:'Awaiting review',text:t.question||'Review “'+a.name+'”',detail:t.question?a.objective:a.criteria})
       }else if(t.status==='running'){
-        if(t.run?.automatic||t.run?.files?.length)ongoing.push({...item,state:t.run.automatic?'Agent run':'Working branch'})
+        if(t.run?.automatic||t.run?.files?.length)ongoing.push({...item,files:t.run.files||[],state:t.run.automatic?'Agent run':'Working branch'})
         else plans.push({...item,state:'Branch prepared'})
       }else if(t.status==='failed'||t.status==='revise'){
         attention.push({...item,state:t.status==='failed'?'Run failed':'Changes requested',text:a.name,detail:t.decision||t.run?.message||a.objective})
@@ -62,7 +62,6 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,
   older.sort(byTime)
   const drafts=(source.drafts||[]).slice().sort((a,b)=>Date.parse(b.updated)-Date.parse(a.updated))
   for(const x of source.simulated||[])ongoing.push({state:'Example work',text:x.summary,goals:[x.goal]})
-  for(const test of p.experiments||[])ongoing.push({experiment:test.id,state:'Sandbox test',text:test.result,goals:test.scope})
   const dedupe=xs=>xs.filter((x,i)=>!x.program||xs.findIndex(y=>x.program===y.program)===i)
   const tasks=dedupe(ongoing),checks=[]
   for(const d of map.decisions||[]){
@@ -90,17 +89,9 @@ export function returnModel(p,w,areas,{now=Date.now(),days=7,after=0,daysBack=0,
     detail:previous&&!after?'Last '+(previous.records[0].deployment?'release':'in code')+' · '+date(previous.time)+' — '+previous.text:
       unclassified.length?'Their effect on users is unknown.':!p.period?'This export has no dated history.':''}
   const oldDraft=draft&&Date.parse(draft.updated)<end-7*86400000
-  const progress=active?{...active,label:active.experiment?'Tested in sandbox':'In progress · '+active.state}:pending?{...pending,label:pending.state+' · work unconfirmed'}:
+  const progress=active?{...active,label:'In progress · '+active.state}:pending?{...pending,label:pending.state+' · work unconfirmed'}:
     draft?{label:'Work now · snapshot',text:oldDraft?'No recent work confirmed. Agent activity is unavailable.':'Open draft · '+draft.title+'. Work is unconfirmed.',detail:oldDraft?'Last open draft · '+draft.title+', '+date(draft.updated)+'.':'Agent activity unavailable.'}:
     {label:'In progress',text:scoped?'No active work confirmed in this area.':live?'No active work tracked in Aviator.':selected?'No work confirmed for this journey.':source.pulls?'No open pull requests as of '+date(end)+'.':'No active work confirmed.',detail:live?'':demo?'Illustrative data.':p.period?'Agent activity unavailable.':'No live work feed is connected.'}
-  if(p.edition!=null&&!active&&!pending){
-    progress.label='Simulated workspaces'
-    const events=p.customers.flatMap(c=>c.events.map(e=>({...e,customer:c.name}))).filter(e=>!scope||scope.includes(e.goal)).sort((a,b)=>b.date.localeCompare(a.date))
-    const event=events[0]
-    progress.text=event?event.customer+' · '+event.label+'.':'No simulated activity in this area yet.'
-    progress.goals=event?[event.goal]:[]
-    progress.detail=event?date(event.date)+' · Simulation only':''
-  }
   const needs=decision?{...decision,label:decision.task?(decision.state==='Awaiting review'?'Your decision · awaiting review':decision.state):'Worth checking'}:
     {label:'Your attention',text:relevant.some(d=>d.stale)?'Recheck the workflows whose sources changed.':unclassified.length?'Check which recent edits affect people.':!routes.length?'Map the journey from the first need to a successful outcome.':'No outstanding review found.',detail:relevant.some(d=>d.stale)?'Earlier evidence may no longer describe the product.':''}
   const collections=[list(changes),list([...tasks,...plans]),list([...attention,...checks])]

@@ -56,3 +56,11 @@
 - Keep the actual Git record, simulated customers and tested sandbox proposals separately labeled. An outstanding balance survives subscription expiry in the simulation.
 - Check concurrent edits against one another. Three pairs of independently passing proposals conflicted in the billing model. Show the affected proposals and offer the operator a follow-up program.
 - Save historical plans at the viewed revision. Resolve exact screen paths on import and stop on ambiguous matches. See the [experiment record](docs/product-history.md).
+
+## 0.7 • One product map at every scale
+
+- Keep only the experience architecture on the canvas. A node can carry an update or a work signal. A system observation never becomes a product area. Projects, journeys, history and programs remain reachable outside the graph.
+- Use Workspace as the center of Dub. Both products, members, access and subscriptions belong to a workspace. Authentication is an entry point. Counting shared workflow references would overemphasize Billing. Other maps can declare an existing area as the center or use cross-area journey connections as a layout hint.
+- Start with 30 days of changes at the selected revision. A single latest commit hid a recent payout change. Green marks recorded changes, blue marks ongoing work and gray indicates no matching signal. Keep unrelated links neutral. Show links to exact commits and files, with PRs only for verified associations.
+- Give scroll, pinch and click the same camera destinations. Following the pointer indefinitely could leave an empty canvas between levels. Preserve the branch during the gesture. Let a new gesture select a different branch. Keep the time index scoped to visible evidence.
+- Use Journeys to review known issues, related work, recent changes and fictional scenarios. Keep internal development experiments out of the product model, programs, signals and deployment files. A successful experiment cannot establish current activity or user experience.

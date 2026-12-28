@@ -31,7 +31,7 @@ test('every inspected commit has a source, one area per workflow and only contem
     assert.equal(state.changes[0].state,'In code · release unverified')
     assert.equal(state.checks.length,1)
     assert.equal(state.attention.length,0)
-    assert.equal(p.experiments.length,i===17?5:0)
+    assert.equal('experiments' in p,false)
     assert.equal(p.period.records[0].head,book.frames[i].head)
     assert.equal(p.reading.revision,p.head)
   }
@@ -57,9 +57,9 @@ test('the overdue change links to the server and never claims a deployment, a pa
   assert.equal(r.highlights(r.routes.find(j=>j.id==='convert'),[change]).length,0)
   assert.equal(r.highlights(r.routes.find(j=>j.id==='leave'),[change]).length,1)
   assert.equal(p.customers.find(c=>c.id==='e').events.at(-1).type,'fail')
-  assert.equal(at(16).experiments.length,0)
-  assert.equal(r.tasks.length,5)
-  assert.match(r.rows[1].label,/sandbox/)
+  assert.equal('experiments' in book,false)
+  assert.deepEqual(r.tasks,[])
+  assert.match(r.rows[1].text,/No active work confirmed/)
   assert.ok(!at(16).overview.proposals.find(d=>d.id==='cancel').outcome.includes('overdue'))
 })
 test('reject out-of-order versions, missing bindings, conflicting blob versions and fabricated deletions',()=>{

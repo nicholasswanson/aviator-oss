@@ -146,3 +146,5 @@ li:not(:last-child) .event:after{bottom:0}
  .experiment{font-size:12px;gap:4px;padding:2px 10px}
  .reminder{padding:10px 14px 14px}
 }
+#scenario{max-width:55vw;line-height:1.2;text-align:center}
+@media(max-width:600px){#scenario{font-size:12px;max-width:45vw}.bar{gap:3px}}

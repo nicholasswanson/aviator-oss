@@ -12,7 +12,7 @@ Never treat a screen named “reports” or “schedule” as sufficient evidenc
 
 ## Landing page changes
 
-Use the [product area test](docs/area-test.md). Freeze the questions and key before showing first viewports to independent readers. Preserve the 30-second clock separately for orientation and the click into an area. Keep the initial view free of explanatory notes. Require a recognizable map of product areas, correct places to look for work and a visible timeline. On opening an area, verify changes, evidence, review consequences and where to find journeys. The earlier return tests record why the emphasis changed.
+Use the [product area test](docs/area-test.md). Freeze the questions and key before showing first viewports to independent readers. Preserve the 30-second clock separately for orientation and the zoom into an area. Keep the initial view free of explanatory notes. Require a recognizable map of product areas, correct places to look for work and a visible timeline. Verify both wheel and click from the same area to a revision and a file. Check viewport-specific dates, work, consequences and the link to journeys. Keep development experiments out of the shipped map, programs and journey health. The earlier return tests record why the emphasis changed.
 
 Test short and regular phones, desktop, shared workflows, a quiet period, an actual release and an active branch with an explicit decision. Try starting a program in one area and across areas, exporting edits, dragging the date, pinch zoom from two different elements and reopening the same area. Never infer publication from Git, operator approval from a suggestion or agent inactivity from a missing feed. Use a new product for each blind interpretation trial.
 

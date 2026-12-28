@@ -1,19 +1,8 @@
-import * as baseline from './model.mjs'
+import {next,options,replay} from './model.mjs'
 
 const el=id=>document.getElementById(id)
 const picker=el('customer'), calendar=el('date'), lab=el('lab')
 const query=new URLSearchParams(location.search)
-const experiments={
-  pause: {name:'Pause plan', workspace:'c', model:()=>import('./variants/pause/model.mjs')},
-  payout:{name:'Payout review', workspace:'f', model:()=>import('./variants/payout/model.mjs')},
-  trial: {name:'Trial renewal', workspace:'c', at:'2026-05-04', model:()=>import('./variants/trial/model.mjs')},
-  invite:{name:'Team invite', workspace:'c', at:'2026-04-25', model:()=>import('./variants/invite/model.mjs')},
-  notice:{name:'Payment reminder', workspace:'e'}
-}
-const requested=query.get('experiment')
-const experiment=Object.hasOwn(experiments,requested)?experiments[requested]:null
-let {next,options,replay}=baseline
-let notice,noticeView='overview'
 const d=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
 const date=value=>d.format(new Date(value+'T00:00:00Z'))
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -88,21 +77,11 @@ function actionButton(action,s,primary=false){
   return '<button data-cmd="act-'+action.type+'" class="'+(primary?'primary':'choice')+'">'+safe(title)+icon(primary?'arrow':'plus')+'</button>'
 }
 
-function reminder(s,at){
-  if(!notice)return ''
-  const body=notice(s,at,noticeView)
-  const tabs=['overview','billing'].map(view=>'<button data-cmd="view-'+view+'" aria-pressed="'+(noticeView===view)+'">'+(view==='billing'?'Billing':'Overview')+'</button>').join('')
-  const empty=s.actor==='guest'?'Sign in to view reminders.':!s.overdue?'No overdue invoice.':'The reminder is hidden in this view.'
-  return '<div class="reminder"><div class="tabs" role="group" aria-label="Preview payment reminder">'+tabs+'</div>'+(body||'<p>'+empty+'</p>')+'</div>'
-}
-
 function render(){
   const s=snapshot(), at=checkpoint(), changed=edits.length>0
-  const available=options(s,at)
-  const [title,detail,preferred,second]=story(s,at,available)
-  const inBanner=notice&&s.overdue&&s.actor!=='guest'
-  const choices=available.filter(a=>!inBanner||!['retry','schedule','payDebt'].includes(a.type))
-  const primary=choices.find(o=>o.type===preferred)||(inBanner?null:choices[0])
+  const choices=options(s,at)
+  const [title,detail,preferred,second]=story(s,at,choices)
+  const primary=choices.find(o=>o.type===preferred)||choices[0]
   const alt=choices.find(o=>o.type===second)
   const remaining=choices.filter(o=>o!==primary&&o!==alt)
   const previous=lab.contains(document.activeElement)?document.activeElement.dataset.cmd:null
@@ -127,7 +106,7 @@ function render(){
     '<section class="hero"><div class="meta"><b>'+actor+'</b>'+(plan?' · '+plan:'')+(s.partners?' · Partners':'')+'</div>'+
     '<h1>'+title+'</h1><p>'+detail+'</p>'+
     '<dl>'+metrics.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl></section>'+
-    reminder(s,at)+fork+'<section class="actions">'+(primary?'<h2>Try a different action</h2>'+actionButton(primary,s,true):'')+
+    fork+'<section class="actions">'+(primary?'<h2>Try a different action</h2>'+actionButton(primary,s,true):'')+
     (alt?actionButton(alt,s):'')+
     (remaining.length?'<details'+(expanded?' open':'')+'><summary>More actions <span>'+remaining.length+'</span>'+icon('down')+'</summary>'+
     remaining.map(a=>actionButton(a,s)).join('')+'</details>':'')+'</section></div>'+
@@ -155,7 +134,6 @@ function command(key){
   else if(key==='undo')edits.pop()
   else if(key==='prev')step--
   else if(key==='next')step++
-  else if(key.startsWith('view-'))noticeView=key.slice(5)
   else if(key.startsWith('step-'))step=Number(key.slice(5))
   else if(key.startsWith('act-')){
     const option=options(snapshot(),checkpoint()).find(o=>o.type===key.slice(4))
@@ -171,18 +149,14 @@ function command(key){
 }
 
 async function load(){
-  if(experiment){
-    if(experiment.model)({next,options,replay}=await experiment.model())
-    if(requested==='notice')({notice}=await import('./variants/notice/billing-notice.mjs'))
-    el('variant').textContent=experiment.name
-    el('experiment').hidden=false
-  }
+  const journey=query.get('name')
+  if(journey)el('scenario').textContent=journey
   const result=await fetch('./customers.json')
   if(!result.ok)throw new Error('Missing workspaces')
   const customers=await result.json()
   for(const c of customers)picker.add(new Option(c.name,c.id))
-  picker.value=customers.find(c=>c.id===query.get('workspace'))?.id||experiment?.workspace||'f'
-  calendar.value=query.get('at')||experiment?.at||calendar.max
+  picker.value=customers.find(c=>c.id===query.get('workspace'))?.id||'f'
+  calendar.value=query.get('at')||calendar.max
   function update(){
     if(!calendar.value||!calendar.validity.valid)calendar.value=calendar.max
     customer=customers.find(c=>c.id===picker.value)
@@ -192,9 +166,7 @@ async function load(){
     url.searchParams.set('at',calendar.value)
     history.replaceState(null,'',url)
     const back=query.get('back')
-    el('home').href='../?at='+(/^\d{4}-\d{2}-\d{2}$/.test(back)?back:calendar.value)
-    url.searchParams.delete('experiment')
-    el('baseline').href=url.href
+    el('home').href='../?at='+(/^\d{4}-\d{2}-\d{2}$/.test(back)?back:calendar.value)+'&journey='+encodeURIComponent(query.get('journey')||'')
     reset()
   }
   picker.addEventListener('change',update)
@@ -208,5 +180,5 @@ async function load(){
 }
 
 load().catch(()=>{
-  lab.textContent='Unable to load the workspaces. Open the hosted lab or serve the example over HTTP.'
+  lab.textContent='Unable to load the workspaces. Open the hosted simulation or serve the example over HTTP.'
 })

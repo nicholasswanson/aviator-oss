@@ -2,7 +2,7 @@
 
 Aviator is an open source, local workspace for leading product changes across a codebase. Start with what people are trying to do. Choose the goals to improve, define a program, give tasks to your coding agent and review the work against the outcome.
 
-Product opens on a spatial map of familiar product areas. Each workflow has one home. Open an area for its changes, current work and review questions. Choose the journey count to see the paths that use these workflows, then follow a path across the product. The global toolbar also gives you direct access to all journeys, programs, history and search.
+Aviator opens on one map of the product. Each workflow has a home in an area, and several journeys can cross that same workflow. Zoom or click to follow an area into workflows, screens, revisions and files. Use **Journeys** for open questions, ongoing work, recent changes and the path a person takes. **Programs** holds your plans and tasks.
 
 A local branch, an accepted review and a release have separate meanings. The local viewer follows tracked work. The [hosted case study](docs/product-history.md) reconstructs 18 selected Dub commits and lets you try seven fictional customer histories. [See the map's 30-second test and its limits](docs/area-test.md).
 
@@ -10,11 +10,11 @@ A local branch, an accepted review and a release have separate meanings. The loc
 
 ## Try the example
 
-Start with [Billing](https://aviator-oss.vercel.app/?area=billing). Open the green change note to see what a customer with an overdue invoice can do. Tap the date for source evidence and a simulated comparison. Scrub back to April 17, then move one checkpoint forward to watch Free trial appear. **Customers** follows fictional workspaces over time. **Programs** lets you compare five isolated sandbox experiments with their baselines and start a follow-up. On a phone, use the people and folder icons. Public commits show code changes. The simulator supplies all customer behavior.
+Start with [Billing](https://aviator-oss.vercel.app/?area=billing). Follow **Cancel**, the October 6 revision and its server file. Open the date in the timeline to move back to April 17, then advance one checkpoint to see Free trial appear. In **Journeys**, open **Cancel with partners still owed → Simulations** and compare Halftone with Juniper. The commits are real and the workspaces are fictional. For a second path, open [Find links on May 18](https://aviator-oss.vercel.app/?workflow=filter&at=2026-05-18). Follow PR #3920 to its two cited files.
 
-The product picker also includes a florist that fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 journeys** to see where the same stock decision affects both kinds of order. Choose **Stem supply** and **Open interface** to try it.
+The product picker also includes a florist that fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 related journeys** to see which orders it affects. Use a workflow’s **Details** to open its connected interface.
 
-Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Open the central product node to edit area names and membership. In an area, select a workflow for screens and code. Use **Workspace → New program** to start with the current scope or **Programs → Select on map** to combine several areas. A shared workflow counts once.
+Drag to pan. Pinch, scroll or use the zoom controls to change scale. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Select the back arrow or press Escape to move up a level. The workspace menu contains **Product areas** and **New program**. Combine areas with **Programs → Select on map**. A shared workflow counts once.
 
 Use Node.js 22 or newer, npm and Git. Run these commands from the Aviator checkout.
 
@@ -33,11 +33,13 @@ The simplest option is to point Aviator at a local checkout.
 node cli.mjs serve ../my-product
 ```
 
-The built-in scan recognizes common screens and suggests possible workflows. For product areas and journeys, run the mapping pass with your existing coding agent as described below. You can also open the center of the map and choose **New area**, then use **Journeys → ＋ Journey** to connect workflows. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
+The built-in scan recognizes common screens and suggests possible workflows. For product areas and journeys, run the mapping pass with your existing coding agent as described below. You can also choose **New area** from the menu and use **Journeys → New journey** to connect workflows. A new checkout without a proposal may have only source evidence. Aviator keeps uncertain changes available for investigation.
 
 ## Review the week
 
-The timeline at the bottom opens at the latest captured day. Drag its handle to move the end of the change window. Green marks show when a product change was recorded. Select the date on the right to jump back to the latest day. Work and decisions stay current while you scrub. The date on the left opens seven-day and 28-day windows. When available, **Mark reviewed** stores a checkpoint in this browser. Select a fixed window to scrub again. Open a change to see its revisions. The separate **Paths & history** control replays saved discovery scans.
+On Dub, each dot is a sampled Git revision. The dots are evenly spaced by revision. Pan or zoom to narrow which ones light up. The ring marks the selected revision. Green highlights on nodes cover the preceding 30 days by default. Open the date to see the relevant changes, inspect evidence, or change the window. **Latest** returns to the most recent sample.
+
+On a local checkout, each dot is a day. Drag to move the end of the window. The dates open the seven-day and 28-day windows, review checkpoint and path history when present. Work and decisions stay current as you scrub. Blue indicates tracked work. A gray node means Aviator has no matching change in the displayed period.
 
 Local scans check Git and tracked work about every four seconds. Interpretation runs on request. Repeat the map command after new product work to group changes into outcomes. Git alone cannot prove a production release. To include operator-verified publication evidence or a bounded snapshot, see the [period format](docs/model.md#evidence-for-a-period).
 
@@ -100,13 +102,11 @@ The local server binds to loopback. A failed refresh retains the last good map w
 
 ## Inspect an individual path
 
-Choose **Inspect paths** or **Paths & history** when there are traced interactions. The detailed map supports the following views.
+Select the date and **Inspect paths** when a project has traced interactions. You can also open a workflow’s **Details** to inspect its sources and interfaces.
 
-| View | What to look for |
+| Control | What to look for |
 | --- | --- |
 | Product | States are dots. Arrows show actions. Blue traces a journey. Choose a dot to explore its connections, or use the action strip to distinguish steps that share endpoints. |
-| Code | Inspect files behind the same action. Solid edges are local imports and dotted edges connect evidence cited together. |
-| Custom | Drag states or use the arrow keys on a focused state. Pan the empty canvas or reset the camera with the percentage button. |
 | Changes | Amber indicates possible impact. Uncommitted work stays separate from revision history. Select a patch to see the matching actions and journeys. |
 | Sources | Inspect route entries, navigation and handler signals. GitHub links use the supplied repository and revision for clean files. |
 | Open UI | Supply the origin of a separately running app. The entry route opens in a new tab. Confirm the build and recreate any required state. |
@@ -182,7 +182,7 @@ npm run build
 npm run site
 ```
 
-The site command builds the public historical case study, synthetic lab and earlier examples into `dist/public`. Serve just that folder over HTTP. See [Product history](docs/product-history.md) for capture, replay, limits and test results.
+The site command builds the public historical case study, journey simulator and earlier examples into `dist/public`. Serve that folder over HTTP. See [Product history](docs/product-history.md) for capture, replay and limitations.
 
 The tests exercise source indexing, model continuity, Git history, stale evidence, serialization, layouts and UI state using a small browser-interface harness. The harness does not cover visual rendering in a full browser.
 

@@ -27,7 +27,7 @@ const book=publicBook()
 const historical=path.join(dir,'dist','editions.json')
 writeFileSync(historical,JSON.stringify(book))
 config.projects.unshift({editions:historical})
-for(const file of ['index.html','app.js','style.css','customers.json','model.mjs',...book.experiments.map(x=>'variants/'+x.id+'/'+(x.id==='notice'?'billing-notice.mjs':'model.mjs'))]){
+for(const file of ['index.html','app.js','style.css','customers.json','model.mjs']){
   const output=path.join(dest,'lifecycle',file)
   mkdirSync(path.dirname(output),{recursive:true})
   copyFileSync(path.join(dir,'examples','lifecycle',file),output)

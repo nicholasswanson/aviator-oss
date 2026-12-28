@@ -2,7 +2,7 @@
 let updateOverview, overviewStatus, shouldPollOverview
 function startOverview(){
   const root=$('overview'),sheet=$('sheet'),M=programModel()
-  let current=data.projects[0].id,p,w,areas,watchTask='',lens='product',error='',moving,shifted=false,layout={}
+  let current=data.projects[0].id,p,w,areas,watchTask='',error='',shifted=false
   const memory=new Map()
   const stamp=()=>new Date().toISOString()
   const localKey=()=> 'aviator.planning.1.'+current+(p?.edition!=null?'.'+p.head:'')
@@ -25,11 +25,6 @@ function startOverview(){
   const status=t=>'<span class="ov-state '+t.status+'">'+html(taskNames[t.status])+'</span>'
   const scopeName=a=>a.scope.map(name).join(' · ')
   const activated=()=>w.programs.filter(a=>!a.closed)
-  const allTasks=()=>activated().flatMap(tasks)
-  const flags=d=>{
-    const ts=match(d.id).flatMap(tasks)
-    return ts.some(t=>t.status==='review')?'Review':ts.some(t=>t.status==='running')?'Active':d.stale?'Recheck':d.changed.length?'Edited':match(d.id).length?'Planned':''
-  }
   const omitted=()=>p.overview.surfaces.filter(s=>!areas.some(x=>x.surfaces.includes(s.id)))
   const chips=ids=>flex(many(ids,k=>btn(name(k),'area',k,'ov-chip')))
   function info(a){
@@ -58,7 +53,6 @@ function startOverview(){
     }
     w=data.live?p.plan:(memory.get(localKey())||read(localKey(),M.blank()))
     areas=M.areas(p,w)
-    layout=read(localKey()+'.layout',{})
   }
   function detail(key,which){
     if(sheet.open)sheet.close()
@@ -68,103 +62,24 @@ function startOverview(){
     selectProject(current)
     const j=journeyFor(key)
     if(j)selectStep(j.focus||j.path[0],j.id)
-    setMode(lens)
+    setMode('product')
     window.scrollTo?.(0,0)
-  }
-  function scene(){
-    if(!areas.length)return '<div class="ov-blank"><h2>What can people do here?</h2>'+sub('There isn’t enough evidence to name a goal. Use an agent to interpret this project or define a goal against a source file.')+
-      flex(btn('Map with an agent','mapping','','border')+btn('Define a goal','goal','','primary'))+'</div>'
-    const shown=areas.slice(0,10)
-    const total=shown.length
-    const n=Math.ceil(total/2)
-    const height=Math.max(332,n*150+48)
-    const both=total%2===0
-    const coords=shown.map((d,i)=>{
-      const side=i%2,rank=Math.floor(i/2)
-      const count=side===1&&!both?n-1:n
-      const y=(rank+.5)*100/count-4
-      const pos=layout[d.id]
-      if(lens==='custom'&&Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite))return pos
-      if(total===1)return [50,26]
-      if(total===2)return [side?76:24,side?68:32]
-      return [side?76+Math.sin(rank*2)*3:24-Math.sin(rank*2)*3,y]
-    })
-    const center=total===1?69:50
-    const edges=coords.map(([x,y],i)=>{
-      const d=shown[i]
-      return '<path d="M50 '+center+' C50 '+(center*.55+y*.45)+' '+x+' '+(center*.65+y*.35)+' '+x+' '+y+'" class="'+(flags(d)?'lit':'')+'"/>'
-    })
-    const cross=[]
-    for(let i=0;i<total;i++)for(let j=i+1;j<total;j++){
-      const a=shown[i],b=shown[j],related=match(a.id).some(r=>r.scope.includes(b.id))
-      const shared=a.surfaces.some(s=>b.surfaces.includes(s))
-      if(!related&&!shared)continue
-      const [x,y]=coords[i],[u,v]=coords[j]
-      if(cross.length<12)cross.push('<path class="'+(related?'active':'overlap')+'" d="M'+x+' '+y+' Q'+(x===u?x+10:(x+u)/2)+' '+((y+v)/2-10)+' '+u+' '+v+'"/>')
-    }
-    const mark='<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z"/></svg>'
-    return '<div class="ov-canvas" style="--height:'+height+'px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+edges.join('')+cross.join('')+'</svg>'+
-      '<button class="ov-hub" data-do="inventory" title="Browse product evidence" aria-label="Browse product evidence" style="top:'+center+'%">'+mark+'</button>'+
-      many(shown,(d,i)=>{
-        const [x,y]=coords[i],active=flags(d),programs=match(d.id)
-        return '<button data-do="area" data-key="'+html(d.id)+'" class="ov-pin '+(active?'lit ':'')+((active==='Review'||active==='Recheck')?'alert ':'')+(lens==='custom'?'draggable':'')+'" style="left:'+x+'%;top:'+y+'%">'+
-          '<span class="ov-orbit">'+Array.from({length:Math.min(7,d.pages.length)},(_,j)=>'<i style="transform:rotate('+(j*360/Math.min(7,d.pages.length))+'deg) translateY(-15px)"></i>').join('')+'</span>'+
-          '<b>'+html(d.name)+'</b><small>'+html(active?active+' · '+stat(programs.length,'program'):d.kind==='defined'?'Defined':d.kind==='proposed'?'Proposed':'Suggested')+'</small></button>'
-      })+'</div>'
   }
   const sourceUrl=(file,line)=>p.repo&&/^[0-9a-f]{40}$/.test(p.head)?'https://github.com/'+p.repo+'/blob/'+p.head+'/'+file.split('/').map(encodeURIComponent).join('/')+(line?'#L'+line:''):null
   function fileLink(file,line){
     const url=sourceUrl(file,line),label=html(file+(line?'#L'+line:''))
     return '<div class="ov-path">'+(url?'<a href="'+html(url)+'" target="_blank" rel="noreferrer">'+label+' ↗</a>':data.live?'<button type="button" data-do="source" data-key="'+html(file)+'" data-line="'+Number(line||1)+'">'+label+' ↗</button>':label)+'</div>'
   }
-  function codeView(){
-    const files=Object.keys(p.imports)
-    return '<div class="ov-code">'+title('Implementation by goal')+many(areas,d=>'<details><summary>'+html(d.name)+' <small>'+stat(d.files.length,'file')+'</small></summary>'+
-      many(d.files,f=>fileLink(f)+sub((p.imports[f]||[]).length? 'Uses '+p.imports[f].join(' · '):''))+btn('Inspect goal →','area',d.id)+'</details>')+
-      '<details><summary>All indexed files · '+files.length+'</summary>'+many(files,f=>fileLink(f))+'</details></div>'
-  }
   /*LANDSCAPE*/
   function draw(){
     observer?.disconnect()
     pointers.clear()
     loadPlan()
-    const ts=allTasks(),running=ts.filter(t=>t.status==='running'),review=ts.filter(t=>t.status==='review')
-    const kind=!areas.length?'Unmapped':areas.some(x=>x.kind==='proposed')?'Agent proposals':areas.some(x=>x.kind==='suggested')?'Source suggestions':'Your map'
     refreshGraph()
     const nav=toolbar('<div class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 11 21-11-6-11 6zm0 6L7 16l5-3 5 3z" fill-rule="evenodd"/></svg>Aviator</div><span class="slash">/</span><label class="picker"><select id="ov-project" aria-label="Product">'+options(data.projects,current)+'</select></label>')
-    if(lens==='product'){
-      root.innerHTML=landing(nav)
-      mountMap()
-      $('ov-project').onchange=e=>{current=e.target.value;at=null;focus='';areaId='';daysBack=0;span=7;resetTools();error='';home()}
-      return
-    }
-    const tools=flex(btn('＋ Goal','goal','','border'))
-    const headline=title(kind+' · '+stat(areas.length,'goal'))+'<h1>'+html(p.purpose||p.name)+'</h1>'
-    const footer=flex(btn('All evidence'+(omitted().length?' · '+omitted().length+' unassigned':''),'inventory')+
-      (areas.length>10?btn('All '+areas.length+' goals','all'): '')+
-      (p.journeys.length||p.timeline?btn(p.timeline?'Paths & history →':'Inspect paths →','detail'):'')+
-      (lens==='custom'?btn('Reset layout','reset'):'')+'','ov-between ov-foot')
-    const map='<div class="ov-world"><div class="ov-head">'+tools+headline+'</div>'+
-      (lens==='code'?codeView():scene())+
-      '<div class="ov-legend">'+(lens==='custom'?'Drag goals to arrange your map.':lens==='product'?'Dots represent screens. Dashed links show shared screens. Blue links show program scope.':'')+'</div>'+footer+'</div>'
-    const urgent=[...review,...running,...ts.filter(t=>['revise','failed'].includes(t.status))]
-    const recent=w.events.slice(0,2)
-    const sidebar='<div class="ov-side">'+flex('<h2>Programs</h2>'+btn('View all','programs'),'ov-between')+
-      (activated().length?many(activated(),programRow):'<div class="ov-welcome"><h3>What should improve?</h3>'+sub('Choose a goal on the map or start a program across several goals. Set an outcome and give an agent its first task.')+'</div>')+
-      (p.example?flex(btn('Completed example →','example')+'<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>'):'')+
-      (urgent.length?'<div class="ov-section">'+title('Needs attention')+many(urgent,t=>'<button data-do="task" data-key="'+html(t.id)+'" class="ov-entry">'+status(t)+'<b>'+html(t.prompt)+'</b><small>'+stat(t.run?.files?.length||0,'file')+' changed</small></button>')+'</div>':'')+
-      (w.programs.some(a=>a.closed)?btn('Completed programs','closed'):'')+
-      '<div class="ov-section">'+flex('<h3>Activity</h3>'+btn('See all','activity'),'ov-between')+
-      (recent.length?many(recent,item=>sub(item.note.slice(0,136))):'')+
-      (p.dirty.length?btn(stat(p.dirty.length,'local edit'),'activity'):'')+
-      (p.changes.length?many(areas.filter(d=>p.changes.some(r=>r.files.some(f=>d.files.includes(f)))).slice(0,recent.length?1:3),d=>{
-        const count=p.changes.filter(r=>r.files.some(f=>d.files.includes(f))).length
-        return '<button class="ov-entry" data-do="area" data-key="'+html(d.id)+'"><b>'+html(d.name)+'</b><span>'+stat(count,'related change')+'</span></button>'
-      })||btn('Inspect recent changes','activity'):recent.length?'':sub('No recent changes in this scan.'))+'</div>'+
-      '<div class="ov-section">'+flex('<h3>Map quality</h3>'+btn('Refine →','mapping'),'ov-between')+sub(areas.filter(x=>x.stale).length?stat(areas.filter(x=>x.stale).length,'goal')+' need a fresh look.':kind==='Agent proposals'?'Goals reflect an agent’s reading of the source. Verify them against the product.':kind==='Source suggestions'?'Suggested goals come from screen names and local source. Check them before directing work.':'Review the evidence when your product changes.')+
-      '<div class="ov-scope">'+html(p.scope)+' · '+html(short(p.head))+'</div></div></div>'
-    root.innerHTML=nav+(error?issue(error):'')+'<div class="ov-layout">'+map+sidebar+'</div>'
-    $('ov-project').onchange=e=>{current=e.target.value;at=null;focus='';areaId='';daysBack=0;span=7;lens='product';error='';home()}
+    root.innerHTML=landing(nav)
+    mountMap()
+    $('ov-project').onchange=e=>{current=e.target.value;cam=null;at=null;focus='';areaId='';daysBack=0;span=7;resetTools();error='';home()}
   }
   function changeRow(r){
     const files=r.files?.map?.(v=>typeof v==='string'?v:v.file)||r.touched||[]
@@ -319,19 +234,11 @@ function startOverview(){
     if(toggleScope(action,k))return
     landscapeAction(action,k)
     if(action==='dismiss')sheet.close()
-    if(action==='lens'){lens=k;home()}
-    if(action==='reset'){saveLocal(localKey()+'.layout',{});draw()}
     if(action==='settings')settings()
-    if(action==='example'&&p.example){
-      const ex=p.example
-      show('Completed example',title(ex.product+' · Separate test project')+'<h2>'+html(ex.name)+'</h2>'+para(ex.objective)+
-        title('Goals in scope')+para(ex.goals.join(' · '))+title('Success criteria')+para(ex.criteria)+
-        many(ex.attempts,a=>box('<h3>'+html(a.title)+'</h3>'+para(a.evidence)+title('Review')+para(a.decision)))+
-        sub('Real branch changes and test results. The operator decisions were simulated for this exercise.')+btn('Start a program','new','','primary'))
-    }
     if(action==='mapping')mapping()
     if(action==='all')show('All goals',many(areas,x=>btn(x.name,'area',x.id,'ov-entry')))
-    if(action==='area')openArea(region(k))
+    if(action==='area')navigate('w:'+k)
+    if(action==='inspectWorkflow')openArea(region(k))
     if(action==='goal')goalForm(region(k))
     if(action==='new'||action==='edit')newProgram(k,action==='edit'?program(k):null)
     if(action==='program')openProgram(program(k))
@@ -433,7 +340,7 @@ function startOverview(){
         memory.set(localKey(),w)
         saveLocal(localKey(),w)
       }
-      if(type==='organize'){focus='';areaId='';lens='product'}
+      if(type==='organize'){focus='';areaId='';cam=null}
       if(type==='route')focus=(data.live?data.projects.find(x=>x.id===current).plan:w).routes.at(-1).id
       draw()
       if(type==='program')openProgram(id?program(id):w.programs[0])
@@ -446,7 +353,7 @@ function startOverview(){
   const click=e=>{
     const button=e.target.closest('button[data-do]')
     if(!button)return
-    if(shifted&&button.closest('#mp-viewport,.ov-pin')){shifted=false;return}
+    if(shifted&&button.closest('#mp-viewport')){shifted=false;return}
     if(button.dataset.do==='source'){
       inspectLocal({type:'source',file:button.dataset.key,line:Number(button.dataset.line)})
       return
@@ -458,34 +365,15 @@ function startOverview(){
     if(e.key!=='Escape')return
     if(selection){resetTools();home()}
     else if(focus){focus='';home()}
-    else if(areaId){areaId='';home()}
+    else zoomBack()
   })
   sheet.addEventListener('click',click)
   sheet.addEventListener('submit',submit)
   sheet.addEventListener('input',()=>{watchTask=''})
-  root.addEventListener('pointerdown',e=>{
-    const el=e.target.closest('.ov-pin.draggable')
-    if(!el)return
-    shifted=false
-    el.setPointerCapture(e.pointerId)
-    moving={el,x:e.clientX,y:e.clientY,rect:el.parentNode.getBoundingClientRect()}
-  })
-  root.addEventListener('pointermove',e=>{
-    if(!moving)return
-    const {el,x,y,rect}=moving
-    if(!shifted&&Math.hypot(e.clientX-x,e.clientY-y)<6)return
-    shifted=true
-    const pair=[clamp(100*(e.clientX-rect.left)/rect.width,22,78),clamp(100*(e.clientY-rect.top)/rect.height,9,78)]
-    layout[el.dataset.key]=pair
-    el.style.left=pair[0]+'%';el.style.top=pair[1]+'%'
-  })
-  const end=()=>{if(moving&&shifted){saveLocal(localKey()+'.layout',layout);draw();setTimeout(()=>{shifted=false},50)}moving=null}
-  root.addEventListener('pointerup',end)
-  root.addEventListener('pointercancel',end)
   $('backHome').onclick=()=>{if(current!==base.id){focus='';areaId='';span=7;daysBack=0}current=base.id;home()}
   updateOverview=()=>{
     if(root.hidden)return
-    if(moving||pointers.size||$('mp-scrub')?.matches(':active'))return false
+    if(animation||pointers.size||$('mp-scrub')?.matches(':active'))return false
     const open=sheet.open&&watchTask
     if(sheet.open&&!open)return false
     const pos=sheet.scrollTop
@@ -501,8 +389,11 @@ function startOverview(){
     const params=new URLSearchParams(location.search),date=params.get('at')
     if(date)at=Math.max(0,data.projects[0].editions.frames.findLastIndex(x=>x.time.slice(0,10)<=date))
     home()
-    if(params.get('area')&&areaBy(params.get('area')))handle('productArea',params.get('area'))
-    if(params.get('view')==='customers')customerPanel()
+    if(region(params.get('workflow')))navigate('w:'+params.get('workflow'))
+    else if(areaBy(params.get('area')))navigate('a:'+params.get('area'))
+    const jid=params.get('journey')
+    if(jid&&routeBy(jid))showJourney(routeBy(jid))
+    else if(params.get('view')==='customers')indexPanel(true)
     if(params.get('view')==='changes')editionPanel()
     if(params.get('view')==='programs')mapAction('programs','')
   }else home()
