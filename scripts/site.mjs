@@ -1,3 +1,4 @@
+import {attachRecordings} from '../src/recordings.mjs'
 import {publicBook} from '../examples/history/build.mjs'
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -23,7 +24,11 @@ for(const [id,files] of Object.entries(examples)){
 }
 // Keep the earlier examples available after the historical map.
 config.projects.sort((a,b)=>Number(b.id==='florist')-Number(a.id==='florist'))
-const book=publicBook()
+const captures=path.join(dir,'examples/history/screens')
+const manifest=JSON.parse(readFileSync(path.join(captures,'index.json'),'utf8'))
+const {book,assets}=attachRecordings(publicBook(),manifest,name=>readFileSync(path.join(captures,name)))
+mkdirSync(path.join(dest,'screens'),{recursive:true})
+for(const [name,bytes] of assets)writeFileSync(path.join(dest,'screens',name),bytes)
 const historical=path.join(dir,'dist','editions.json')
 writeFileSync(historical,JSON.stringify(book))
 config.projects.unshift({editions:historical})

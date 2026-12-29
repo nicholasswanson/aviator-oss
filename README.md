@@ -12,7 +12,9 @@ A local branch, an accepted review and a release have separate meanings. The loc
 
 Start with [Billing](https://aviator-oss.vercel.app/?area=billing). Follow **Cancel**, the October 6 revision and its server file. Open the date in the timeline to move back to April 17, then advance one checkpoint to see Free trial appear. In **Journeys**, open **Cancel with partners still owed → Simulations** and compare Halftone with Juniper. The commits are real and the workspaces are fictional. For a second path, open [Find links on May 18](https://aviator-oss.vercel.app/?workflow=filter&at=2026-05-18). Follow PR #3920 to its two cited files.
 
-Open [Folders](https://aviator-oss.vercel.app/?workflow=filter&screen=folders). Search for Campaigns, open it and select the connected **page.tsx** node. The interface stays in place. Its file link opens the exact revision. Try adding a folder. **Reset** clears this example. The Dub examples use fictional data and illustrate selected screens. They do not reproduce the historical builds.
+[Scrub through the Plan screen](https://aviator-oss.vercel.app/?workflow=upgrade&screen=plan&at=2026-01-15) from January 15 to July 23. Follow the green dots to compare trial offers and plan details. Open [Signup](https://aviator-oss.vercel.app/?workflow=signup&screen=register&at=2026-05-18) or [Folders](https://aviator-oss.vercel.app/?workflow=filter&screen=folders) and select **page.tsx**. The screen stays in place and its source link follows the selected commit. **Search → Recorded screens** lists available views.
+
+The Dub study includes six screens at 18 real commits in two layouts. These are scrollable captures of the original components with sample data. On other screens the viewer identifies missing recordings. See [how to record an interface from Git](docs/recording.md) to run the automatic recorder on another checkout.
 
 For an actual running interface, open [Coast practice](https://aviator-oss.vercel.app/?product=coast&screen=round.html), choose **Interact**, then **Show the meaning**. Choose **Back to map** to resume navigating. The product picker also includes a florist that fills deliveries and pickups from a shared supply. Open **Inventory** and check the proposed reserve policy. Select **2 related journeys** to see which orders it affects. Select a workflow, then a screen to see the app on the map.
 
@@ -20,7 +22,7 @@ Drag to pan. Scroll at the pointer or pinch around two fingers anywhere on the g
 
 ### Connect your app
 
-Run a trusted preview separately. Select a mapped screen and choose **Connect app** or use the connection form on an unillustrated screen. Supply a complete HTTPS URL or local development URL on a separate origin. Replace parameters such as `[slug]` with an actual workspace. Keep credentials out of the URL. Use the preview’s own test data. Actions inside a connected app can change its data.
+For a local project without a recording, run a trusted preview separately. Select a mapped screen and use the connection form. Supply a complete HTTPS URL or local development URL on a separate origin. Replace parameters such as `[slug]` with an actual workspace. Keep credentials out of the URL. Use the preview’s own test data. Actions inside a connected app can change its data.
 
 The connection stays in this tab for that screen and revision. Aviator cannot verify which build the app serves. Embedding depends on the app’s frame policy, sign-in and browser restrictions. Use **Open** if the app needs its own tab. Indexing never launches the target repository. For changes without a direct interface, **Workflow screens** goes back to the relevant part of the map.
 

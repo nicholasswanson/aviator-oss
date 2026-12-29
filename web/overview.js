@@ -392,6 +392,10 @@ function startOverview(){
     const product=params.get('product')
     if(data.projects.some(x=>x.id===product))current=product
     if(date)at=Math.max(0,data.projects[0].editions.frames.findLastIndex(x=>x.time.slice(0,10)<=date))
+    if(params.has('rev')){
+      const rev=data.projects[0].editions.frames.findIndex(x=>x.head===params.get('rev'))
+      if(rev>=0)at=rev
+    }
     home()
     const workflow=params.get('workflow'),screen=params.get('screen')
     const page=screen&&model.screens.find(n=>(!workflow||n.goals.includes(workflow))&&

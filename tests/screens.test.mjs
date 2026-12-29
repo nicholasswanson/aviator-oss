@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {bundledScreen,exampleScreen,screenURL,surfaceNode,screenGeometry,screenKey} from '../web/screen-model.js'
+import {bundledScreen,screenURL,surfaceNode,screenGeometry,screenKey} from '../web/screen-model.js'
 import {zoomAt,zoomDelta,zoomFrame} from '../web/atlas.js'
 import {placeDepth,visibleEvents} from '../web/depth.js'
 
@@ -91,7 +91,7 @@ test('operator supplied preview must be concrete, independently hosted and free 
   }
 })
 
-test('bundled apps and illustrations require an exact product and route match',()=>{
+test('bundled apps require an exact product and route match',()=>{
   const coast={id:'coast',preview:'./coast/'}
   assert.equal(bundledScreen(coast,{url:'/round.html'}),'./coast/round.html')
   for(const url of ['/../index.html','/other.html','//remote.test/','/round.html#evil']){
@@ -99,11 +99,6 @@ test('bundled apps and illustrations require an exact product and route match',(
   }
   assert.equal(bundledScreen({...coast,id:'other'},{url:'/'}),'')
   assert.equal(bundledScreen({...coast,preview:'https://app.example'},{url:'/'}),'')
-  const repo='dubinc/dub.link',folders='/[slug]/links/folders'
-  assert.equal(exampleScreen(repo,folders),'folders')
-  assert.equal(exampleScreen(repo,folders+'/[folderId]/members'),'folder-members')
-  assert.equal(exampleScreen(repo,folders+'/other'),'')
-  assert.equal(exampleScreen('demo/another',folders),'')
 })
 
 test('a visible interface keeps the timeline scoped even after its node pans above the viewport',()=>{

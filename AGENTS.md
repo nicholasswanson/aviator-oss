@@ -19,3 +19,7 @@ Test short and regular phones, desktop, shared workflows, a quiet period, an act
 ## Replaying product history
 
 Use the [historical case study](docs/product-history.md) as a regression. Choose a new product for blind interpretation. Verify route inventories, a backend-only change, the cutoff for simulated customer events, and the separation of recorded agent tests from live work. When editing a scenario, test it at a prior date and the latest checkpoint, including a return to the earlier state. Check combined proposals for conflicts even after each branch passes. Keep actual private worktrees, customer histories and task logs out of published examples.
+
+## Historical screens
+
+Run the [screen history exercise](docs/recording.md) when changing capture or playback. Render the selected commit in isolation. Never recreate product markup or use a nearby build as evidence. Verify the same screen after a route group moves, two dates with an unchanged route and changed styles, a missing stylesheet, a removed route, and a return to the starting point. Check both layouts, image bytes, scope, camera position, program revision and source links. Keep provider fixtures explicit and preserve the barrier between indexing and execution.

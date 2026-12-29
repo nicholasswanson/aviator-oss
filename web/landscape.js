@@ -20,7 +20,7 @@
   const icon=name=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+symbols[name]+'"/></svg>'
   const tool=(glyph,action,label,k='',visible=false,cls='')=>'<button type="button" class="mp-tool '+cls+'" data-do="'+action+'" data-key="'+html(k)+'" aria-label="'+html(label)+'" title="'+html(label)+'">'+icon(glyph)+(visible?'<span>'+html(label)+'</span>':'')+'</button>'
   let cam=null,container,cameraLayer,observer,model,layout,bounds,animation,colors,ctx,events,localReport
-  let inspect=null,visible,captionKey='',tickKey='',lookback=30
+  let absent=null,inspect=null,visible,captionKey='',tickKey='',lookback=30
   window.matchMedia?.('(prefers-color-scheme:dark)')?.addEventListener?.('change',()=>{if(container?.isConnected){colors=readPalette();applyCamera()}})
   const areaBy=k=>portfolio.find(a=>a.id===k)
   const activeArea=()=>areaBy(areaId)
@@ -72,8 +72,18 @@
     if(!W||!H)return
     stopCamera()
     const old=preserve&&inspect,prev=bounds,wasFit=cam&&layout&&cam.z===layout.base&&cam.x===bounds.cx&&cam.y===bounds.cy
+    if(!preserve||!book)absent=null
+    const prior=absent?.node||surfaceNode(old)
+    const scrollTop=absent?.scrollTop||boards.get(prior?.key)?.el.querySelector('.sc-scroll')?.scrollTop||0
     model=depthMap(portfolio,areas,events,account,{hub:book?.hub,head:p.head,through:offsetNow(),start:periodStart()})
     model.screens=model.nodes.filter(n=>n.page)
+    for(const n of model.screens){
+      n.visual=screenHistory(book,n.page,W<=600?'phone':'desktop')
+      if(n.visual){
+        const changed=[...n.visual.ids].some(i=>i<=at&&Date.parse(book.frames[i].time)>=periodStart())
+        if(!n.work.length)n.state=changed?'changed':'quiet'
+      }
+    }
     resetBoards()
     const h=Math.max(200,H-(W<=900?178:108))
     layout=placeDepth(model,W,h)
@@ -91,8 +101,20 @@
     }else if(preserve){
       // Preserve the user's framing across timeline changes. If the visible
       // anchor moves, keep it at the same pixel instead of centering it.
-      const anchor=old&&chain(old).reverse().find(n=>model.byKey.has(n.key))
-      const next=anchor&&model.byKey.get(anchor.key)
+      const match=prior&&matchScreen(model.screens,prior)
+      if(book&&prior&&!match){
+        absent??={node:prior,scrollTop,file:!!old.file,selected:!!selectedKey}
+        selectedKey=''
+      }
+      if(match){
+        const fileSelected=absent?absent.file:!!old.file
+        if(absent?.selected||selectedKey)selectedKey=fileSelected&&match.children.length===1?match.children[0].key:match.key
+        match.preferredGoal=prior.preferredGoal||prior.goals[0]
+        match.scrollTop=scrollTop
+        absent=null
+      }
+      const anchor=match?prior:!absent&&old&&chain(old).reverse().find(n=>model.byKey.has(n.key))
+      const next=match||(anchor&&model.byKey.get(anchor.key))
       cam={z:cam.z,x:cam.x+(W-prev.W)/2+(anchor?anchor.x-next.x:0)*cam.z,
         y:cam.y+(H-prev.H)/2+(anchor?anchor.y-next.y:0)*cam.z}
       if(!model.byKey.has(selectedKey))selectedKey=''
@@ -161,6 +183,7 @@
   }
   function navigate(key,advance=false){
     if(sheet.open)sheet.close()
+    absent=null
     const node=model.byKey.get(key)
     if(!node)return
     if(focus&&!matchesRoute(node))focus=''
@@ -169,6 +192,8 @@
       if(link)link.focus()
       return
     }
+    const screen=surfaceNode(node)
+    if(screen)screen.preferredGoal=screen.goals[0]
     selectedKey=key
     if(document.activeElement?.closest?.('#mp-world'))container.focus({preventScroll:true})
     const to=target(node)
@@ -179,6 +204,7 @@
     inspect?.parent?navigate(inspect.parent.key):zoomStep('fit')
   }
   function zoomStep(action){
+    absent=null
     if(action==='fit'){
       selectedKey=focus=captionKey=tickKey=''
       fly(overviewCamera())
@@ -190,6 +216,7 @@
   // loop on the next tick. Each frame uses the latest pointer as its pivot.
   function scrollZoom(x,y,delta,tau){
     if(!delta||pointers.size)return
+    absent=null
     if(!motion){
       stopCamera()
       motion={target:cam.z,velocity:0,time:performance.now()}
@@ -210,6 +237,7 @@
   // Direct manipulation is one-to-one. Paint once per frame, even when
   // both fingers emit several events before the next display refresh.
   function gestureCamera(next){
+    absent=null
     queued=next
     if(animation==null)animation=requestAnimationFrame(()=>{
       animation=null
@@ -276,9 +304,15 @@
     const candidates=detail?nodes.filter(n=>n.onscreen&&n.level===detail-1&&matchesRoute(n)):[]
     // At high zoom a preview can fill the view while its dot is offscreen.
     if(detail>=3&&!candidates.length)candidates.push(...model.screens.filter(n=>n.board))
-    inspect=held?chosen:candidates.length===1?candidates[0]:null
+    inspect=absent?null:held?chosen:candidates.length===1?candidates[0]:null
     areaId=inspect?.area.id||''
     visible=visibleEvents(nodes,tier,W,H-52,routeBy(focus))
+    const screen=absent?.node||surfaceNode(inspect)
+    if(screen?.visual&&(screen.board||absent)){
+      visible.visual=screen.visual
+      visible.ids=screen.visual.ids
+      visible.name=screen.label
+    }
     if(ctx){
       ctx.clearRect(0,0,W,H)
       drawGrid(x,y,z,W,H)
@@ -417,6 +451,12 @@
     }
     const route=routeBy(focus)
     const tracking=route?flex(tool('back','unfocus','End trace')+btn(route.name,'journey',route.id,'mp-route')):''
+    if(absent){
+      out.innerHTML=flex(btn('Fit map','fit','','mp-crumb'))
+      details.innerHTML='<div class="mp-proof sc-gap">'+title(absent.node.label+' · '+displayDate(at))+
+        sub('This screen is absent from the map at this revision. Scrub to another date to follow it.')+'</div>'
+      return
+    }
     if(!n){out.innerHTML=tracking;return}
     const parents=chain(n)
     const trail=bounds.W<600?parents.slice(-2):parents
@@ -454,7 +494,7 @@
   function renderTicks(){
     const ids=visible.ids
     const single=new Set(visible.sources.map(n=>n.area.id)).size===1
-    const scope=routeBy(focus)?.name||(single?inspect?.label:'')||''
+    const scope=visible.name||routeBy(focus)?.name||(single?inspect?.label:'')||''
     const key=[scope,at,daysBack,...ids].join('|')
     if(tickKey===key)return
     tickKey=key
@@ -472,15 +512,15 @@
       const inRange=book?i<=at&&Date.parse(book.frames[i].time)>=periodStart():i<=dots.length-1-daysBack
       el.className=[lit?'has-change':'',selected?'cursor':'',active&&i===dots.length-1?'working':'',inRange?'in-window':''].join(' ')
     })
-    const msg=book?(ids.has(at)?marker():displayDate(at)+' · No matching change'):dateText()
+    const msg=visible.visual?displayDate(at)+' · '+(absent?'Screen unmapped':visible.visual.labels[at]):book?(ids.has(at)?marker():displayDate(at)+' · No matching change'):dateText()
     scrub.setAttribute('aria-valuetext',msg)
     const bar=root.querySelector('.mp-timebar')
     bar.dataset.label=msg
-    const count=book&&indexes.length!==events.length?indexes.length+' of '+events.length+' changes':stat(indexes.length,'change')
+    const count=visible.visual?stat(ids.size,(visible.visual.mode==='phone'?'mobile':'desktop')+' change'):book&&indexes.length!==events.length?indexes.length+' of '+events.length+' changes':stat(indexes.length,'change')
     const range=book?displayDate(0)+' – '+displayDate(events.length-1):''
     $('mp-scope').textContent=(scope?scope+' · ':'')+(book?count+' · '+range:count+' in window')
-    bar.title=book?'Green dots mark changes in view. Gray dots are other revisions.':'Changes in the current view'
-    $('mp-key').innerHTML=(current.length?'<span class="changed">'+(book?lookback?'Changed · '+lookback+'d':'Changed here':'Changed')+'</span>':'')+
+    bar.title=visible.visual?'Green dots mark differences between consecutive captures of this screen.':book?'Green dots mark changes in view. Gray dots are other revisions.':'Changes in the current view'
+    $('mp-key').innerHTML=visible.visual?(ids.has(at)?'<span class="changed">Screen changed</span>':''):(current.length?'<span class="changed">'+(book?lookback?'Changed · '+lookback+'d':'Changed here':'Changed')+'</span>':'')+
       (active?'<span class="active">'+(account.demo?'Example work':'In progress')+'</span>':'')
   }
   function toggleScope(action,k){
@@ -511,7 +551,7 @@
         const rect=scrub.getBoundingClientRect()
         const i=Math.round(clamp((e.clientX-rect.left-9)/(rect.width-18),0,1)*(events.length-1))
         bar.dataset.hover=''
-        bar.dataset.label=displayDate(i)+' · '+(visible.ids.has(i)?events[i].title:'No matching change')
+        bar.dataset.label=displayDate(i)+' · '+(visible.visual?visible.visual.labels[i]:visible.ids.has(i)?events[i].title:'No matching change')
       }
       scrub.onpointerdown=scrub.onpointerleave=()=>{
         delete bar.dataset.hover
@@ -536,7 +576,7 @@
       if(shifted&&e.target.closest('.sc-board')){e.preventDefault();e.stopPropagation()}
     },true)
     container.addEventListener('pointerdown',e=>{
-      if(e.button!==0||pointers.size>1)return
+      if(e.button!==0||pointers.size>1||e.target.closest('.sc-active .sc-scroll'))return
       trackpad=null
       const editing=e.target.closest('input,select,textarea,[contenteditable=true]')
       if(editing&&e.pointerType!=='touch')return
@@ -581,7 +621,7 @@
     // A breadcrumb appearing under the pointer must not interrupt a wheel
     // gesture. Bottom controls and intentionally active frames keep native input.
     container.parentElement.addEventListener('wheel',e=>{
-      if(e.target.closest('.mp-bottom,input[type=range],select'))return
+      if(e.target.closest('.mp-bottom,input[type=range],select')||!e.ctrlKey&&e.target.closest('.sc-active .sc-scroll'))return
       e.preventDefault()
       if(trackpad)return
       const {x,y}=point(e)
@@ -606,7 +646,7 @@
     },{passive:false})
     map.addEventListener('gestureend',()=>{trackpad=null})
     container.addEventListener('keydown',e=>{
-      if(e.target.closest('input,textarea,select,[contenteditable=true]'))return
+      if(e.target.closest('.sc-active .sc-scroll,input,textarea,select,[contenteditable=true]'))return
       if(['+','=','-','0'].includes(e.key))zoomStep(e.key==='0'?'fit':e.key==='-'?'out':'in')
       else if(e.key.startsWith('Arrow')){
         const c=queued||cam
@@ -644,8 +684,8 @@
   function controls(){
     show('Workspace',flex(btn('New program','beginProgram','','primary')+btn('Programs','programs')+btn('Plan & settings','settings','','border'))+
       title('Organize')+flex(btn('Product areas','portfolio')+btn('New area','organize')+btn('All workflows','all')+btn('Journeys','allRoutes'))+
-      flex(btn('Sources','inventory')+btn('Design system','ui')+btn('Map with an agent','mapping'))+
-      title('Reading the map')+sub('Zoom under the pointer or pinch anywhere. Drag to pan. Select a node to frame it. At a screen, explore its example or connect an app. Press 0 to fit the map.')+
+      flex((model.screens.some(recordedHere)?btn('Recorded screens','recorded'):'')+btn('Sources','inventory')+btn('Design system','ui')+btn('Map with an agent','mapping'))+
+      title('Reading the map')+sub('Zoom under the pointer or pinch anywhere. Drag to pan. Select a node to frame it. At a recorded screen, scrub to see how the interface changed. Press 0 to fit the map.')+
       sub('Green marks a change in the selected period. Blue marks ongoing work. The timeline follows what is in view. Select the date to inspect history.')+
       sub((account.partial?'History is partial. ':'')+(account.source.scope||'Missing activity does not establish inactivity.'))+
       '<a href="https://github.com/nicholasswanson/aviator-oss" target="_blank" rel="noreferrer">Get the source ↗</a>')
@@ -657,9 +697,22 @@
     show('New program',title('Start in a product area')+many(portfolio,a=>btn(a.name,'areaProgram',a.id,'ov-entry'))+
       flex(btn('Select on map','selectScope','','border')+btn('Choose workflows','new')+btn('Journeys','index')))
   }
+  const recordedHere=n=>!!captureSource(n.page.capture,bounds.W<=600?'phone':'desktop')
+  function recordedScreens(){
+    const seen=new Set()
+    const start=n=>book.goals[n.goals[0]]?.from||0
+    const nodes=model.screens.slice().sort((a,b)=>start(a)-start(b)).filter(n=>{
+      if(!recordedHere(n)||seen.has(n.page.file))return false
+      seen.add(n.page.file)
+      return true
+    })
+    show('Recorded screens',sub(displayDate(at)+' · Choose a screen and drag the timeline to compare revisions.')+
+      many(nodes,n=>btn(n.label+' · '+n.parent.label,'locate',n.key,'ov-entry')))
+  }
   function searchMap(){
     const evidence=model.nodes.filter(n=>n.kind==='change'||n.file||n.page)
     show('Find on map','<label class="ov-field">Areas, workflows, journeys, screens, files and revisions<input type="search" id="mp-search" placeholder="Search by name"></label>'+
+      (model.screens.some(recordedHere)?btn('Recorded screens','recorded','','border'):'')+
       '<div id="mp-results">'+many(portfolio,a=>btn(a.name,'productArea',a.id,'ov-entry'))+many(account.routes,j=>btn(j.name,'journey',j.id,'ov-entry'))+
       many(areas,d=>btn(d.topic?d.topic+' · '+d.name:d.name,'area',d.id,'ov-entry'))+many(activated(),programRow)+
       many(evidence,n=>btn((n.page?n.label+' · '+(n.page.url||n.page.file):n.file||changeLabel(n.change)+' · '+n.label)+' · '+n.parent.label,'locate',n.key,'ov-entry'))+'</div>')
@@ -747,6 +800,7 @@
     if(action==='productArea')navigate('a:'+k)
     if(action==='menu')controls()
     if(action==='find')searchMap()
+    if(action==='recorded')recordedScreens()
     if(action==='linked')indexPanel(model.byKey.get(k))
     if(action==='index'||action==='allRoutes')indexPanel()
     if(action==='screens')navigate(k)

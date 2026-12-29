@@ -1,12 +1,14 @@
 # Dub as a historical case study
 
-Open the [product map](https://aviator-oss.vercel.app/). This is a study of selected public code revisions in [dubinc/dub.link](https://github.com/dubinc/dub.link). The hosted example includes Git metadata, source links, an interpretation of changes, and a separate fictional simulator. It does not run Dub or access its customers. An observed commit date cannot establish availability to customers.
+Open the [product map](https://aviator-oss.vercel.app/). This is a study of selected public code revisions in [dubinc/dub.link](https://github.com/dubinc/dub.link). The hosted example includes Git metadata, rendered screen captures, source links, an interpretation of changes and a separate fictional simulator. The viewer has no connection to Dub’s customer accounts. An observed commit date cannot establish availability to customers.
 
 ## Try three decisions
 
 1. [Inspect Billing on October 6](https://aviator-oss.vercel.app/?at=2026-10-06&area=billing). Follow **Cancel** into the [October 6 revision](https://github.com/dubinc/dub.link/commit/92d6115c5a9b3be4e70bf0fca2063356dcde2428) and the single server file behind it. The release and the visibility of the control remain open questions. Under **Journeys → Cancel with partners still owed → Simulations**, try Halftone on September 30 and October 6. Its available actions change while the invoice remains overdue.
 2. [Start with April 17](https://aviator-oss.vercel.app/?at=2026-04-17&area=billing). Move one step forward to April 23. Free trial appears as a workflow and a new journey becomes available. Follow that journey, then inspect May 17 to see how email eligibility changes who can try a plan. Ask how to explain a missing offer to a teammate.
 3. [Explore Find links on May 18](https://aviator-oss.vercel.app/?workflow=filter&at=2026-05-18). Open the dated update, then choose a source file. The file link stays bound to the revision that changed it. Open the PR for context. Start a program if the change raises a question worth following.
+
+[Compare the Plan screen](https://aviator-oss.vercel.app/?workflow=upgrade&screen=plan&at=2026-01-15) at the start and end of the study. Compare registration on May 18 and June 6. **Search → Recorded screens** lists the available pages. [Reproduce the recordings](recording.md) to inspect the provider fixtures and capture process.
 
 The bottom slider steps through 18 equally spaced revisions. Green dots identify changes within the visible scope and gray dots correspond to other revisions. The date opens the relevant history, the full revision list and the highlight window. **Latest** means the last sampled revision, October 6, 2026. The product name stays in the toolbar. Workspace anchors this example because access, product use and subscriptions meet there.
 
@@ -15,6 +17,7 @@ The bottom slider steps through 18 equally spaced revisions. Green dots identify
 | Layer | What the viewer uses |
 | --- | --- |
 | Historical source | 18 real commits, January 15 to October 6, 2026. Each has a UTC timestamp, file paths and blob IDs from the application route tree and selected changed code. No upstream code bodies are bundled. There are 101 route entries at the first checkpoint and 115 at the last. Entries include redirects and nested routes. |
+| Screen history | Six route components rendered at each commit on desktop and phone with fixture data. Green dots at screen depth compare consecutive captures for that layout. The date opens the visual changes. The same appearance can span several source revisions. A missing frame leaves a gap. |
 | Product interpretation | Seven product areas, up to 18 workflows and nine overlapping journeys. A reviewer read selected patches chronologically, without later diffs in that pass. The catalog, workflow rules, links and impact were then curated and checked. This is not a measure of fully automatic discovery. Unassigned screens stay available in the evidence inventory. |
 | Journey simulations | Seven fictional workspaces with 60 dated events. A first tracked click counts as activation. Launching a partner program counts as expansion. Cancellation can be scheduled before the subscription ends. Changing a scenario stays in the current tab. These examples cannot establish conversion or churn rates. |
 | Source links | All 18 samples cite files at the corresponding commit. Thirteen also have a PR whose merge commit matches that revision. A missing PR link means the association was unverified. |

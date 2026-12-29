@@ -16,13 +16,14 @@ import {capture,readFrames,timeline} from './src/timeline.mjs'
 
 const raw=process.argv.slice(2),sep=raw.indexOf('--')
 const {values,positionals} = parseArgs({args:sep<0?raw:raw.slice(0,sep),allowPositionals:true,options:{
-  task:{type:'string'},input:{type:'string'},agent:{type:'string'},evidence:{type:'string'},result:{type:'string'},note:{type:'string'},interpret:{type:'boolean'},proposal:{type:'string'},
+  limit:{type:'string'},adapter:{type:'string'},task:{type:'string'},input:{type:'string'},agent:{type:'string'},evidence:{type:'string'},result:{type:'string'},note:{type:'string'},interpret:{type:'boolean'},proposal:{type:'string'},
   workspace:{type:'string',short:'w'},snapshots:{type:'string'},timeline:{type:'string'},discovered:{type:'boolean'},out:{type:'string',short:'o'},port:{type:'string'},help:{type:'boolean',short:'h'}
 }})
 const [action='serve',...roots]=positionals
 const targets=new Map(),token=key('session')
 const preset={command:values.agent,args:sep<0?[]:raw.slice(sep+1)}
 if(values.help){
+  console.log('aviator record-ui repo --out new-directory [--limit 18] [--input editions.json] [--adapter /path/to/trusted-renderer.mjs]')
   console.log('aviator [serve | export | scan | discover] [repo …] [--workspace projects.json] [--out file] [--port 4188] [--discovered] [--interpret --agent executable -- args...] [--snapshots dir] [--timeline dir-or-json]')
   console.log('aviator [plan | map-brief | map --input file.json | map --agent /absolute/path -- args... | import --input file.json | brief --task id | work --task id [--agent /absolute/executable -- args...] | report --task id --evidence text | review --task id --result accepted|revise --note text] repo')
   process.exit(0)
@@ -84,7 +85,7 @@ function render(data,live=false){
   const blocks = {
     '/*STYLES*/': asset('styles.css')+'\n'+asset('overview.css')+'\n'+asset('landscape.css')+'\n'+asset('editions.css')+'\n'+asset('surfaces.css'),
     '<!--SNAPSHOT-->': preview(data),
-    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('depth.js').replaceAll('export function ','function ')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('editions.js').replace('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js')+'\n'+asset('playback.js')+'\n'+asset('screen-model.js').replaceAll('export function ','function ')+'\n'+asset('screen-examples.js')+'\n'+asset('surfaces.js'))+'\n'+asset('app.js')+'\n})()',
+    '/*SCRIPT*/': "(()=>{\n'use strict'\n"+geometryScript+'\n'+asset('timeline.js')+'\n'+asset('programs.js').replace('export function programModel','function programModel')+'\n'+asset('return.js').replace('export function returnModel','function returnModel')+'\n'+asset('depth.js').replaceAll('export function ','function ')+'\n'+asset('atlas.js').replaceAll('export function ','function ')+'\n'+asset('editions.js').replace('export function ','function ')+'\n'+asset('overview.js').replace('/*LANDSCAPE*/',()=>asset('landscape.js')+'\n'+asset('playback.js')+'\n'+asset('screen-model.js').replaceAll('export function ','function ')+'\n'+asset('surfaces.js'))+'\n'+asset('app.js')+'\n})()',
     '/*PAYLOAD*/': payload
   }
   return asset('index.html').replace(/<!--SNAPSHOT-->|\/\*(?:STYLES|SCRIPT|PAYLOAD)\*\//g, key=>blocks[key])
@@ -180,7 +181,12 @@ function serve(){
   },4000).unref()
 }
 try{
-  if(action==='serve')serve()
+  if(action==='record-ui'){
+    if(roots.length!==1)throw Error('Choose one checkout to record.')
+    const {recordUI}=await import('./src/record-ui.mjs')
+    const project=await recordUI(path.resolve(roots[0]),values)
+    output(path.join(values.out,'index.html'),render({format:1,projects:[project]}))
+  }else if(action==='serve')serve()
   else if(action==='export')output(values.out||'dist/aviator.html',render(load()))
   else if(action==='scan'||action==='discover'){
     const text=JSON.stringify(load(),null,2)+'\n'

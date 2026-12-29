@@ -71,3 +71,11 @@
 - Keep the screen on the map when inspecting its source. Position related files above it. Views appear by scale and position and can grow beyond the viewport. Use the same transform as the nodes, including past 100% scale.
 - Distinguish a bundled working app, an operator-connected build and a hand-authored example with fictional data. Keep the selected revision attached to source links. An external build is unverified, and an example cannot provide evidence of behavior at that commit.
 - Run only the shipped examples automatically. A preview of another repository needs a specific URL and an explicit connection. The app receives pointer input after Interact. Map navigation takes it back. A backend change links to its workflow without inventing a matching UI.
+
+## 0.9 • Interface history from source
+
+- Retire the hand-authored Dub screens from 0.8. Render each selected revision in an isolated browser pass, then attach its image to the route and source already on the map. This keeps scrubbing independent of build speed and avoids running historical applications inside a visitor’s browser.
+- Capture at each checkpoint before deduplicating bytes. The Folders route file had the same Git blob at every checkpoint while its rendered image changed once. A shared file hash cannot establish visual continuity.
+- Use the active layout when comparing screenshots. Independent review caught a difference of one change between phone and desktop. The timeline names the layout and begins a new comparison after a gap. Unavailable captures stay unavailable.
+- Preserve the page under the pointer through source moves. Resolve the same workflow and route first. When a workflow disappears, only follow an identical recorded file and route with a single remaining location. Restore the original workflow on return. A separate review checked all 18 archive revisions and 108 route file identities.
+- The Dub adapter supplies fixture data and replaces selected providers and auxiliary controls. Keep the component label visible and keep these recordings separate from customer behavior, production builds and live agent activity. Run a trusted local renderer explicitly. Indexing remains read-only.

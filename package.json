@@ -1,6 +1,6 @@
 {
   "name": "aviator-local",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "description": "Map product goals, plan programs and review coding-agent work in a local Git checkout.",
   "engines": {

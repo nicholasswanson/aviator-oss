@@ -14,13 +14,14 @@ export function editionAt(book,index,M){
       pages.set(file,hash)
     }
   }
-  const pathOf=key=>key.split('/').filter(v=>!/^\(.*\)$/.test(v)&&!/^page\.[jt]sx?$/.test(v)).join('/')
-  const title=path=>path.split('/').reverse().find(v=>!v.startsWith('['))?.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase())||'Home'
+  const pathOf=key=>/\.html?$/i.test(key)?key.replace(/(^|\/)index\.html?$/i,'$1'):key.split('/').filter(v=>!/^\(.*\)$/.test(v)&&!/^page\.[jt]sx?$/.test(v)).join('/')
+  const title=path=>path.split('/').reverse().find(v=>v&&!v.startsWith('['))?.replace(/\.html?$/i,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase())||'Home'
   const stamps={},surfaces=[]
   for(const [key,hash] of pages){
     const file=root+routes+key,path=pathOf(key)
     stamps[file]=hash
-    surfaces.push({id:'page-'+encodeURIComponent(key),file,files:[file],line:1,url:'/'+path,name:title(path),questions:[]})
+    const capture=frame.screens?.find(r=>r.head===head&&r.file===file&&r.blob===hash&&r.route==='/'+path)
+    surfaces.push({...(capture?{capture}:{}),id:'page-'+encodeURIComponent(key),file,files:[file],line:1,url:'/'+path,name:title(path),questions:[]})
   }
   const files=Object.keys(frame.evidence).map(k=>root+k)
   for(const [key,hash] of Object.entries(frame.evidence))stamps[root+key]=hash
@@ -32,8 +33,8 @@ export function editionAt(book,index,M){
     period:{source:'snapshot',asOf:time,scope,partial:true,records:[{head,time,files,subject:frame.headline}]}}
   const spec=key=>Object.assign({},...book.changes.filter(([i,k])=>i<=index&&k===key).map(([,,edit])=>edit))
   const known=new Map()
-  const matches=(url,pattern)=>pattern.endsWith('$')?url===pattern.slice(0,-1):url===pattern||url.startsWith(pattern+'/')
-  const work=Object.entries(book.goals).filter(([,d])=>d.from<=index).map(([key,d])=>{
+  const matches=(url,pattern)=>book.localHistory&&pattern===''?true:pattern.endsWith('$')?url===pattern.slice(0,-1):url===pattern||url.startsWith(pattern+'/')
+  const work=Object.entries(book.goals).filter(([,d])=>d.from<=index&&(!book.localHistory||pages.size||files.length)).map(([key,d])=>{
     const surfaces=p.overview.surfaces.filter(s=>d.paths.some(p=>matches(s.url.slice(1),p))).map(s=>s.id)
     const sources=[goal,...also].includes(key)?files:[]
     const item=M.definition({...d,...spec(key),surfaces,sources},p,key,'proposed')
@@ -47,7 +48,7 @@ export function editionAt(book,index,M){
     const {id,name,outcome,keys}={...row,...spec(row.id)}
     return {id,name,outcome,stages:keys.map(key=>({goal:key,label:known.get(key).topic}))}
   })
-  const impact=[{id:'change',journey,goal,summary,refs:[head]}]
+  const impact=book.localHistory?[]:[{id:'change',journey,goal,summary,refs:[head]}]
   const decisions=question?[{id:'question',journey,goal,question,reason,file:files[0]}]:[]
   p.reading={purpose,productAreas,journeys,impact,decisions,revision:head}
   p.customers=book.customers.map(c=>({id:c.id,name:c.name,events:c.events.filter(e=>e.date<=time.slice(0,10))})).filter(c=>c.events.length)

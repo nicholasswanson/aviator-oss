@@ -5,7 +5,7 @@
     const ratio=cam.z/layout.levels[3],{W,H}=bounds
     for(const n of model.screens){
       n.board=null
-      if(selection||ratio<=.33||!matchesRoute(n))continue
+      if(absent||selection||ratio<=.33||!matchesRoute(n))continue
       const rect=screenGeometry(n,ratio,W,H)
       const {left,top,w,h,scale}=rect
       if(left+w*scale<0||left>W||top+h*scale<0||top>H)continue
@@ -62,7 +62,7 @@
     const page=n.page,key=screenKey(p,page)
     if(!boardMemory.has(key))boardMemory.set(key,{})
     const state=boardMemory.get(key)
-    const sample=book&&exampleScreen(p.repo,page.url)
+    const capture=page.capture,mode=bounds.W<=600?'phone':'desktop'
     const builtIn=!data.live&&data.projects[0].editions&&bundledScreen(p,page)
     const el=document.createElement('section')
     el.className='sc-board'
@@ -80,11 +80,18 @@
       foot.innerHTML='<span class="sc-path" title="'+html(trail)+'"><bdi>'+html(trail)+'</bdi></span>'+
         (file?btn('Screen','locate',n.key):'')+
         (line?'<span class="sc-code" title="'+html(path)+'">'+line+'</span>':'')+
-        (p.head&&/^[a-f0-9]{40}$/.test(p.head)&&p.repo?'<span class="sc-rev">'+external('https://github.com/'+p.repo+'/commit/'+p.head,short(p.head))+'</span>':'')+
+        (p.head&&/^[a-f0-9]{40}$/.test(p.head)&&p.repo?'<span class="sc-rev">'+external('https://github.com/'+p.repo+'/commit/'+p.head,short(p.head))+'</span>':book?.localHistory?'<span class="sc-rev" title="'+html(p.head)+'">'+html(short(p.head))+'</span>':'')+
         btn('Start program','new',n.goals[0],'sc-program')
     }
     function lock(){
       const frame=body.querySelector('iframe')
+      const scroll=body.querySelector('.sc-scroll')
+      if(scroll){
+        el.classList.remove('sc-active')
+        scroll.tabIndex=-1
+        bar.querySelector('[data-sc=inspect]').textContent='Scroll screen'
+        return
+      }
       if(!frame||frame.inert)return
       el.classList.remove('sc-active')
       frame.inert=true
@@ -92,7 +99,7 @@
     }
     function connect(){
       const value=state.url||previewURL(read(localKey()+'.preview','')||p.preview,page.url||'/')?.href||''
-      bar.innerHTML='<strong>Connect '+html(page.name)+'</strong>'+(sample||state.url?control('cancel','Back'):'')
+      bar.innerHTML='<strong>Connect '+html(page.name)+'</strong>'
       body.innerHTML='<form class="sc-connect"><h3>Show your running app</h3>'+
         '<p>Paste the full URL of this screen in a trusted preview. Replace any route parameters with real values.</p>'+
         '<input type="url" required autocomplete="off" aria-label="Screen URL" placeholder="https://preview.example.com/…" value="'+html(value)+'">'+
@@ -111,7 +118,44 @@
     }
     function render(){
       el.classList.remove('sc-active')
-      if(state.url||builtIn){
+      if(book){
+        const src=captureSource(capture,mode)
+        const missing=reason=>{
+          el.classList.add('sc-unavailable')
+          bar.innerHTML='<strong>'+html(page.name)+' · '+displayDate(at)+'</strong>'
+          body.innerHTML='<div class="sc-empty"><b>'+html(reason)+'</b>'+
+            (model.screens.some(recordedHere)?btn('View recorded screens','recorded','','sc-solid'):'')+'</div>'
+        }
+        if(!src){missing('No '+mode+' capture at this revision');return}
+        el.dataset.head=capture.head
+        el.dataset.route=capture.route
+        const label=(capture.kind==='component'?'Component render':'App capture')+(capture.fixture?' · Sample data':'')
+        bar.innerHTML='<strong title="'+label+' · '+html(short(p.head))+'">'+label+
+          '<span class="sc-date"> · '+displayDate(at)+'</span></strong>'+control('inspect','Scroll screen')
+        const button=bar.querySelector('[data-sc=inspect]')
+        button.hidden=true
+        const scroll=document.createElement('div')
+        scroll.className='sc-scroll'
+        scroll.tabIndex=-1
+        const img=new Image()
+        img.draggable=false
+        img.alt=page.name+' on '+displayDate(at)+' · '+label
+        img.onload=()=>{
+          const more=scroll.scrollHeight>scroll.clientHeight+1
+          button.hidden=!more
+          scroll.classList.toggle('more',more)
+          if(more&&n.scrollTop)scroll.scrollTop=n.scrollTop
+        }
+        img.onerror=()=>missing('Capture unavailable at this revision')
+        scroll.append(img)
+        body.replaceChildren(scroll)
+        img.src=src
+        // Warm adjacent frames. Only the exact current capture enters the DOM.
+        for(const i of [at-1,at+1]){
+          const next=n.visual?.shots[i]
+          if(next&&next!==src)(new Image()).src=next
+        }
+      }else if(state.url||builtIn){
         const src=state.url||builtIn
         const label=builtIn?'Bundled app':'Unverified build · '+new URL(src).host
         bar.innerHTML='<strong title="'+html(label)+'">'+html(label)+'</strong>'+control('interact','Interact')+
@@ -124,9 +168,6 @@
         frame.inert=true
         frame.src=src
         body.replaceChildren(frame)
-      }else if(sample){
-        bar.innerHTML='<strong><span class="sc-full">Interactive example · </span>Sample data</strong>'+control('reset','Reset')+control('connect','Connect app')
-        drawExample(body,sample,state,control)
       }else connect()
     }
     el.addEventListener('click',event=>{
@@ -134,10 +175,16 @@
       const button=event.target.closest('[data-sc]')
       if(!button)return
       const action=button.dataset.sc
-      if(action==='connect')connect()
-      if(action==='cancel')render()
       if(action==='disconnect'){delete state.url;render()}
-      if(action==='reset'){delete state.demo;render()}
+      if(action==='inspect'){
+        if(el.classList.contains('sc-active')){lock();container.focus({preventScroll:true});return}
+        stopCamera()
+        el.classList.add('sc-active')
+        const scroll=body.querySelector('.sc-scroll')
+        scroll.tabIndex=0
+        scroll.focus({preventScroll:true})
+        button.textContent='Back to map'
+      }
       if(action==='interact'){
         const frame=body.querySelector('iframe')
         if(!frame.inert){lock();container.focus({preventScroll:true});return}
@@ -146,7 +193,6 @@
         el.classList.add('sc-active')
         button.textContent='Back to map'
       }
-      if(action.startsWith('demo-'))drawExample(body,sample,state,control,action.slice(5))
     })
     render()
     return {el,lock,sources}

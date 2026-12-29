@@ -3,7 +3,7 @@
   const displayDate=i=>new Date(book.frames[i].time).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})
   const dateKey=()=>book.frames[at].time.slice(0,10)
   const frameNow=()=>book.frames[at]
-  const sourceCommit=()=>'<a class="border" target="_blank" rel="noopener noreferrer" href="https://github.com/'+html(book.repo)+'/commit/'+p.head+'">View commit ↗</a>'
+  const sourceCommit=()=>!book.repo?fileLinkPlain(short(p.head)):'<a class="border" target="_blank" rel="noopener noreferrer" href="https://github.com/'+html(book.repo)+'/commit/'+p.head+'">View commit ↗</a>'
   const marker=()=>displayDate(at)+' · '+frameNow().headline
   function editionBar(){
     const count=book.frames.length
@@ -28,6 +28,11 @@
   function moveEdition(index){
     if(!Number.isInteger(index)||!book.frames[index])return
     at=index
+    resetTools()
+    if(sheet.open)sheet.close()
+    loadPlan()
+    refreshGraph()
+    buildSpace(true)
     if(/^https?:$/.test(location.protocol)){
       const address=new URL(location.href)
       address.searchParams.set('at',dateKey())
@@ -35,17 +40,28 @@
       address.searchParams.delete('journey')
       address.searchParams.delete('workflow')
       address.searchParams.delete('screen')
+      const screen=absent?.node||surfaceNode(inspect)
+      if(screen){
+        address.searchParams.set('workflow',screen.goals[0])
+        address.searchParams.set('screen',screen.page.url)
+      }
+      if(book.localHistory)address.searchParams.set('rev',frameNow().head)
       address.searchParams.delete('product')
       address.searchParams.delete('area')
       history.replaceState(null,'',address)
     }
-    resetTools()
-    if(sheet.open)sheet.close()
-    loadPlan()
-    refreshGraph()
-    buildSpace(true)
   }
   function editionPanel(all=false){
+    if(visible.visual&&!all){
+      const {ids,shots,labels,mode}=visible.visual
+      const moments=shots.map((_,i)=>i).filter(i=>shots[i]&&(ids.has(i)||!shots[i-1]))
+      show(visible.name+' · Screen history',
+        sub('Green dots show a visual difference from the previous '+mode+' capture. The dates are Git checkpoints. Release dates are unknown.')+
+        flex(btn('Inspect revision','editionInfo','','border')+btn('All revisions','allMoments')+btn('Recorded screens','recorded'))+
+        title(stat(ids.size,'visual change'))+
+        many(moments.reverse(),i=>btn(displayDate(i)+' · '+labels[i]+' · '+short(book.frames[i].head),'moment',i,'ov-entry')))
+      return
+    }
     const rows=events.filter(e=>all||visible.ids.has(e.index))
     show('Product history',title('Highlight changes on the map')+
       flex(many([[0,'Selected revision'],[30,'30 days'],[90,'90 days']],([days,label])=>btn(label,'lookback',days,lookback===days?'primary':'border')))+
@@ -64,7 +80,7 @@
       sub('First checkpoint · '+p.counts.routes+' route files.')
     const previous=prev?.overview.proposals.find(d=>d.id===f.goal)
     const now=p.overview.proposals.find(d=>d.id===f.goal)
-    const before=prev&&previous?.outcome!==now.outcome?box(title(displayDate(at-1))+
+    const before=prev&&now&&previous?.outcome!==now.outcome?box(title(displayDate(at-1))+
        para(previous?.outcome||'This workflow was absent from the earlier map.')+title(displayDate(at))+para(now.outcome)):''
     show(displayDate(at)+' · '+(at+1)+' of '+book.frames.length,
       title('In code · release unverified')+'<h2>'+html(f.headline)+'</h2>'+para(f.summary)+

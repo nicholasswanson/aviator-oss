@@ -19,24 +19,42 @@ export function bundledScreen(project,page){
   return './'+id+page.url
 }
 
-// Illustrations are opt-in per known route. No guesses from a filename, a
-// matching word in another product, an adjacent PR or a folder's members page.
-export function exampleScreen(repo,route){
-  if(repo!=='dubinc/dub.link'||!route?.startsWith('/'))return ''
-  return ({
-    '/[slug]/links/folders':'folders',
-    '/[slug]/links':'links',
-    '/[slug]/links/tags':'tags',
-    '/[slug]/links/folders/[folderId]/members':'folder-members',
-    '/[slug]/settings/members':'members',
-    '/[slug]/links/analytics':'clicks',
-    '/[slug]/program/analytics':'revenue',
-    '/[slug]/settings/billing':'billing',
-    '/[slug]/settings/billing/upgrade':'plans',
-    '/onboarding/plan':'plans',
-    '/onboarding/products':'products',
-    '/login':'login','/register':'register'
-  })[route]||''
+// Bind a screen across route-group refactors, without inferring identity
+// from a label or an adjacent workflow.
+export function matchScreen(screens,prior){
+  const matches=screens.filter(n=>n.page.url===prior.page.url)
+  const route=matches.filter(n=>n.goals.includes(prior.preferredGoal||prior.goals[0]))
+  if(route.length)return route.find(n=>n.page.file===prior.page.file)||(route.length===1?route[0]:null)
+  // One page can serve two workflows, one of which started later. Follow
+  // the exact recorded page if it already existed in only one other place.
+  const same=matches.filter(n=>n.page.file===prior.page.file&&n.page.capture)
+  return same.length===1?same[0]:null
+}
+
+export function captureSource(capture,mode){
+  const name=capture?.[mode]
+  return typeof name==='string'&&/^[0-9a-f]{64}\.(?:png|webp)$/.test(name)?'./screens/'+name:''
+}
+
+// A gap is unknown. Never replay the nearest snapshot or count the first
+// frame after a gap as a visual improvement.
+export function screenHistory(book,page,mode){
+  if(!book||!page?.url)return null
+  const shots=book.frames.map(f=>{
+    const matches=f.screens?.filter(r=>r.head===f.head&&r.route===page.url)||[]
+    const row=matches.find(r=>r.file===page.file)||(matches.length===1?matches[0]:null)
+    return captureSource(row,mode)
+  })
+  if(!shots.some(Boolean))return null
+  const ids=new Set()
+  const labels=shots.map((src,i)=>{
+    if(!src)return 'No capture'
+    if(!shots[i-1])return 'First capture'+(i?' after a gap':'')
+    if(src===shots[i-1])return 'Same screen'
+    ids.add(i)
+    return 'Screen changed'
+  })
+  return {shots,ids,labels,mode}
 }
 
 export function surfaceNode(n){
@@ -48,8 +66,8 @@ export function screenKey(project,page){
 }
 
 export function screenSize(width,height){
-  const w=Math.min(width-32,620)
-  const h=Math.min(408,Math.max(205,height-(width<=900?298:271)))
+  const w=Math.min(width-32,758)
+  const h=Math.min(562,Math.max(205,height-(width<=900?298:271)))
   return {w,h}
 }
 
