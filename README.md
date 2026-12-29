@@ -20,6 +20,21 @@ For an actual running interface, open [Coast practice](https://aviator-oss.verce
 
 Drag to pan. Scroll at the pointer or pinch around two fingers anywhere on the grid, including empty space. Move toward whichever detail interests you. Clicking a node deliberately frames it. Use **Fit map** to return. With the map focused, the arrow keys pan, plus and minus zoom, and zero fits the map. Select the back arrow or press Escape to move up a level. The workspace menu contains **Product areas** and **New program**. Combine areas with **Programs → Select on map**. A shared workflow counts once.
 
+## Automatically record a checkout
+
+For a trusted Next.js or Vite React project, run this in a disposable environment with no credentials. The build executes code from the checkout. Use Node 22 or later, npm and Git.
+
+```sh
+npm ci --ignore-scripts
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node cli.mjs explore ../your-app --trust --out ../your-map --watch
+```
+
+Open the printed loopback URL. Follow a product area to a screen, pick an observed state and drag the timeline. A new Git commit triggers a fresh build and refreshes the local viewer. The archive also opens offline from `index.html` beside its `screens` directory.
+
+Aviator reads routes and real links, captures the running app at desktop and phone sizes and records screens it couldn't reach. It can use a supported local mock backend. No page list, credential file or custom renderer is required for these projects. See [scope, safety and gaps](docs/recording.md) and [the independently graded runs](docs/experiments.md#automatic-interface-discovery).
+
 ### Connect your app
 
 For a local project without a recording, run a trusted preview separately. Select a mapped screen and use the connection form. Supply a complete HTTPS URL or local development URL on a separate origin. Replace parameters such as `[slug]` with an actual workspace. Keep credentials out of the URL. Use the preview’s own test data. Actions inside a connected app can change its data.

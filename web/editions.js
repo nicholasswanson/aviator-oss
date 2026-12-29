@@ -17,24 +17,26 @@ export function editionAt(book,index,M){
   const pathOf=key=>/\.html?$/i.test(key)?key.replace(/(^|\/)index\.html?$/i,'$1'):key.split('/').filter(v=>!/^\(.*\)$/.test(v)&&!/^page\.[jt]sx?$/.test(v)).join('/')
   const title=path=>path.split('/').reverse().find(v=>v&&!v.startsWith('['))?.replace(/\.html?$/i,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase())||'Home'
   const stamps={},surfaces=[]
-  for(const [key,hash] of pages){
-    const file=root+routes+key,path=pathOf(key)
+  const catalog=frame.catalog||[...pages].map(([key])=>({key,route:'/'+pathOf(key)}))
+  for(const {key,route,label} of catalog){
+    const hash=pages.get(key)
+    const file=root+routes+key,path=route.slice(1)
     stamps[file]=hash
-    const capture=frame.screens?.find(r=>r.head===head&&r.file===file&&r.blob===hash&&r.route==='/'+path)
-    surfaces.push({...(capture?{capture}:{}),id:'page-'+encodeURIComponent(key),file,files:[file],line:1,url:'/'+path,name:title(path),questions:[]})
+    const capture=frame.screens?.find(r=>r.head===head&&r.file===file&&r.blob===hash&&r.route===route)
+    surfaces.push({...(capture?{capture}:{}),id:'page-'+encodeURIComponent(frame.catalog?JSON.stringify([route,key]):key),file,files:[file],line:1,url:route,name:label||title(path),questions:[]})
   }
   const files=Object.keys(frame.evidence).map(k=>root+k)
   for(const [key,hash] of Object.entries(frame.evidence))stamps[root+key]=hash
   const imports=Object.fromEntries(Object.keys(stamps).map(f=>[f,[]]))
-  const scope='Selected Git checkpoints · '+pages.size+' route entries. Product impact is inferred from code. Release and real usage are unverified.'
+  const scope='Selected Git checkpoints · '+catalog.length+' route entries. Product impact is inferred from code. Release and real usage are unverified.'
   const p={id,name,repo,head,purpose,scope,imports,dirty:[],journeys:[],steps:{},states:{},branch:'snapshot',layout:{},
-    counts:{files:Object.keys(imports).length,routes:pages.size,skipped:0},overview:{surfaces,stamps,areas:[],ui:files.filter(f=>f.includes('/ui/'))},
+    counts:{files:Object.keys(imports).length,routes:catalog.length,skipped:0},overview:{surfaces,stamps,areas:[],ui:files.filter(f=>f.includes('/ui/'))},
     changes:[{head,time,files,signal:'In code',note:summary}],edition:index,delta,
     period:{source:'snapshot',asOf:time,scope,partial:true,records:[{head,time,files,subject:frame.headline}]}}
   const spec=key=>Object.assign({},...book.changes.filter(([i,k])=>i<=index&&k===key).map(([,,edit])=>edit))
   const known=new Map()
   const matches=(url,pattern)=>book.localHistory&&pattern===''?true:pattern.endsWith('$')?url===pattern.slice(0,-1):url===pattern||url.startsWith(pattern+'/')
-  const work=Object.entries(book.goals).filter(([,d])=>d.from<=index&&(!book.localHistory||pages.size||files.length)).map(([key,d])=>{
+  const work=Object.entries(frame.goals||book.goals).filter(([,d])=>d.from<=index&&(!book.localHistory||pages.size||files.length)).map(([key,d])=>{
     const surfaces=p.overview.surfaces.filter(s=>d.paths.some(p=>matches(s.url.slice(1),p))).map(s=>s.id)
     const sources=[goal,...also].includes(key)?files:[]
     const item=M.definition({...d,...spec(key),surfaces,sources},p,key,'proposed')
@@ -43,7 +45,7 @@ export function editionAt(book,index,M){
   })
   p.overview.proposals=work
   p.also=also
-  const productAreas=book.productAreas.map(a=>({...a,goals:a.goals.filter(k=>known.has(k))})).filter(a=>a.goals.length)
+  const productAreas=(frame.productAreas||book.productAreas).map(a=>({...a,goals:a.goals.filter(k=>known.has(k))})).filter(a=>a.goals.length)
   const journeys=book.journeys.filter(j=>j.from<=index).map(row=>{
     const {id,name,outcome,keys}={...row,...spec(row.id)}
     return {id,name,outcome,stages:keys.map(key=>({goal:key,label:known.get(key).topic}))}

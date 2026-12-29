@@ -10,7 +10,7 @@ export function buildEditions(book){
   const M=programModel(),seen=new Set(),routes=new Map()
   if(book.hub)assert(book.productAreas.some(a=>a.id===book.hub),"Unknown central area.")
   assert(book.version===1&&/^[a-z][\w-]{0,79}$/.test(book.id)&&(book.localHistory===true&&book.repo===''||/^[\w.-]+\/[\w.-]+$/.test(book.repo)&&safePath(book.repo)),'Invalid edition project.')
-  assert(safePath(book.root)&&safePath(book.routes)&&book.frames.length>=2&&book.frames.length<=100,'Expected 2–100 checkpoints.')
+  assert(safePath(book.root)&&safePath(book.routes)&&book.frames.length>=(book.explored&&book.localHistory?1:2)&&book.frames.length<=100,'Expected 2–100 checkpoints.')
   let last='',p
   for(const [i,f] of book.frames.entries()){
     if(f.pull!=null)assert(Number.isSafeInteger(f.pull)&&f.pull>0,"Invalid pull request number.")

@@ -1,6 +1,8 @@
   // Mount individual boards in world space. Frame updates change transforms,
   // never form contents, running apps or the user's selection.
-  const boardMemory=new Map(),boards=new Map()
+  const boardMemory=new Map(),boards=new Map(),selections=new Map()
+  const variantKey=page=>JSON.stringify([p.id,page.url])
+  const selectedVariant=page=>selections.get(variantKey(page))||page.capture?.key
   function projectBoards(){
     const ratio=cam.z/layout.levels[3],{W,H}=bounds
     for(const n of model.screens){
@@ -62,10 +64,32 @@
     const page=n.page,key=screenKey(p,page)
     if(!boardMemory.has(key))boardMemory.set(key,{})
     const state=boardMemory.get(key)
-    const capture=page.capture,mode=bounds.W<=600?'phone':'desktop'
+    const base=page.capture,mode=bounds.W<=600?'phone':'desktop'
+    const selected=selectedVariant(page)
+    const variants=base?.variants||[]
+    const chosen=variants.find(v=>v.key===selected)
+    const capture=selected?(chosen?{...base,desktop:null,phone:null,...chosen}:null):base
+    function chooser(){
+      if(!variants.length||variants.length===1&&chosen)return
+      const field=document.createElement('select')
+      field.className='sc-variant'
+      field.setAttribute('aria-label','Screen or state')
+      if(!chosen)field.add(new Option('Unavailable here','',true,true))
+      for(const v of variants){
+        const text=(v.url===page.url||v.url.startsWith('/__aviator_unknown_')?v.state||'Default':v.label)
+        field.add(new Option(text+(v[mode]?'':' · unavailable'),v.key,false,v.key===selected))
+      }
+      field.title=field.selectedOptions[0]?.text||'Screen or state'
+      field.addEventListener('change',()=>{
+        if(!field.value)return
+        selections.set(variantKey(page),field.value)
+        buildSpace(true)
+      })
+      bar.prepend(field)
+    }
     const builtIn=!data.live&&data.projects[0].editions&&bundledScreen(p,page)
     const el=document.createElement('section')
-    el.className='sc-board'
+    el.className='sc-board'+(book?.explored?' sc-explored':'')
     el.setAttribute('aria-label',page.name+' interface')
     el.innerHTML='<div class="sc-content"><div class="sc-title"></div><div class="sc-window"></div><div class="sc-foot"></div></div>'+
       btn('Zoom to '+n.label,'locate',n.key,'sc-enlarge')
@@ -122,16 +146,25 @@
         const src=captureSource(capture,mode)
         const missing=reason=>{
           el.classList.add('sc-unavailable')
+          delete el.dataset.head
+          delete el.dataset.route
           bar.innerHTML='<strong>'+html(page.name)+' · '+displayDate(at)+'</strong>'
+          chooser()
           body.innerHTML='<div class="sc-empty"><b>'+html(reason)+'</b>'+
             (model.screens.some(recordedHere)?btn('View recorded screens','recorded','','sc-solid'):'')+'</div>'
         }
-        if(!src){missing('No '+mode+' capture at this revision');return}
+        if(!src){
+          const gap=base?.gaps?.find(g=>g.phase!=='states'&&(!g.mode||g.mode===mode)&&(!chosen||chosen.url===g.url))
+          missing(gap?.reason||'No '+mode+' capture at this revision')
+          return
+        }
         el.dataset.head=capture.head
         el.dataset.route=capture.route
+        if(capture.url)el.dataset.instance=capture.url
         const label=(capture.kind==='component'?'Component render':'App capture')+(capture.fixture?' · Sample data':'')
         bar.innerHTML='<strong title="'+label+' · '+html(short(p.head))+'">'+label+
           '<span class="sc-date"> · '+displayDate(at)+'</span></strong>'+control('inspect','Scroll screen')
+        chooser()
         const button=bar.querySelector('[data-sc=inspect]')
         button.hidden=true
         const scroll=document.createElement('div')

@@ -23,3 +23,7 @@ Use the [historical case study](docs/product-history.md) as a regression. Choose
 ## Historical screens
 
 Run the [screen history exercise](docs/recording.md) when changing capture or playback. Render the selected commit in isolation. Never recreate product markup or use a nearby build as evidence. Verify the same screen after a route group moves, two dates with an unchanged route and changed styles, a missing stylesheet, a removed route, and a return to the starting point. Check both layouts, image bytes, scope, camera position, program revision and source links. Keep provider fixtures explicit and preserve the barrier between indexing and execution.
+
+## Automatic application discovery
+
+Read [the blind-run results](docs/experiments.md#automatic-interface-discovery) before changing exploration. Freeze a new repository, inventory and observable states independently. Keep the answer key out of the tool. Score routes and concrete pages separately on both layouts. Verify a real imported-component change and a style-only change. Scrub there and back with a non-default state selected. Check unaffected visual signals and missing evidence. Never put credentials, real customer sessions, scraped app data or run archives in the source repository. Use a disposable environment for trusted application builds.

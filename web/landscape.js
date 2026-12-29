@@ -78,7 +78,7 @@
     model=depthMap(portfolio,areas,events,account,{hub:book?.hub,head:p.head,through:offsetNow(),start:periodStart()})
     model.screens=model.nodes.filter(n=>n.page)
     for(const n of model.screens){
-      n.visual=screenHistory(book,n.page,W<=600?'phone':'desktop')
+      n.visual=screenHistory(book,n.page,W<=600?'phone':'desktop',selectedVariant(n.page))
       if(n.visual){
         const changed=[...n.visual.ids].some(i=>i<=at&&Date.parse(book.frames[i].time)>=periodStart())
         if(!n.work.length)n.state=changed?'changed':'quiet'
@@ -115,7 +115,10 @@
       }
       const anchor=match?prior:!absent&&old&&chain(old).reverse().find(n=>model.byKey.has(n.key))
       const next=match||(anchor&&model.byKey.get(anchor.key))
-      cam={z:cam.z,x:cam.x+(W-prev.W)/2+(anchor?anchor.x-next.x:0)*cam.z,
+      // A screen board sits midway between the page and its source. New
+      // change branches can move the source to the other side on a scrub.
+      const center=n=>match&&prior.board&&n.children.length===1?(n.x+n.children[0].x)/2:n.x
+      cam={z:cam.z,x:cam.x+(W-prev.W)/2+(anchor?center(anchor)-center(next):0)*cam.z,
         y:cam.y+(H-prev.H)/2+(anchor?anchor.y-next.y:0)*cam.z}
       if(!model.byKey.has(selectedKey))selectedKey=''
     }
@@ -458,7 +461,7 @@
       return
     }
     if(!n){out.innerHTML=tracking;return}
-    const parents=chain(n)
+    const parents=chain(n).filter((item,i,all)=>!book?.explored||item.label!==all[i+1]?.label)
     const trail=bounds.W<600?parents.slice(-2):parents
     const crumbs=tool('back','zoomBack','Up one level')+(trail.length===parents.length?btn(p.name,'fit','','mp-crumb'):'')+
       many(trail,(v,i)=>(i||trail.length===parents.length?'<span> / </span>':'')+btn(v.kind==='change'?changeLabel(v.change):v.label,'locate',v.key,'mp-crumb'))
@@ -702,12 +705,13 @@
     const seen=new Set()
     const start=n=>book.goals[n.goals[0]]?.from||0
     const nodes=model.screens.slice().sort((a,b)=>start(a)-start(b)).filter(n=>{
-      if(!recordedHere(n)||seen.has(n.page.file))return false
-      seen.add(n.page.file)
+      const key=book.explored?n.page.id:n.page.file
+      if(!recordedHere(n)||seen.has(key))return false
+      seen.add(key)
       return true
     })
     show('Recorded screens',sub(displayDate(at)+' · Choose a screen and drag the timeline to compare revisions.')+
-      many(nodes,n=>btn(n.label+' · '+n.parent.label,'locate',n.key,'ov-entry')))
+      many(nodes,n=>btn(n.label+' · '+(book.explored?n.page.url:n.parent.label),'locate',n.key,'ov-entry')))
   }
   function searchMap(){
     const evidence=model.nodes.filter(n=>n.kind==='change'||n.file||n.page)

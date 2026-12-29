@@ -79,3 +79,12 @@
 - Use the active layout when comparing screenshots. Independent review caught a difference of one change between phone and desktop. The timeline names the layout and begins a new comparison after a gap. Unavailable captures stay unavailable.
 - Preserve the page under the pointer through source moves. Resolve the same workflow and route first. When a workflow disappears, only follow an identical recorded file and route with a single remaining location. Restore the original workflow on return. A separate review checked all 18 archive revisions and 108 route file identities.
 - The Dub adapter supplies fixture data and replaces selected providers and auxiliary controls. Keep the component label visible and keep these recordings separate from customer behavior, production builds and live agent activity. Run a trusted local renderer explicitly. Indexing remains read-only.
+
+## 2026-12-29 • Automatic interface discovery
+
+- **Keep execution explicit.** Indexing reads source. A separate trusted build command runs in an operator-controlled disposable environment. The viewer consumes recorded images. Building arbitrary code in the hosted viewer would cross that boundary.
+- **Discover concrete screens from evidence.** Use router declarations to identify page sources. Resolve examples through production manifests and browser links. Keep a blocked state, unfilled parameter, error page or missing asset visible as a gap. Never draw a replacement or silently choose a nearby date.
+- **Use the app’s own behavior.** A supported mock provider can create a disposable session and sample workspace. Keep sample data identifiable. No production credentials, per-screen files or scripts to reconstruct a product.
+- **Preserve screen identity.** Track the commit, source blob, route, actual URL, state and layout together. Use a stable template for a unique synthetic record. Keep the same selection and board position while scrubbing.
+- **Separate playback from highlighting.** Keep exact image bytes for each build. Compare text and pixels before highlighting. Record instability and avoid treating a missing comparison as a change. Retain the raw files even for tiny suppressed differences.
+- **Measure the limits.** Grade separately by project against independent frozen keys. Record incomplete assets, browser failures, coverage and false highlights. Retain reproducible neutral cases. The [results](docs/experiments.md#automatic-interface-discovery) cover three projects. A new framework needs its own blind evaluation.

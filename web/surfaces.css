@@ -59,3 +59,7 @@
 .sc-unavailable .sc-empty{color:inherit}
 .sc-unavailable .sc-empty .sc-solid{background:transparent;color:inherit;border:1px solid currentColor}
 #mp-evidence:has(.sc-gap){bottom:50%;transform:translate(-50%,50%);text-align:center}
+
+.sc-variant{appearance:auto;cursor:pointer;max-width:46%;min-width:0;font:inherit;font-weight:520;line-height:1.35;min-height:30px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px;text-overflow:ellipsis}
+@container artboard (max-width:450px){.sc-title:has(.sc-variant) .sc-date{display:none}.sc-variant{max-width:50%}}
+.sc-explored .sc-foot .sc-rev{display:inline;flex-shrink:0}

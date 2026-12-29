@@ -27,6 +27,10 @@
   }
   function moveEdition(index){
     if(!Number.isInteger(index)||!book.frames[index])return
+    const currentPage=surfaceNode(inspect)?.page
+    if(book.explored&&currentPage&&selectedVariant(currentPage)){
+      selections.set(variantKey(currentPage),selectedVariant(currentPage))
+    }
     at=index
     resetTools()
     if(sheet.open)sheet.close()
@@ -46,7 +50,8 @@
         address.searchParams.set('screen',screen.page.url)
       }
       if(book.localHistory)address.searchParams.set('rev',frameNow().head)
-      address.searchParams.delete('product')
+      if(book.explored)address.searchParams.set('product',p.id)
+      else address.searchParams.delete('product')
       address.searchParams.delete('area')
       history.replaceState(null,'',address)
     }
@@ -73,7 +78,7 @@
   }
   function editionInfo(){
     const f=frameNow(),d=p.delta,prev=at?editionAt(book,at-1,M):null
-    const selected=book.productAreas.find(a=>a.goals.includes(f.goal))
+    const selected=(f.productAreas||book.productAreas).find(a=>a.goals.includes(f.goal))
     const comparison=prev?'<div class="ed-diff">'+many(['added','removed','edited'],k=>'<span><b>'+d[k].length+'</b>'+k+'</span>')+'</div>'+
       sub('Route files since '+displayDate(at-1)+'. Includes intervening commits. A move can count as both a removal and an addition.')+
       many(['added','removed','edited'],k=>!d[k].length?'':'<details><summary>'+stat(d[k].length,'route')+' '+k+'</summary>'+many(d[k],path=>'<div class="ov-path">'+html(path)+'</div>')+'</details>'):
@@ -84,7 +89,7 @@
        para(previous?.outcome||'This workflow was absent from the earlier map.')+title(displayDate(at))+para(now.outcome)):''
     show(displayDate(at)+' · '+(at+1)+' of '+book.frames.length,
       title('In code · release unverified')+'<h2>'+html(f.headline)+'</h2>'+para(f.summary)+
-      flex(btn('Show '+selected.name,'productArea',selected.id,'primary')+btn('All checkpoints','history','','border'))+
+      flex((selected?btn('Show '+selected.name,'productArea',selected.id,'primary'):'')+btn('All checkpoints','history','','border'))+
       (f.question?box(title('Worth checking')+para(f.question)+sub(f.reason)+btn('Start program','changeProgram','','primary')):'')+
       before+title('Evidence · '+short(p.head))+flex(sourceCommit()+(prev?btn('Previous map','prevEdition','','border'):''))+
       many(p.period.records[0].files,f=>fileLink(f))+

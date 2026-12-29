@@ -3,7 +3,7 @@
 export function changeIndex(book, report, workflows) {
   if (book) return book.frames.map((f, index) => ({
     index, head:f.head, time:f.time, title:f.headline, summary:f.summary,
-    goals:[f.goal, ...f.also], files:Object.keys(f.evidence).map(path=>book.root+path),
+    goals:[f.goal, ...f.also].filter(Boolean), files:Object.keys(f.evidence).map(path=>book.root+path),
     pull:f.pull, state:'In code'
   }))
   const events=report.changes.map(x=>({

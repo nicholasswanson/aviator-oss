@@ -38,19 +38,21 @@ export function captureSource(capture,mode){
 
 // A gap is unknown. Never replay the nearest snapshot or count the first
 // frame after a gap as a visual improvement.
-export function screenHistory(book,page,mode){
+export function screenHistory(book,page,mode,variant){
   if(!book||!page?.url)return null
-  const shots=book.frames.map(f=>{
+  const rows=book.frames.map(f=>{
     const matches=f.screens?.filter(r=>r.head===f.head&&r.route===page.url)||[]
     const row=matches.find(r=>r.file===page.file)||(matches.length===1?matches[0]:null)
-    return captureSource(row,mode)
+    return variant?row?.variants?.find(v=>v.key===variant):row
   })
+  const shots=rows.map(row=>captureSource(row,mode))
   if(!shots.some(Boolean))return null
   const ids=new Set()
   const labels=shots.map((src,i)=>{
     if(!src)return 'No capture'
     if(!shots[i-1])return 'First capture'+(i?' after a gap':'')
-    if(src===shots[i-1])return 'Same screen'
+    if(src===shots[i-1]||book.explored&&rows[i]?.[mode+'Noise']&&rows[i]?.key===rows[i-1]?.key)return 'Same screen'
+    if(book.explored&&rows[i]?.[mode+'Unclear'])return 'Moving content · comparison unavailable'
     ids.add(i)
     return 'Screen changed'
   })

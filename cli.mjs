@@ -16,6 +16,7 @@ import {capture,readFrames,timeline} from './src/timeline.mjs'
 
 const raw=process.argv.slice(2),sep=raw.indexOf('--')
 const {values,positionals} = parseArgs({args:sep<0?raw:raw.slice(0,sep),allowPositionals:true,options:{
+  trust:{type:'boolean'},watch:{type:'boolean'},app:{type:'string'},
   limit:{type:'string'},adapter:{type:'string'},task:{type:'string'},input:{type:'string'},agent:{type:'string'},evidence:{type:'string'},result:{type:'string'},note:{type:'string'},interpret:{type:'boolean'},proposal:{type:'string'},
   workspace:{type:'string',short:'w'},snapshots:{type:'string'},timeline:{type:'string'},discovered:{type:'boolean'},out:{type:'string',short:'o'},port:{type:'string'},help:{type:'boolean',short:'h'}
 }})
@@ -23,6 +24,7 @@ const [action='serve',...roots]=positionals
 const targets=new Map(),token=key('session')
 const preset={command:values.agent,args:sep<0?[]:raw.slice(sep+1)}
 if(values.help){
+  console.log('aviator explore repo --trust --out directory [--app relative-directory] [--watch] [--port 4188] [--limit 1]')
   console.log('aviator record-ui repo --out new-directory [--limit 18] [--input editions.json] [--adapter /path/to/trusted-renderer.mjs]')
   console.log('aviator [serve | export | scan | discover] [repo …] [--workspace projects.json] [--out file] [--port 4188] [--discovered] [--interpret --agent executable -- args...] [--snapshots dir] [--timeline dir-or-json]')
   console.log('aviator [plan | map-brief | map --input file.json | map --agent /absolute/path -- args... | import --input file.json | brief --task id | work --task id [--agent /absolute/executable -- args...] | report --task id --evidence text | review --task id --result accepted|revise --note text] repo')
@@ -181,7 +183,11 @@ function serve(){
   },4000).unref()
 }
 try{
-  if(action==='record-ui'){
+  if(action==='explore'){
+    if(roots.length!==1)throw Error('Choose one local checkout to explore.')
+    const {explore}=await import('./src/explore.mjs')
+    await explore(path.resolve(roots[0]),values,project=>render({format:1,projects:[project]}))
+  }else if(action==='record-ui'){
     if(roots.length!==1)throw Error('Choose one checkout to record.')
     const {recordUI}=await import('./src/record-ui.mjs')
     const project=await recordUI(path.resolve(roots[0]),values)
